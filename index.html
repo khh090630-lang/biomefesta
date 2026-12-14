@@ -905,8 +905,7 @@ function missionList(){
   <div><span>출입카드 · 1층 중앙현관</span><em>${st.card?'발급 완료':'필요'}</em></div>
   <div><span>사건 현장 · 최종 해독</span><em>${!nx&&st.card?'지금 여기로':'대기'}</em></div></div>
   <p class="mute">모은 조각: ${frags().join(' ')||'아직 없음'}</p>
-  <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(맞히면 벌점 없는 힌트권)</span></p>
-  ${thinkerWhere()}
+  <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(복도에서 사상가를 만나 보자)</span></p>
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
   <button class="ghost" id="rsx" style="width:100%;margin-top:6px;border-color:var(--coral);color:var(--coral)">진행 초기화</button>`);
   $('rsx').onclick=resetAsk;
@@ -964,14 +963,6 @@ const TALKS=[
   {t:'판단할 때 특정 사람을 편애하지 말고 모든 사람을 공평하게 고려해야 한다.',a:['rawls','bentham','kant']}]}
 ];
 const CP_MAX=3;
-function nearRoom(f,x,y){let best='',bd=1e9;for(const [rx,ry,rw,rh,l] of FLOORS[f].rooms){if(/화장실|계단|ELEV|방풍|기계|창고/.test(l))continue;const cx=Math.max(rx,Math.min(x,rx+rw)),cy=Math.max(ry,Math.min(y,ry+rh)),d=Math.hypot(cx-x,cy-y);if(d<bd){bd=d;best=l}}return `${FLOORS[f].name} ${best} 근처`}
-function thinkerWhere(){
-  if(!st.npc)return '';
-  const rows=[];
-  for(const o of SOLO){const h=st.npc[o.id],r=NPCR[o.id]||h;if(h&&!(st.met&&st.met[o.id]))rows.push(`<div><span>${TH[o.id].ko}</span><em>${nearRoom(h.f,r.x,r.y)}</em></div>`)}
-  for(const t of TALKS){const h=st.npc[t.id];if(h&&!(st.talk&&st.talk[t.id]))rows.push(`<div><span>${t.who.map(w=>TH[w].ko).join(' · ')}</span><em>${nearRoom(h.f,h.x,h.y)}</em></div>`)}
-  return rows.length?`<p class="tag" style="margin-top:14px">아직 못 만난 사상가 (복도를 돌아다닌다)</p><div class="list">${rows.join('')}</div>`:'<p class="mute">모든 사상가를 만났다!</p>';
-}
 const thinkersMet=()=>{const s=new Set();for(const o of SOLO)if(st.met&&st.met[o.id])s.add(o.id);for(const t of TALKS)if(st.talk&&st.talk[t.id])t.who.forEach(w=>s.add(w));return s.size};
 const THINKER_TOTAL=Object.keys(TH).length;
 function payHint(){if(st.cp>0)st.cp--;else addPen(C.hintPen)}
@@ -994,8 +985,7 @@ function placeNPCs(){
   st.npc={};
   const fl=[0,1,2].sort(()=>Math.random()-.5);
   TALKS.forEach((t,i)=>st.npc[t.id]=pick(fl[i],1));
-  const B=blank(),nearStart=pts.filter(p=>p.f===B.f&&Math.hypot(p.x-B.x,p.y-B.y)>90&&Math.hypot(p.x-B.x,p.y-B.y)<170&&!used.some(u=>u.f===p.f&&Math.hypot(u.x-p.x,u.y-p.y)<150));
-  SOLO.forEach((o,i)=>{if(i===0&&nearStart.length){const q=nearStart[Math.floor(Math.random()*nearStart.length)];used.push(q);st.npc[o.id]={...q}}else st.npc[o.id]=pick(i<3?fl[i]:null)});
+  SOLO.forEach((o,i)=>st.npc[o.id]=pick(i<3?fl[i]:null));
   save();
 }
 const NPCR={};
@@ -1014,28 +1004,67 @@ function stepNPCs(dt){
 function npcCands(f){
   if(!st.npc)return [];
   const out=[];
-  for(const o of SOLO){const r=NPCR[o.id],h=st.npc[o.id];if(h&&h.f===f)out.push({t:'npc',id:o.id,x:r?r.x:h.x,y:r?r.y:h.y,room:`사상가 ${TH[o.id].ko}`})}
-  for(const t of TALKS){const h=st.npc[t.id];if(h&&h.f===f)out.push({t:'talk',id:t.id,x:h.x,y:h.y,room:t.who.map(w=>TH[w].ko).join(' · ')+' 대화 중'})}
+  for(const o of SOLO){const r=NPCR[o.id],h=st.npc[o.id];if(h&&h.f===f)out.push({t:'npc',id:o.id,x:r?r.x:h.x,y:r?r.y:h.y,room:'사상가'})}
+  for(const t of TALKS){const h=st.npc[t.id];if(h&&h.f===f)out.push({t:'talk',id:t.id,x:h.x,y:h.y,room:`사상가 ${t.who.length}명이 대화 중`})}
   return out;
 }
-function drawThinker(x,y,col,face,name,now,moving){
-  const bob=moving?Math.sin(now/110)*1.6:0,py=y+bob;
+/* 사상가 겉모습: 시대와 대표적인 차림을 살린 단순한 도트 인물 (이름표 없음) */
+const LOOK={
+  kant:{coat:'#3d4f7a',skin:'#f2c9a0',hair:'wig',hc:'#f1f1ec',neck:'cravat'},
+  bentham:{coat:'#7a5a3a',skin:'#f2c9a0',hair:'long',hc:'#eceae4',hat:'cap',hatc:'#3b2f2a'},
+  bacon:{coat:'#1f1f26',skin:'#f0c6a0',hair:'short',hc:'#6b4a2e',neck:'ruff',beard:'point',bc:'#6b4a2e',hat:'tall',hatc:'#18181e'},
+  schweitzer:{coat:'#f2f2ee',skin:'#efc29a',hair:'messy',hc:'#d9d9d4',beard:'mustache',bc:'#cfcfc9',hat:'helmet',hatc:'#f5f1e4'},
+  leopold:{coat:'#a08a5a',skin:'#eec19a',hair:'short',hc:'#5a4636',hat:'ranger',hatc:'#6e5a3a'},
+  jonas:{coat:'#2f3540',skin:'#f0c6a0',hair:'bald',hc:'#b9b9b4',glasses:1,neck:'tie',tc:'#8a2b2b'},
+  jaspers:{coat:'#333a48',skin:'#f2c9a0',hair:'swept',hc:'#e6e6e2',glasses:1,neck:'tie',tc:'#2b3f6b'},
+  rawls:{coat:'#5c6470',skin:'#f2c9a0',hair:'short',hc:'#7a5c42',neck:'tie',tc:'#355e8a'},
+  taylor:{coat:'#2e4f7a',skin:'#f2c9a0',hair:'short',hc:'#b8b8b2',neck:'tie',tc:'#7a2e2e'},
+  regan:{coat:'#6b4f3a',skin:'#efc49c',hair:'short',hc:'#8a7a6a',beard:'full',bc:'#8a7a6a'},
+  singer:{coat:'#3f6b52',skin:'#f2c9a0',hair:'short',hc:'#9a948c'}
+};
+function drawThinker(x,y,id,face,now,moving){
+  const L=LOOK[id]||{coat:'#888',skin:'#f2c9a0',hair:'short',hc:'#555'};
+  const bob=moving?Math.sin(now/110)*1.6:0,py=y+bob,hy=py-11;
   ctx.fillStyle='rgba(20,40,70,.25)';ctx.beginPath();ctx.ellipse(x,y+13,10,3.6,0,0,7);ctx.fill();
-  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-10,py+12);ctx.lineTo(x-7,py-3);ctx.quadraticCurveTo(x,py-7,x+7,py-3);ctx.lineTo(x+10,py+12);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.stroke();
-  ctx.fillStyle='#f2c9a0';ctx.beginPath();ctx.arc(x,py-11,6.5,0,7);ctx.fill();
-  ctx.fillStyle='#d9dde3';ctx.beginPath();ctx.arc(x,py-13,6.8,Math.PI*1.05,Math.PI*1.95);ctx.fill();
-  ctx.fillStyle='#2b1d16';ctx.fillRect(x+face*2-1,py-12,2,2);
-  ctx.font='800 8.5px "Gothic A1",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  const w=ctx.measureText(name).width+8;ctx.fillStyle='rgba(10,30,55,.85)';rr(ctx,x-w/2,py-31,w,11,5);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(name,x,py-25.5);
+  /* 몸 */
+  ctx.fillStyle=L.coat;ctx.beginPath();ctx.moveTo(x-10,py+12);ctx.lineTo(x-7,py-3);ctx.quadraticCurveTo(x,py-7,x+7,py-3);ctx.lineTo(x+10,py+12);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=1;ctx.stroke();
+  if(L.neck==='tie'){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(x-3,py-4);ctx.lineTo(x,py+1);ctx.lineTo(x+3,py-4);ctx.fill();ctx.fillStyle=L.tc;ctx.fillRect(x-1,py-3,2,8)}
+  if(L.neck==='cravat'){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(x,py-2,3.2,3.6,0,0,7);ctx.fill()}
+  /* 머리 뒤쪽 (긴 머리·가발) */
+  if(L.hair==='long'){ctx.fillStyle=L.hc;rr(ctx,x-8,hy-6,16,15,5);ctx.fill()}
+  if(L.hair==='wig'){ctx.fillStyle=L.hc;ctx.beginPath();ctx.arc(x-6.5,hy+2,3,0,7);ctx.arc(x+6.5,hy+2,3,0,7);ctx.fill();ctx.fillStyle='#2b2b30';ctx.fillRect(x-face*7-1,hy+4,2,4)}
+  /* 얼굴 */
+  ctx.fillStyle=L.skin;ctx.beginPath();ctx.arc(x,hy,6.5,0,7);ctx.fill();
+  if(L.neck==='ruff'){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(x,py-3.5,8.5,3,0,0,7);ctx.fill();ctx.strokeStyle='#cfcfcf';ctx.lineWidth=.8;for(let i=-6;i<=6;i+=3){ctx.beginPath();ctx.moveTo(x+i,py-6);ctx.lineTo(x+i,py-1);ctx.stroke()}}
+  /* 머리카락 */
+  ctx.fillStyle=L.hc;
+  if(L.hair==='short'||L.hair==='long'){ctx.beginPath();ctx.arc(x,hy-1.5,6.7,Math.PI*1.02,Math.PI*1.98);ctx.fill()}
+  if(L.hair==='wig'){ctx.beginPath();ctx.arc(x,hy-1.2,7,Math.PI,Math.PI*2);ctx.fill()}
+  if(L.hair==='bald'){ctx.fillRect(x-6.6,hy-2,2.2,4);ctx.fillRect(x+4.4,hy-2,2.2,4)}
+  if(L.hair==='swept'){ctx.beginPath();ctx.moveTo(x-7,hy-1);ctx.quadraticCurveTo(x-2,hy-11,x+7,hy-4);ctx.lineTo(x+6,hy-1);ctx.quadraticCurveTo(x,hy-6,x-7,hy-1);ctx.fill()}
+  if(L.hair==='messy'){for(const [dx,dy] of [[-5,-4],[-2,-6],[2,-6],[5,-4],[-6,0],[6,0]]){ctx.beginPath();ctx.arc(x+dx,hy+dy,2.6,0,7);ctx.fill()}}
+  /* 수염 */
+  if(L.beard==='mustache'){ctx.fillStyle=L.bc;ctx.beginPath();ctx.ellipse(x+face*1,hy+2.6,4.2,1.8,0,0,7);ctx.fill()}
+  if(L.beard==='full'){ctx.fillStyle=L.bc;ctx.beginPath();ctx.moveTo(x-6,hy+1);ctx.quadraticCurveTo(x,hy+10,x+6,hy+1);ctx.lineTo(x+4,hy+3);ctx.quadraticCurveTo(x,hy+5,x-4,hy+3);ctx.closePath();ctx.fill()}
+  if(L.beard==='point'){ctx.fillStyle=L.bc;ctx.beginPath();ctx.moveTo(x-3.5,hy+3);ctx.lineTo(x,hy+9);ctx.lineTo(x+3.5,hy+3);ctx.closePath();ctx.fill()}
+  /* 눈·안경 */
+  ctx.fillStyle='#2b1d16';ctx.fillRect(x+face*2-1,hy-1,2,2);
+  if(L.glasses){ctx.strokeStyle='#1d1d22';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x+face*2,hy,2.4,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x-face*3,hy,2.4,0,7);ctx.stroke()}
+  /* 모자 */
+  if(L.hat==='tall'){ctx.fillStyle=L.hatc;ctx.fillRect(x-8,hy-6,16,2.2);rr(ctx,x-5,hy-15,10,10,2);ctx.fill()}
+  if(L.hat==='cap'){ctx.fillStyle=L.hatc;ctx.beginPath();ctx.arc(x,hy-4,6.4,Math.PI,Math.PI*2);ctx.fill()}
+  if(L.hat==='ranger'){ctx.fillStyle=L.hatc;ctx.beginPath();ctx.ellipse(x,hy-5,10,2.6,0,0,7);ctx.fill();rr(ctx,x-4.5,hy-11,9,6,2);ctx.fill()}
+  if(L.hat==='helmet'){ctx.fillStyle=L.hatc;ctx.beginPath();ctx.ellipse(x,hy-4,9.5,2.6,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,hy-4.5,6,Math.PI,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.2)';ctx.stroke()}
 }
+
 function drawNPCs(now){
   if(!st.npc)return;
   for(const t of TALKS){const h=st.npc[t.id];if(!h||h.f!==st.f)continue;const n=t.who.length,done=st.talk&&st.talk[t.id];
-    t.who.forEach((w,i)=>{const a=Math.PI/2+i*2*Math.PI/n+(n===2?Math.PI/2:0),x=h.x+Math.cos(a)*15,y=h.y+Math.sin(a)*9;drawThinker(x,y,TH[w].c,x<h.x?1:-1,TH[w].ko,now,false)});
+    t.who.forEach((w,i)=>{const a=Math.PI/2+i*2*Math.PI/n+(n===2?Math.PI/2:0),x=h.x+Math.cos(a)*15,y=h.y+Math.sin(a)*9;drawThinker(x,y,w,x<h.x?1:-1,now,false)});
     if(!done){const bx=h.x+18,by=h.y-44;ctx.fillStyle='#ffffff';rr(ctx,bx-12,by-8,24,14,6);ctx.fill();ctx.beginPath();ctx.moveTo(bx-6,by+5);ctx.lineTo(bx-10,by+10);ctx.lineTo(bx-1,by+5);ctx.fill();
       ctx.fillStyle='#2b4a6e';for(let k=0;k<3;k++){const on=Math.floor(now/350)%3===k;ctx.beginPath();ctx.arc(bx-6+k*6,by-1,on?2.2:1.6,0,7);ctx.fill()}}}
-  for(const o of SOLO){const h=st.npc[o.id];if(!h||h.f!==st.f)continue;const r=NPCR[o.id]||h;drawThinker(r.x,r.y,TH[o.id].c,r.face||1,TH[o.id].ko,now,r.wait<=0);
+  for(const o of SOLO){const h=st.npc[o.id];if(!h||h.f!==st.f)continue;const r=NPCR[o.id]||h;drawThinker(r.x,r.y,o.id,r.face||1,now,r.wait<=0);
     if(!(st.met&&st.met[o.id])){ctx.fillStyle='#ffd166';ctx.font='900 11px sans-serif';ctx.textAlign='center';ctx.fillText('?',r.x+12,r.y-30)}}
 }
 function npcTalk(id){
