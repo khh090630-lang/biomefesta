@@ -312,7 +312,10 @@ basic:{
   {t:'산과 염기의 시험',type:'mc',q:'닥터 K는 R-7을 여러 pH의 용액에 1시간 담근 뒤 독성을 쟀다.'+
   '<table><thead><tr><th>처리</th><th>독성</th></tr></thead><tbody><tr><td>pH 2</td><td>5%</td></tr><tr><td>pH 4</td><td>40%</td></tr><tr><td>pH 7</td><td>100%</td></tr><tr><td>pH 10</td><td>30%</td></tr><tr><td>pH 2에 1시간 → pH 7로 되돌림</td><td>5%</td></tr></tbody></table>'+
   B(['ㄱ. R-7은 중성(pH 7) 부근에서 독성이 가장 크다.','ㄴ. pH 2에서 독성을 잃은 R-7은 pH를 되돌려도 독성을 되찾지 못한다.','ㄷ. pH 10에서 R-7을 이루는 아미노산의 개수가 줄어든다.'])+'자료로 추론한 내용으로 옳은 것만을 있는 대로 고른 것은?',
-  opts:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄴ',hint:'표의 맨 아래 줄을 보자. pH가 바뀌면 단백질은 사슬이 끊어질까, 모양이 바뀔까?'}],
+  opts:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄴ',hint:'표의 맨 아래 줄을 보자. pH가 바뀌면 단백질은 사슬이 끊어질까, 모양이 바뀔까?'},
+  {t:'접혀야 일한다',type:'text',q:'켜진 가열 장치 옆 메모: "단백질은 아미노산 사슬이 꼬이고 접혀서 만든 <b>○○ 구조</b>가 있어야 제 기능을 한다. 열을 받으면 이 구조가 무너진다." 빈칸에 들어갈 말은? (두 글자)',ans:['입체','입체구조'],ph:'두 글자',hint:'평면이 아니라 3차원 모양이라는 뜻이다. "입○"이다.'},
+  {t:'단백질만의 원소',type:'text',q:'실험 기록의 원소 분석표: 탄수화물과 지방은 탄소(C)·수소(H)·산소(O)로만 이루어져 있지만, 단백질에는 <b>이 원소</b>가 꼭 들어 있다. 이 원소의 이름은? (원소 기호도 정답)',ans:['질소','N'],ph:'원소 이름',hint:'아미노산의 "아미노기(−NH₂)"에 들어 있는 원소다. 공기의 약 78%를 차지한다.'},
+  {t:'pH 2의 정체',type:'text',q:'닥터 K는 R-7을 pH 2 용액에 담가 무력화했다. pH가 7보다 작은 용액의 성질을 무엇이라 할까? (두 글자)',ans:['산성'],ph:'○성',hint:'레몬즙, 식초, 위액이 이런 성질을 띤다. pH 7보다 크면 염기성이다.'}],
  club1:[Q0.basic.club1,
   {t:'효소의 pH 그래프',type:'mc',q:'포장 상자 안에 두 효소의 실험 기록이 있었다. 효소 P는 위(pH 약 2)에서, 효소 Q는 작은창자(pH 약 8)에서 일한다.'+
   chart({title:'pH에 따른 두 효소의 활성',xs:['1','2','3','4','5','6','7','8','9','10'],xlab:'pH',ylab:'활성 (%)',ymax:100,series:[{name:'효소 P',color:'#ffd166',vals:[70,100,80,45,20,5,0,0,0,0]},{name:'효소 Q',color:'#8fd6ff',vals:[0,0,0,5,30,60,90,100,70,30]}]})+
@@ -321,14 +324,20 @@ basic:{
   {t:'에너지 언덕',type:'mc',q:'상자 속 종이에 같은 반응의 에너지 변화가 두 번 그려져 있다. 한 번은 효소가 없을 때, 한 번은 효소가 있을 때다.'+
   chart({title:'반응이 진행될 때의 에너지',xs:['반응물','','','','생성물'],xlab:'반응 진행',ylab:'에너지 (상댓값)',ymax:100,series:[{name:'효소 없음',color:'#ff5a5f',vals:[30,60,90,55,15]},{name:'효소 있음',color:'#8fd6ff',vals:[30,40,50,35,15]}]})+
   B(['ㄱ. 효소가 있을 때 반응에 필요한 활성화 에너지가 더 작다.','ㄴ. 효소는 반응물과 생성물의 에너지 차이를 줄인다.','ㄷ. 효소가 있으면 같은 온도에서 반응이 더 빠르게 일어난다.'])+'자료로 추론한 내용으로 옳은 것만을 있는 대로 고른 것은?',
-  opts:['ㄱ','ㄴ','ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄷ',hint:'두 그래프의 시작점과 끝점은 같다. 다른 것은 언덕의 높이뿐이다.'}],
+  opts:['ㄱ','ㄴ','ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄷ',hint:'두 그래프의 시작점과 끝점은 같다. 다른 것은 언덕의 높이뿐이다.'},
+  {t:'생체 촉매',type:'text',q:'포장 상자 라벨: "주의! 생체 촉매 들어 있음." 생명체 안에서 화학 반응이 빠르게 일어나도록 돕는, 주로 단백질로 이루어진 생체 촉매를 무엇이라 할까? (두 글자)',ans:['효소','ENZYME'],ph:'두 글자',hint:'침 속 아밀레이스, 위액 속 펩신도 이것이다. "효○"이다.'},
+  {t:'자물쇠와 열쇠',type:'text',q:'상자 안 그림: 열쇠 하나가 자물쇠 하나에만 맞는다. 효소가 정해진 기질하고만 결합해 반응하는 성질을 <b>기질 ○○성</b>이라 한다. 빈칸에 들어갈 말은? (두 글자)',ans:['특이','특이성','기질특이성'],ph:'두 글자',hint:'"특별히 다르다"는 뜻의 낱말이다. "특○"이다.'},
+  {t:'넘어야 할 언덕',type:'text',q:'상자 속 그래프 제목: "효소는 이 언덕을 낮춘다." 화학 반응이 일어나려면 넘어야 하는 최소한의 에너지를 무엇이라 할까? (일곱 글자)',ans:['활성화에너지'],ph:'○○○ 에너지',hint:'"반응을 활발하게 만드는 데 필요한 에너지"라는 뜻이다. "활성화 ○○○"이다.'}],
  health:[Q0.basic.health,
   {t:'두 가지 독',type:'mc',q:'보건실 서랍에서 독 두 가지를 비교한 메모가 나왔다. "R-7은 리보솜에 달라붙어 번역을 막는다. 독소 T는 DNA에서 mRNA가 만들어지는 전사를 막는다."'+
   B(['ㄱ. R-7이 들어간 세포에서는 mRNA는 만들어지지만 단백질로 번역되지 못한다.','ㄴ. 독소 T가 들어가도, 이미 만들어져 있던 mRNA가 남아 있는 동안은 단백질이 조금 만들어질 수 있다.','ㄷ. 두 독은 모두 DNA의 염기 서열을 바꾸어 작용한다.'])+'옳은 것만을 있는 대로 고른 것은?',
   opts:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄴ',hint:'DNA → mRNA → 단백질. 각 독이 어느 화살표를 막는지 생각하자. 서열을 바꾼다는 말은 메모에 없다.'},
   {t:'단백질이 하는 일',type:'mc',q:'보건실 게시판에 "우리 몸의 단백질"이라는 포스터가 붙어 있다. 닥터 K가 그 아래 메모를 남겼다. "R-7이 무서운 까닭은 이 모든 일꾼이 새로 만들어지지 못하게 하기 때문이다."'+
   B(['ㄱ. 효소, 항체, 인슐린 같은 호르몬은 단백질로 이루어져 있다.','ㄴ. 단백질의 기능은 아미노산의 종류와 순서에 따라 정해지는 입체 구조와 관련 있다.','ㄷ. 우리 몸은 에너지가 필요할 때 단백질을 가장 먼저, 주로 분해해 쓴다.'])+'옳은 것만을 있는 대로 고른 것은?',
-  opts:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄴ',hint:'몸의 주된 에너지원은 탄수화물(포도당)이다. 단백질은 주로 몸을 이루고 일을 하는 물질이다.'}],
+  opts:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄴ',hint:'몸의 주된 에너지원은 탄수화물(포도당)이다. 단백질은 주로 몸을 이루고 일을 하는 물질이다.'},
+  {t:'몸의 방패',type:'text',q:'보건실 포스터: "병원체가 들어오면 우리 몸은 그것에만 딱 맞게 달라붙는 <b>단백질</b>을 만든다." 이 방어 단백질을 무엇이라 할까? (두 글자)',ans:['항체','ANTIBODY'],ph:'두 글자',hint:'백신을 맞으면 미리 만들어 두는 것이다. "항○"다.'},
+  {t:'혈당 지킴이',type:'text',q:'보건 일지 메모: "닥터 K는 식사 후 혈당을 낮추는 단백질 호르몬 주사를 맞고 있었다." 이자에서 분비되어 혈당을 낮추는 이 호르몬은? (세 글자)',ans:['인슐린','INSULIN'],ph:'세 글자',hint:'혈당을 높이는 호르몬은 글루카곤이다. 그 반대 역할이다.'},
+  {t:'산소 배달부',type:'text',q:'보건실 혈액 검사지: "적혈구 속에서 산소와 결합해 온몸으로 운반하는 단백질 수치 정상." 이 단백질은? (다섯 글자)',ans:['헤모글로빈','HEMOGLOBIN'],ph:'다섯 글자',hint:'피가 붉은 까닭이기도 하다. "헤모○○○"이다.'}],
  dig:[Q0.basic.dig,
   {t:'국어 융합: 무너진 얼굴',type:'mc',q:'상자 속 종이에 적힌 글이다. 오른쪽 줄부터 위에서 아래로 읽는다.'+docImg('doc')+'<p class="tag">낱말 풀이</p>'+docImg('glb')+
   B(['ㄱ. ㉤ "얼구리"는 "얼굴+이"를 이어 적은 것으로, 여기서 "얼굴"은 오늘날과 달리 "모습, 형체"라는 뜻이다.','ㄴ. "블에 달히면 그 얼구리 허러뎌"는 열 때문에 독소 단백질의 입체 구조가 무너지는 변성을 말한다.','ㄷ. "다시 毒ᄒᆞ디 몯ᄒᆞᄂᆞ니라"로 보아, 열로 망가진 독은 식히면 독성을 다시 되찾는다.','ㄹ. "세 字ㅅ 무리"는 DNA의 두 가닥을 하나로 묶은 것을 가리킨다.'])+'옳은 것만을 있는 대로 고른 것은?',
@@ -365,7 +374,10 @@ adv:{
   {t:'되살아나는 효소',type:'mc',q:'닥터 K의 메모: "이 효소는 되살아나는데, R-7은 왜 안 될까?" 아래는 어떤 효소로 한 실험이다. 요소는 수소 결합을, 환원제는 이황화 결합을 끊는다.'+
   '<table><thead><tr><th>단계</th><th>효소 활성</th></tr></thead><tbody><tr><td>① 처리 전</td><td>100%</td></tr><tr><td>② 요소 + 환원제 처리</td><td>0%</td></tr><tr><td>③ ②에서 요소와 환원제를 천천히 함께 없앰</td><td>95%</td></tr></tbody></table>'+
   B(['ㄱ. 이 효소는 아미노산 서열만으로도 올바른 입체 구조를 다시 만들 수 있다.','ㄴ. ②에서 효소의 펩타이드 결합이 끊어졌다.','ㄷ. 이 실험으로 보아 모든 단백질의 변성은 되돌릴 수 있다.'])+'자료로 추론한 내용으로 옳은 것만을 있는 대로 고른 것은?',
-  opts:['ㄱ','ㄴ','ㄱ, ㄴ','ㄱ, ㄷ'],ans:'ㄱ',hint:'사슬이 끊어졌다면 ③에서 활성이 돌아올 수 있을까? 그리고 닥터 K의 R-7은 식혀도 돌아오지 않았다.'}],
+  opts:['ㄱ','ㄴ','ㄱ, ㄴ','ㄱ, ㄷ'],ans:'ㄱ',hint:'사슬이 끊어졌다면 ③에서 활성이 돌아올 수 있을까? 그리고 닥터 K의 R-7은 식혀도 돌아오지 않았다.'},
+  {t:'황과 황의 다리',type:'text',q:'R-7은 환원제를 넣자 독성을 완전히 잃었다. 단백질 입체 구조를 지탱하는 결합 중, 시스테인 두 개의 <b>황(S) 원자 사이</b>에 생기는 공유 결합을 무엇이라 할까?',ans:['이황화결합','다이설파이드결합','디설파이드결합','SS결합','이황화'],ph:'○○○ 결합',hint:'황(S) 두 개가 이어진 결합이다. "이○○ 결합"이다.'},
+  {t:'구조의 첫 단계',type:'text',q:'닥터 K의 메모: "가열해도 아미노산 서열은 그대로다." 단백질에서 <b>아미노산이 이어진 순서(서열)</b> 자체는 몇 차 구조일까? 숫자만 입력하라.',ans:['1','1차','일차'],ph:'숫자만',hint:'가장 기본이 되는 단계다. 펩타이드 결합으로만 정해진다.'},
+  {t:'나선과 병풍',type:'text',q:'R-7의 구조 모형에 α 나선과 β 병풍 구조가 보인다. 폴리펩타이드 사슬의 가까운 부분끼리 <b>수소 결합</b>으로 만든 이런 부분 구조는 몇 차 구조일까? 숫자만 입력하라.',ans:['2','2차','이차'],ph:'숫자만',hint:'1차 구조(서열) 바로 다음 단계다. 사슬 전체가 접힌 모양은 3차 구조다.'}],
  club1:[Q0.adv.club1,
   {t:'바이옴 산출물: 효소 저해 모드',type:'mc',q:'동아리실 모니터의 「약물 기전 시뮬레이션 허브」가 효소 저해 모드로 바뀌어 있다. 효소 E에 저해제 X 또는 Y를 같은 양 넣고, 기질 농도에 따른 반응 속도를 계산한 결과다.'+
   chart({title:'기질 농도에 따른 반응 속도',xs:['0','1','2','4','8','16'],xlab:'기질 농도 (상댓값)',ylab:'반응 속도 (상댓값)',ymax:100,series:[{name:'저해제 없음',color:'#8fd6ff',vals:[0,40,65,80,90,95]},{name:'저해제 X',color:'#ffd166',vals:[0,20,38,60,78,90]},{name:'저해제 Y',color:'#ff5a5f',vals:[0,20,33,40,45,48]}]})+
@@ -374,7 +386,10 @@ adv:{
   {t:'바이옴 산출물: 세포호흡 모드',type:'mc',q:'동아리실 모니터의 「약물 기전 시뮬레이션 허브」가 세포호흡 모드로 바뀌어 있다. 5분에 독소 Z를 넣었다. 독소 Z는 전자 전달계에서 전자를 산소에 넘겨주는 단백질의 작용을 막는다.'+
   chart({title:'독소 Z를 넣은 뒤의 변화 (5분에 투여)',xs:['0','5','10','15','20'],xlab:'시간 (분)',ylab:'상댓값 (%)',ymax:100,series:[{name:'산소 소비량',color:'#8fd6ff',vals:[100,100,10,5,5]},{name:'세포 속 ATP 양',color:'#ffd166',vals:[100,98,40,15,10]}]})+
   B(['ㄱ. 독소 Z를 넣은 뒤 산소 소비량이 먼저 크게 줄고, ATP 양은 그보다 천천히 줄어든다.','ㄴ. 독소 Z가 작용하면 미토콘드리아에서 산화적 인산화로 만들어지는 ATP가 줄어든다.','ㄷ. 독소 Z가 있으면 세포는 산소 대신 포도당을 전자 전달계의 최종 전자 수용체로 쓴다.','ㄹ. 20분에도 ATP가 0이 되지 않는 것은 해당 과정처럼 산소가 필요 없는 과정에서도 ATP가 조금 만들어지기 때문으로 볼 수 있다.'])+'옳은 것만을 있는 대로 고른 것은?',
-  opts:['ㄱ, ㄴ','ㄱ, ㄷ','ㄱ, ㄴ, ㄹ','ㄴ, ㄷ, ㄹ','ㄱ, ㄴ, ㄷ, ㄹ'],ans:'ㄱ, ㄴ, ㄹ',hint:'전자 전달계의 최종 전자 수용체는 산소다. 산소가 전자를 받지 못하면 무엇이 멈출까? 해당 과정은 세포질에서 산소 없이 일어난다.'}],
+  opts:['ㄱ, ㄴ','ㄱ, ㄷ','ㄱ, ㄴ, ㄹ','ㄴ, ㄷ, ㄹ','ㄱ, ㄴ, ㄷ, ㄹ'],ans:'ㄱ, ㄴ, ㄹ',hint:'전자 전달계의 최종 전자 수용체는 산소다. 산소가 전자를 받지 못하면 무엇이 멈출까? 해당 과정은 세포질에서 산소 없이 일어난다.'},
+  {t:'다른 자리에 앉는 방해꾼',type:'text',q:'「약물 기전 시뮬레이션 허브」의 설명창: "이 저해제는 활성 부위가 아닌 <b>다른 부위</b>에 결합해 효소의 모양을 바꾼다. 기질을 많이 넣어도 저해가 풀리지 않는다." 이런 저해를 무엇이라 할까?',ans:['비경쟁적저해','비경쟁저해','비경쟁적','비경쟁'],ph:'○○○○ 저해',hint:'기질과 자리를 두고 다투지 않는다. "경쟁적" 앞에 무엇이 붙을까?'},
+  {t:'같은 자리를 노린다',type:'text',q:'「약물 기전 시뮬레이션 허브」의 설명창: "이 저해제는 기질과 모양이 비슷해 <b>활성 부위를 두고 기질과 다툰다</b>. 기질을 많이 넣으면 저해가 줄어든다." 이런 저해를 무엇이라 할까?',ans:['경쟁적저해','경쟁저해','경쟁적','경쟁'],ph:'○○○ 저해',hint:'기질과 같은 자리를 놓고 "다툰다"는 뜻의 낱말이다.'},
+  {t:'효소의 짝꿍',type:'text',q:'「약물 기전 시뮬레이션 허브」의 설명창: "어떤 효소는 단백질 부분만으로는 일하지 못하고, 금속 이온이나 조효소 같은 <b>비단백질 성분</b>이 붙어야 활성을 띤다." 이 비단백질 성분을 통틀어 무엇이라 할까? (네 글자)',ans:['보조인자','COFACTOR'],ph:'○○ ○○',hint:'효소를 "보조"하는 성분이다. 유기물이면 조효소라 부른다.'}],
  health:[
   {t:'빨리 사라지는 일꾼',type:'mc',q:'보건실 책상에 닥터 K의 세포 실험 기록이 있다. 세포에 R-7을 넣고 6시간 뒤, 두 단백질이 처음보다 얼마나 남았는지 쟀다. 반감기는 단백질의 양이 절반으로 줄어드는 데 걸리는 시간이다.'+
   '<table><thead><tr><th>단백질</th><th>반감기</th><th>6시간 뒤 남은 양</th></tr></thead><tbody><tr><td>효소 P</td><td>1시간</td><td>2%</td></tr><tr><td>구조 단백질 Q</td><td>100시간</td><td>96%</td></tr></tbody></table>'+
@@ -386,7 +401,10 @@ adv:{
   {t:'남아도는 에너지',type:'mc',q:'보건실 컴퓨터에 정상 세포와 R-7 중독 세포를 비교한 결과가 떠 있다. (정상 세포 = 100)'+
   '<table><thead><tr><th>측정 항목</th><th>정상 세포</th><th>R-7 중독 세포</th></tr></thead><tbody><tr><td>단백질 합성 속도</td><td>100</td><td>5</td></tr><tr><td>산소 소비량</td><td>100</td><td>70</td></tr><tr><td>세포 속 ATP 농도</td><td>100</td><td>130</td></tr></tbody></table>'+
   B(['ㄱ. R-7 중독 세포에서 ATP 농도가 오히려 높아진 것은, ATP를 많이 쓰는 번역이 크게 줄었기 때문으로 해석할 수 있다.','ㄴ. R-7은 미토콘드리아의 전자 전달계를 직접 막는다.','ㄷ. 세포호흡으로 만들어진 ATP는 단백질 합성 같은 생명 활동에 쓰인다.'])+'자료로 추론한 내용으로 옳은 것만을 있는 대로 고른 것은?',
-  opts:['ㄱ','ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄷ',hint:'전자 전달계가 직접 막혔다면 산소 소비량은 어떻게 될까? 쓰는 곳이 줄면 남는 것이 생긴다.'}],
+  opts:['ㄱ','ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄷ',hint:'전자 전달계가 직접 막혔다면 산소 소비량은 어떻게 될까? 쓰는 곳이 줄면 남는 것이 생긴다.'},
+  {t:'산소가 쓰이는 곳',type:'text',q:'보건 일지 뒷면: "어떤 독은 미토콘드리아 내막에서 전자를 산소에 넘겨주는 과정을 막아 세포를 질식시킨다." 세포호흡에서 산소가 최종 전자 수용체로 쓰이는 이 단계는? (다섯 글자)',ans:['전자전달계','전자전달'],ph:'○○ ○○계',hint:'NADH와 FADH₂가 가져온 전자가 차례로 "전달"되는 곳이다.'},
+  {t:'첫 번째 분해',type:'text',q:'보건실 칠판: "포도당 → 피루브산 2분자. 세포질에서, 산소 없이." 세포호흡의 첫 단계인 이 과정을 무엇이라 할까?',ans:['해당과정','해당작용','해당'],ph:'○○ 과정',hint:'"당을 해체한다"는 뜻이다. "해○ 과정"이다.'},
+  {t:'에너지 화폐',type:'text',q:'R-7 중독 세포에서는 번역이 멈추면서 이 물질이 오히려 쌓였다. 세포호흡으로 만들어지고 생명 활동에 직접 쓰이는 에너지 저장 물질은? (영문 약자)',ans:['ATP','아데노신삼인산'],ph:'영문 세 글자',hint:'아데노신에 인산이 세 개 붙은 물질이다.'}],
  dig:[Q0.adv.dig,
   {t:'화법과 언어: 형태소로 쪼개라',type:'mc',q:'상자 속 종이에 적힌 글이다. 오른쪽 줄부터 위에서 아래로 읽는다.'+docImg('doc')+'<p class="tag">낱말 풀이 (일부)</p>'+docImg('gla')+
   '수사관이 2~4째 줄의 내용을 확인하고 기록에 이렇게 적었다.<div class="seq" style="font-size:16px;letter-spacing:0;line-height:1.5">ⓐ 열을 받은 독은 다시 살아나지 못했다.</div>'+
@@ -409,6 +427,8 @@ adv:{
   B(['ㄱ. 바이옴은 효소 A 생산에, C 연구소는 항체 B 생산에 비교 우위가 있다.','ㄴ. 효소 A 1 mg과 항체 B 0.5 mg의 비율로 맞바꾸면 두 연구소 모두 이득을 얻을 수 있다.','ㄷ. C 연구소가 항체 B 1 mg을 생산하는 기회비용은 효소 A 3 mg이다.','ㄹ. 항체 B를 25℃로 2일 동안 운반하면 4℃로 운반할 때보다 남은 활성이 28%p 낮다.','ㅁ. 25℃에서 항체 B의 활성이 줄어드는 것은 항체를 이루는 아미노산의 개수가 줄어들기 때문이다.'])+'옳은 것만을 있는 대로 고른 것은?',
   opts:['ㄱ, ㄴ','ㄱ, ㄴ, ㄹ','ㄱ, ㄷ, ㄹ','ㄴ, ㄹ, ㅁ','ㄱ, ㄴ, ㄷ, ㄹ'],ans:'ㄱ, ㄴ, ㄹ',hint:'효소 A 1 mg의 기회비용: 바이옴 2/6 = 항체 B 1/3 mg, C 연구소 3/3 = 1 mg. 교환 비율이 이 둘 사이면 둘 다 이득이다.'}]
 }};
+/* 난이도 조정: 운동장·사건 현장만 ㄱㄴㄷ 추론형, 나머지는 개념 단답형. 기존 추론형 문제는 지우지 않고 보관(use:false) */
+for(const lv in QS)for(const id of ['phys','club1','health'])QS[lv][id]=QS[lv][id].map(q=>q.type==='mc'?Object.assign({},q,{use:false}):q);
 
 /* ===== 상태 ===== */
 const $=id=>document.getElementById(id);
@@ -443,7 +463,8 @@ function pullOV(){
 /* 참가자마다 장소별 문제 하나를 무작위로 정해 저장 (새로고침해도 같은 문제) */
 function curQ(id){
   const a=QS[st.lvl][id],k=st.lvl+'.'+id;st.qv=st.qv||{};
-  if(!(st.qv[k]>=0&&st.qv[k]<a.length)){st.qv[k]=Math.floor(Math.random()*a.length);save()}
+  let on=a.map((q,i)=>i).filter(i=>a[i].use!==false);if(!on.length)on=a.map((q,i)=>i);
+  if(!on.includes(st.qv[k])){st.qv[k]=on[Math.floor(Math.random()*on.length)];save()}
   return a[st.qv[k]];
 }
 /* 구글 스프레드시트 연동 (C.sheet 주소가 있을 때만) */
@@ -615,7 +636,8 @@ function editor(pin,lv,id,flash,vi){
   app.innerHTML=`<div class="ed"><section class="card"><p class="tag">문제 편집</p>
   <div class="seg"><button class="ghost ${lv==='basic'?'on':''}" id="lvb">BASIC</button><button class="ghost ${lv==='adv'?'on':''}" id="lva">ADVANCED</button></div>
   <label for="qs">장소 (풀이 순서)</label><select id="qs">${ids.map(i=>{const s=SPOTS.find(x=>x.id===i);const c=OV.q&&OV.q[lv]&&OV.q[lv][i];return `<option value="${i}" ${i===id?'selected':''}>${s.n?s.n+'. ':'최종 · '}${esc(s.room)}${c&&Object.keys(c).length?' ✎':''}</option>`}).join('')}</select>
-  <label for="qn">문제 번호 (참가자는 이 중 하나를 무작위로 받아요)</label><select id="qn">${DEFQ[lv][id].map((x,i)=>`<option value="${i}" ${i===vi?'selected':''}>문제 ${i+1} · ${esc(QS[lv][id][i].t)}${cur[i]?' ✎':''}</option>`).join('')}</select>
+  <label for="qn">문제 번호 (참가자는 이 중 하나를 무작위로 받아요)</label><select id="qn">${DEFQ[lv][id].map((x,i)=>`<option value="${i}" ${i===vi?'selected':''}>문제 ${i+1} · ${QS[lv][id][i].type==='mc'?'추론':'단답'} · ${esc(QS[lv][id][i].t)}${QS[lv][id][i].use===false?' (보관)':''}${cur[i]?' ✎':''}</option>`).join('')}</select>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px"><input id="fu" type="checkbox" ${q.use!==false?'checked':''} style="width:22px;min-height:22px;height:22px;flex:none">참가자에게 출제하기 <span class="mute" style="font-size:12px">(끄면 보관만 돼요)</span></label>
   <label for="ft">제목</label><input id="ft" value="${esc(q.t)}">
   <label for="fq">문제 (HTML 가능 · 그래프와 표도 여기 들어 있어요)</label><textarea id="fq" rows="8">${esc(q.q)}</textarea>
   ${q.type==='mc'?`<label for="fo">보기 (한 줄에 하나)</label><textarea id="fo" rows="5">${esc(q.opts.join('\n'))}</textarea>
@@ -650,7 +672,8 @@ function editor(pin,lv,id,flash,vi){
       if(new Set(o.opts).size!==o.opts.length)return '같은 보기가 두 번 들어 있어요.'}
     else{o.ans=[...new Set($('fa').value.split(/[,，\n]/).map(norm).filter(Boolean))];o.ph=$('fp').value.trim();if(!o.ans.length)return '정답을 하나 이상 적어 주세요.'}
     if(!o.t||!o.q.trim())return '제목과 문제를 비워 둘 수 없어요.';
-    const diff={};for(const k in o)if(JSON.stringify(o[k])!==JSON.stringify(d[k]))diff[k]=o[k];return diff;
+    o.use=$('fu').checked;if(!o.use&&!QS[lv][id].some((x,i)=>i!==vi&&x.use!==false))return '이 장소에서 출제되는 문제가 하나는 있어야 해요.';
+    const diff={};for(const k in o){const dv=k==='use'?d.use!==false:d[k];if(JSON.stringify(o[k])!==JSON.stringify(dv))diff[k]=o[k]}return diff;
   };
   $('pvb').onclick=()=>{const o=read();if(typeof o==='string')return msg('em',o,'bad');const v=Object.assign({},d,o);
     $('pv').innerHTML=`<div class="pv"><p class="tag">${esc(v.t)}</p><div>${v.q}</div>${v.type==='mc'?`<div class="opts">${v.opts.map(x=>`<button class="opt" disabled>${esc(x)}</button>`).join('')}</div>`:''}<p class="mute">정답: ${esc(v.type==='mc'?v.ans:v.ans.join(', '))} · 힌트: ${esc(v.hint)}</p></div>`};
@@ -690,10 +713,10 @@ function staffMenu(){
     if($('pin').value===C.pin&&C.sheet){$('pm').textContent='최신 설정을 불러오는 중…';$('pm').className='msg';await pullOV();$('pm').textContent=''}
     if($('pin').value!==C.pin){$('pm').textContent='PIN이 틀렸어요.';$('pm').className='msg bad';return}
     const rows=SPOTS.filter(s=>C.site[s.id]).map(s=>`<tr><td>${s.room}</td><td class="code">${C.site[s.id]}</td><td>${s.kind==='card'?'출입카드 발급 (필수)':'기록 '+C.siteBonus+'초 단축'}</td></tr>`).join('');
-    const ans=lv=>SPOTS.filter(s=>QS[lv][s.id]).map(s=>`<tr><td>${s.room}</td><td>${QS[lv][s.id].map((q,i)=>`${i+1}) ${esc(q.type==='mc'?q.ans:q.ans[0])}`).join('<br>')}</td></tr>`).join('');
+    const ans=lv=>SPOTS.filter(s=>QS[lv][s.id]).map(s=>`<tr><td>${s.room}</td><td>${QS[lv][s.id].map((q,i)=>`<span style="${q.use===false?'opacity:.45':''}">${i+1}) ${esc(q.type==='mc'?q.ans:q.ans[0])}${q.use===false?' (보관)':''}</span>`).join('<br>')}</td></tr>`).join('');
     $('info').innerHTML=`<section class="card"><p class="tag">현장 코드 (실제 장소에 붙일 것)</p><table><thead><tr><th>장소</th><th>코드</th><th>효과</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="mute">현장 코드 사용: ${C.onsite?'켜짐':'꺼짐 (출입카드 자동 발급)'}</p></section>
-    <p class="mute" style="margin:0 4px 8px">장소마다 문제가 여러 개 있고, 참가자는 그중 하나를 무작위로 받아요. 번호는 편집 화면의 문제 번호와 같아요.</p><section class="card"><p class="tag">BASIC 정답</p><table><tbody>${ans('basic')}</tbody></table></section>
+    <p class="mute" style="margin:0 4px 8px">장소마다 문제가 여러 개 있고, 참가자는 "보관"이 아닌 문제 중 하나를 무작위로 받아요. 번호는 편집 화면의 문제 번호와 같아요.</p><section class="card"><p class="tag">BASIC 정답</p><table><tbody>${ans('basic')}</tbody></table></section>
     <section class="card"><p class="tag">ADVANCED 정답</p><table><tbody>${ans('adv')}</tbody></table><p class="mute">해독: 3′-CCA GCA CGA ACA CTT-5′ → mRNA GGU CGU GCU UGU GAA → ${C.code} (그레이스)</p></section>
     <section class="card"><p class="tag">수료증 · 경품 지급 기록 (이 기기)</p><div id="lrec"></div></section>
     <section class="card"><p class="tag">이 기기 초기화</p><p class="mute">부스 공용 기기에서 다음 사람이 시작할 때 누르세요. 진행 상황만 지워지고, 수료증과 경품 지급 기록은 남아요.</p><button class="go" id="wipe">기기 초기화</button></section>`;
@@ -758,7 +781,7 @@ function openSpot(s){
   if(q.type==='mc')body=`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`;
   else body=`<input id="a" autocomplete="off" placeholder="${q.ph}" aria-label="정답 입력"><button class="go" id="ck">제출</button>`;
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${s.room}</h2><p class="mute">${s.scene}</p>
-  <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · ${s.n>5?'<span style="color:var(--gold)">국어 융합</span>':`난이도 <span style="color:var(--gold)">${'★'.repeat(s.n)}${'☆'.repeat(5-s.n)}</span>`}</p><p>${q.q}</p>${body}
+  <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · ${s.n>5?'<span style="color:var(--gold)">국어 융합 · 고난도</span>':q.type==='mc'?'<span style="color:var(--gold)">고난도</span>':'개념 확인'}</p><p>${q.q}</p>${body}
   <div class="msg" id="m"></div>
   ${used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">힌트 보기 (+${C.hintPen}초)</button>`}`);
   const m=$('m');
