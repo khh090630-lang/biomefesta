@@ -76,6 +76,9 @@ input{width:100%;min-height:52px;border-radius:12px;border:2px solid var(--line)
 .cpaid small{display:block;font-size:11px;font-weight:700}
 .ci .live{color:#6b7c93;margin:8px 0 0}
 table{width:100%;border-collapse:collapse;font-size:14px}
+.mini{min-height:34px;padding:0 10px;font-size:13px;border-radius:9px;background:transparent;border:1px solid var(--line);color:var(--mute);margin:2px 0;white-space:nowrap}
+.mini.arm{border-color:var(--coral);color:var(--coral);background:rgba(255,120,120,.08)}
+.mini:disabled{opacity:.5}
 td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--mute);font-weight:600}
 .code{font-family:ui-monospace,monospace;font-weight:800;color:var(--mint);font-size:17px}
@@ -402,6 +405,60 @@ function intro(){
   $('staff').onclick=staffMenu;$('box').onclick=()=>certBox(sid.value.trim());
 }
 
+/* 두 번 눌러야 실행되는 버튼 */
+function twoTap(b,fn){b.onclick=()=>{if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');fn();return}
+  const t=b.textContent;b.dataset.arm=1;b.textContent='한 번 더';b.classList.add('arm');
+  setTimeout(()=>{if(b.isConnected&&b.dataset.arm){delete b.dataset.arm;b.textContent=t;b.classList.remove('arm')}},3000)}}
+function localRec(){
+  const box=$('lrec');if(!box)return;
+  if(!REC.certs.length){box.innerHTML='<p class="mute">아직 발급된 수료증이 없어요.</p>';return}
+  box.innerHTML=`<table><thead><tr><th>참가자</th><th>경품</th><th></th></tr></thead><tbody>${REC.certs.map((c,i)=>[c,i]).reverse().map(([c,i])=>`<tr><td><b>${esc(c.sid)}</b> ${esc(c.name)}<br><span class="mute" style="font-size:12px">${LV[c.lvl]} · ${mmss(c.secs)} · ${c.tier}</span></td><td>${REC.claims[c.sid+'|'+c.lvl]?'<b style="color:var(--coral)">지급</b>':'-'}</td><td><button class="mini" data-i="${i}">삭제</button></td></tr>`).join('')}</tbody></table>
+  <p class="mute">이 기기에 남은 기록만 지워져요.${C.sheet?' 시트 기록은 위 「구글 시트 전체 기록」에서 지우세요.':' 지우면 이 기기에서 그 학번에게 경품을 다시 줄 수 있게 돼요.'} 버튼은 두 번 눌러야 실행돼요.</p>`;
+  box.querySelectorAll('[data-i]').forEach(b=>twoTap(b,()=>{
+    const i=+b.dataset.i,c=REC.certs[i];if(!c)return;REC.certs.splice(i,1);
+    if(!REC.certs.some(x=>x.sid===c.sid&&x.lvl===c.lvl))delete REC.claims[c.sid+'|'+c.lvl];
+    if(st.certNo===c.no){st.certNo='';save()}
+    saveRec();localRec()}));
+}
+function sheetRec(){
+  const sec=document.createElement('section');sec.className='card';
+  sec.innerHTML=`<p class="tag">구글 시트 전체 기록</p><p class="mute">모든 기기에서 발급·지급된 기록이에요. 지우는 버튼은 두 번 눌러야 실행돼요.</p>
+  <input id="q" placeholder="학번이나 이름으로 찾기" autocomplete="off" aria-label="기록 검색"><button class="go" id="ld">불러오기</button>
+  <div class="msg" id="sm"></div><div id="sh"></div>`;
+  $('info').prepend(sec);
+  const pin=$('pin').value;let data=null;
+  const say=(t,c)=>{$('sm').textContent=t;$('sm').className='msg '+(c||'')};
+  const draw=()=>{
+    if(!data)return;const q=$('q').value.trim(),hit=x=>!q||String(x.sid).includes(q)||String(x.name).includes(q);
+    const ck=new Map(data.claims.map(x=>[x.sid+'|'+x.lvl,x]));
+    const certs=data.certs.filter(hit),have=new Set(data.certs.map(x=>x.sid+'|'+x.lvl));
+    const orphan=data.claims.filter(x=>!have.has(x.sid+'|'+x.lvl)&&hit(x));
+    const row=(x,paid,hasCert)=>`<tr><td><b>${esc(x.sid)}</b> ${esc(x.name)}<br><span class="mute" style="font-size:12px">${esc(x.lvl)} · ${hasCert?esc(x.time)+' · '+esc(x.tier):'수료 기록 없음'}</span></td>
+      <td>${paid?`<b style="color:var(--coral)">지급</b><br><button class="mini" data-a="unclaim" data-sid="${esc(x.sid)}" data-lvl="${esc(x.lvl)}">지급 취소</button>`:'-'}</td>
+      <td>${hasCert?`<button class="mini" data-a="del" data-no="${esc(x.no)}" data-sid="${esc(x.sid)}" data-lvl="${esc(x.lvl)}">삭제</button>`:''}</td></tr>`;
+    $('sh').innerHTML=`<p class="mute">수료 ${data.certs.length}건 · 경품 지급 ${data.claims.length}건${q?` · 검색 결과 ${certs.length+orphan.length}건`:''}</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>참가자</th><th>경품</th><th></th></tr></thead><tbody>
+    ${certs.map(x=>row(x,ck.has(x.sid+'|'+x.lvl),1)).join('')}${orphan.map(x=>row(x,1,0)).join('')}</tbody></table></div>
+    <p class="mute"><b>지급 취소</b>: 경품 기록만 지워서 다시 줄 수 있게 해요. <b>삭제</b>: 그 과정의 수료 기록과 경품 기록을 모두 지워요.</p>
+    <section class="card" style="margin-top:12px;border-color:var(--coral)"><p class="tag" style="color:var(--coral)">시트 전체 삭제</p>
+    <p class="mute">축제가 끝난 뒤 개인정보(학번·이름)를 지울 때 쓰세요. 되돌릴 수 없어요.</p>
+    <input id="wq" placeholder="전체삭제 라고 입력" autocomplete="off" aria-label="전체 삭제 확인"><button class="go" id="wall" style="background:var(--coral)">모든 기록 삭제</button></section>`;
+    $('sh').querySelectorAll('[data-a]').forEach(b=>twoTap(b,()=>act(b.dataset.a==='del'?{type:'del',no:b.dataset.no,sid:b.dataset.sid,lvl:b.dataset.lvl}:{type:'unclaim',sid:b.dataset.sid,lvl:b.dataset.lvl},b)));
+    $('wall').onclick=()=>{if($('wq').value.trim()!=='전체삭제'){say('확인 칸에 「전체삭제」를 정확히 입력하세요.','bad');return}act({type:'wipe',confirm:'전체삭제'},$('wall'))};
+  };
+  const load=async()=>{say('불러오는 중…');
+    try{const r=await api({type:'list',pin});
+      if(!r.ok){data=null;$('sh').innerHTML='';say(r.badPin?'시트 PIN이 달라요. Apps Script의 STAFF_PIN을 확인하세요.':'불러오지 못했어요.','bad');return false}
+      data=r;say('');draw();return true}
+    catch(e){say('인터넷 연결 또는 시트 주소를 확인해 주세요.','bad');return false}};
+  const act=async(p,b)=>{b.disabled=true;say('처리하는 중…');
+    try{const r=await api({...p,pin});
+      if(r.ok){const m=p.type==='wipe'?'시트의 모든 기록을 지웠어요.':p.type==='unclaim'?`${p.sid} ${p.lvl} 경품 지급을 취소했어요.`:`${p.sid} ${p.lvl} 기록을 지웠어요.`;if(await load())say(m,'ok');return}
+      say(r.badPin?'시트 PIN이 달라요.':r.error==='unknown type'?'Apps Script가 옛 버전이에요. 새 Code.gs를 붙여 넣고 다시 배포하세요.':'처리하지 못했어요: '+(r.error||'알 수 없음'),'bad')}
+    catch(e){say('인터넷 연결을 확인해 주세요.','bad')}
+    if(b.isConnected)b.disabled=false};
+  $('ld').onclick=load;$('q').oninput=draw;
+}
 function staffMenu(){
   show('page');
   app.innerHTML=`<section class="card"><p class="tag">스태프 전용</p><h2>운영 정보</h2>
@@ -417,18 +474,11 @@ function staffMenu(){
     <p class="mute">현장 코드 사용: ${C.onsite?'켜짐':'꺼짐 (출입카드 자동 발급)'}</p></section>
     <section class="card"><p class="tag">BASIC 정답</p><table><tbody>${ans('basic')}</tbody></table></section>
     <section class="card"><p class="tag">ADVANCED 정답</p><table><tbody>${ans('adv')}</tbody></table><p class="mute">해독: 3′-CCA GCA CGA ACA CTT-5′ → mRNA GGU CGU GCU UGU GAA → ${C.code} (그레이스)</p></section>
-    <section class="card"><p class="tag">수료증 · 경품 지급 기록 (이 기기)</p>${REC.certs.length?`<table><thead><tr><th>학번·이름</th><th>과정</th><th>기록·등급</th><th>경품</th></tr></thead><tbody>${REC.certs.slice().reverse().map(c=>`<tr><td>${esc(c.sid)} ${esc(c.name)}</td><td>${LV[c.lvl]}</td><td>${mmss(c.secs)} · ${c.tier}</td><td>${REC.claims[c.sid+'|'+c.lvl]?'<b style="color:var(--coral)">지급</b>':'-'}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">아직 발급된 수료증이 없어요.</p>'}</section>
+    <section class="card"><p class="tag">수료증 · 경품 지급 기록 (이 기기)</p><div id="lrec"></div></section>
     <section class="card"><p class="tag">이 기기 초기화</p><p class="mute">부스 공용 기기에서 다음 사람이 시작할 때 누르세요. 진행 상황만 지워지고, 수료증과 경품 지급 기록은 남아요.</p><button class="go" id="wipe">기기 초기화</button></section>`;
     $('wipe').onclick=()=>{st=blank();save();render()};
-    if(C.sheet){const sec=document.createElement('section');sec.className='card';
-      sec.innerHTML='<p class="tag">구글 시트 전체 기록</p><p class="mute">모든 기기에서 발급·지급된 기록이에요.</p><button class="go" id="ld">불러오기</button><div id="sh"></div>';
-      $('info').prepend(sec);
-      $('ld').onclick=async()=>{const sh=$('sh');sh.textContent='불러오는 중…';
-        try{const r=await api({type:'list',pin:$('pin').value||C.pin});if(!r.ok){sh.textContent=r.badPin?'시트 PIN이 달라요. Apps Script의 STAFF_PIN을 확인하세요.':'불러오지 못했어요.';return}
-          const paid=new Set(r.claims.map(x=>x.sid+'|'+x.lvl));
-          sh.innerHTML=`<p class="mute">수료 ${r.certs.length}건 · 경품 지급 ${r.claims.length}건</p><table><thead><tr><th>학번·이름</th><th>과정</th><th>기록·등급</th><th>경품</th></tr></thead><tbody>${r.certs.map(x=>`<tr><td>${esc(x.sid)} ${esc(x.name)}</td><td>${esc(x.lvl)}</td><td>${esc(x.time)} · ${esc(x.tier)}</td><td>${paid.has(x.sid+'|'+x.lvl)?'<b style="color:var(--coral)">지급</b>':'-'}</td></tr>`).join('')}</tbody></table>`;
-        }catch(e){sh.textContent='인터넷 연결 또는 시트 주소를 확인해 주세요.'}};
-    }
+    localRec();
+    if(C.sheet)sheetRec();
   };
 }
 
@@ -621,9 +671,12 @@ function certView(c,fromBox){
   <div class="row"><button class="ghost" id="again">${fromBox?'보관함으로':'다른 과정 도전하기'}</button><button class="ghost" id="home">처음 화면</button></div>`;
   const live=()=>{const e=$('lt');if(e)e.textContent='현재 시각 '+new Date().toLocaleTimeString('ko-KR')};live();liveT=setInterval(live,1000);
   const done=(at,no,msg,cls)=>{REC.claims[key]={at,no:no||c.no};saveRec();certView(c,fromBox);if(msg){$('pm').textContent=msg;$('pm').className='msg '+cls}};
-  if(C.sheet&&!cl){
+  if(C.sheet){
     syncCert(c);
-    api({type:'status',sid:c.sid,lvl:LV[c.lvl]}).then(r=>{if(r&&r.claimed&&!REC.claims[key]&&$('cl'))done(Date.parse(r.at)||Date.now(),r.no,'다른 기기에서 이미 지급된 학번이에요.','bad')}).catch(()=>{});
+    api({type:'status',sid:c.sid,lvl:LV[c.lvl]}).then(r=>{if(!r||!r.ok||!$('pm'))return;
+      if(r.claimed&&!REC.claims[key])done(Date.parse(r.at)||Date.now(),r.no,'다른 기기에서 이미 지급된 학번이에요.','bad');
+      else if(!r.claimed&&REC.claims[key]){delete REC.claims[key];saveRec();certView(c,fromBox);$('pm').textContent='스태프가 지급 기록을 취소했어요. 다시 받을 수 있어요.';$('pm').className='msg ok'}
+    }).catch(()=>{});
   }
   if($('cl'))$('cl').onclick=async()=>{
     const pm=$('pm'),pin=$('pin').value;
