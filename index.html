@@ -170,7 +170,7 @@ const FLOORS=[
  [205,366,140,100,'배움마당'],[345,366,77,100,'창고1'],[422,366,78,100,'인쇄실'],[500,366,83,100,'전산실'],[583,366,157,100,'관리실'],[886,415,77,51,'문서고'],[963,415,78,51,'평가실'],[1041,323,66,92,'교과물품실'],[1041,415,66,51,'창고2'],[1172,323,153,43,'계단실'],[1172,366,153,100,'화장실'],
  [130,510,75,123,'방풍실'],[205,510,90,123,'특수교실1'],[295,510,90,123,'특수교실2'],[385,510,65,123,'운영위'],[450,510,133,123,'교무실1'],[583,510,69,123,'방송실'],[652,510,88,123,'스튜디오'],[808,510,92,123,'행정실'],[900,510,63,123,'실장실'],[963,510,105,123,'교장실'],[1068,510,104,123,'보건실'],[1172,682,153,115,'급식실'],[520,660,440,180,'운동장']],
  labels:[[774,618,'중앙현관'],[813,420,'홀']],
- stairs:[{id:'W',x:706,y:160},{id:'E',x:1290,y:345},{id:'C',x:330,y:416,to:1,land:[555,461],dir:'up',name:'채움마당 큰 계단'}]},
+ stairs:[{id:'W',x:706,y:160},{id:'E',x:1290,y:345},{id:'S',x:1290,y:590,floors:[0,1],label:'급식실 계단'},{id:'C',x:330,y:416,to:1,land:[555,461],dir:'up',name:'채움마당 큰 계단'}]},
 {name:'2층',walk:[[45,357,1363,50],[45,515,929,38],[220,380,71,160],[575,380,235,160],[740,162,668,40],[884,162,90,230],[1212,162,73,230],[950,515,335,40]],
  inner:[[220,202,71,175],[666,202,72,175],[1262,202,146,48],[1212,530,196,78],[300,407,296,108],[956,202,180,155]],
  gaps:[[572,411,6,100],[971,206,6,147]],
@@ -180,7 +180,7 @@ const FLOORS=[
  [88,407,132,108,'1학년실'],[291,407,284,108,'채움마당'],[810,407,164,108,'홈베이스#2'],[974,407,78,108,'1-7'],[1052,407,78,108,'1-8'],[1130,407,78,108,'1-9'],[1208,407,77,108,'1-10'],
  [45,553,150,99,'1-1'],[195,553,150,99,'1-2'],[345,553,150,99,'1-3'],[495,553,150,99,'1-4'],[645,553,95,99,'교무실3'],[790,553,90,99,'1-5'],[880,553,94,99,'1-6'],[1212,560,196,48,'계단실'],[1212,608,196,140,'다목적강당']],
  labels:[],
- stairs:[{id:'L',x:255,y:250},{id:'W',x:702,y:250},{id:'E',x:1370,y:226},{id:'S',x:1360,y:585},{id:'C',x:320,y:461,to:0,land:[222,416],dir:'down',name:'채움마당 큰 계단'},{id:'B',x:1120,y:280,to:2,land:[1185,368],dir:'up',name:'배움마당 큰 계단'}]},
+ stairs:[{id:'L',x:255,y:250},{id:'W',x:702,y:250},{id:'E',x:1370,y:226},{id:'S',x:1360,y:585,floors:[0,1],label:'급식실 계단'},{id:'C',x:320,y:461,to:0,land:[222,416],dir:'down',name:'채움마당 큰 계단'},{id:'B',x:1120,y:280,to:2,land:[1185,368],dir:'up',name:'배움마당 큰 계단'}]},
 {name:'3층',walk:[[45,462,1387,51],[45,597,917,45],[218,490,71,130],[569,490,163,130],[732,225,700,50],[864,225,98,260],[1203,225,74,260]],
  inner:[[218,275,71,210],[659,275,73,210],[1255,275,177,40],[962,275,259,187]],
  gaps:[[1200,279,6,179]],
@@ -851,7 +851,7 @@ function finalDoor(s){
 
 function stairsMenu(cur){
   const fls=cur.floors||[0,1,2];
-  openSheet(`<p class="tag">${cur.name||'계단실'}</p><h2>몇 층으로 갈까?</h2>${cur.name?`<p class="mute">${cur.floors.map(i=>FLOORS[i].name).join('과 ')}을 잇는 넓은 계단식 쉼터다.</p>`:''}<div class="row">${fls.map(i=>`<button class="${i===st.f?'ghost':'go'}" data-f="${i}" style="margin-top:0" ${i===st.f?'disabled':''}>${FLOORS[i].name}</button>`).join('')}</div>`);
+  openSheet(`<p class="tag">${cur.name||cur.label||'계단실'}</p><h2>몇 층으로 갈까?</h2>${cur.label?`<p class="mute">1층 급식실과 2층만 잇는 계단이다.</p>`:''}${cur.name?`<p class="mute">${cur.floors.map(i=>FLOORS[i].name).join('과 ')}을 잇는 넓은 계단식 쉼터다.</p>`:''}<div class="row">${fls.map(i=>`<button class="${i===st.f?'ghost':'go'}" data-f="${i}" style="margin-top:0" ${i===st.f?'disabled':''}>${FLOORS[i].name}</button>`).join('')}</div>`);
   sbox.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
     const nf=+b.dataset.f,S=FLOORS[nf].stairs;
     const t=S.find(x=>x.id===cur.id&&x.to==null)||S.filter(x=>x.to==null).reduce((a,c)=>Math.abs(c.x-cur.x)<Math.abs(a.x-cur.x)?c:a);
@@ -960,7 +960,7 @@ function step(dt){
   near=null;let best=46;
   for(const c of cands){const d=Math.hypot(c.x-st.x,c.y-st.y);if(d<best){best=d;near=c}}
   const act=$('act'),tip=$('tip');
-  if(near){act.hidden=false;act.textContent=near.t!=='stairs'?'조사하기':near.to!=null?(near.dir==='up'?'올라가기':'내려가기'):'계단 이용';tip.hidden=false;tip.textContent=near.t!=='stairs'?near.room:near.to!=null?`${near.name} → ${FLOORS[near.to].name}`:'계단실'}
+  if(near){act.hidden=false;act.textContent=near.t!=='stairs'?'조사하기':near.to!=null?(near.dir==='up'?'올라가기':'내려가기'):'계단 이용';tip.hidden=false;tip.textContent=near.t!=='stairs'?near.room:near.to!=null?`${near.name} → ${FLOORS[near.to].name}`:(near.label||'계단실')}
   else{act.hidden=true;tip.hidden=true}
 }
 
@@ -1162,7 +1162,7 @@ function updateNav(){
   const g=grid(st.f),s0=cellOf(g,st.x,st.y);if(s0<0){NAV.path=null;return}
   const {par,dist}=bfs(g,s0);let goal=null;
   if(T.f===st.f)goal=[T.x,T.y];
-  else{let bd=1e9;for(const s of FLOORS[st.f].stairs){if(s.to!=null&&Math.abs(s.to-T.f)>=Math.abs(st.f-T.f))continue;const k=cellOf(g,s.x,s.y);if(k<0||par[k]===-2)continue;if(dist[k]<bd){bd=dist[k];goal=[s.x,s.y]}}
+  else{let bd=1e9;for(const s of FLOORS[st.f].stairs){if(s.to!=null&&Math.abs(s.to-T.f)>=Math.abs(st.f-T.f))continue;if(s.floors&&!s.floors.includes(T.f))continue;const k=cellOf(g,s.x,s.y);if(k<0||par[k]===-2)continue;if(dist[k]<bd){bd=dist[k];goal=[s.x,s.y]}}
     if(goal)b.textContent=`내비 · 계단으로 → ${where}`}
   if(!goal){NAV.path=null;return}
   let k=cellOf(g,goal[0],goal[1]);if(k<0||par[k]===-2){NAV.path=null;return}
