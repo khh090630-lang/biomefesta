@@ -905,7 +905,8 @@ function missionList(){
   <div><span>출입카드 · 1층 중앙현관</span><em>${st.card?'발급 완료':'필요'}</em></div>
   <div><span>사건 현장 · 최종 해독</span><em>${!nx&&st.card?'지금 여기로':'대기'}</em></div></div>
   <p class="mute">모은 조각: ${frags().join(' ')||'아직 없음'}</p>
-  <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(복도에서 사상가를 만나 보자)</span></p>
+  <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(맞히면 벌점 없는 힌트권)</span></p>
+  ${thinkerWhere()}
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
   <button class="ghost" id="rsx" style="width:100%;margin-top:6px;border-color:var(--coral);color:var(--coral)">진행 초기화</button>`);
   $('rsx').onclick=resetAsk;
@@ -963,6 +964,14 @@ const TALKS=[
   {t:'판단할 때 특정 사람을 편애하지 말고 모든 사람을 공평하게 고려해야 한다.',a:['rawls','bentham','kant']}]}
 ];
 const CP_MAX=3;
+function nearRoom(f,x,y){let best='',bd=1e9;for(const [rx,ry,rw,rh,l] of FLOORS[f].rooms){if(/화장실|계단|ELEV|방풍|기계|창고/.test(l))continue;const cx=Math.max(rx,Math.min(x,rx+rw)),cy=Math.max(ry,Math.min(y,ry+rh)),d=Math.hypot(cx-x,cy-y);if(d<bd){bd=d;best=l}}return `${FLOORS[f].name} ${best} 근처`}
+function thinkerWhere(){
+  if(!st.npc)return '';
+  const rows=[];
+  for(const o of SOLO){const h=st.npc[o.id],r=NPCR[o.id]||h;if(h&&!(st.met&&st.met[o.id]))rows.push(`<div><span>${TH[o.id].ko}</span><em>${nearRoom(h.f,r.x,r.y)}</em></div>`)}
+  for(const t of TALKS){const h=st.npc[t.id];if(h&&!(st.talk&&st.talk[t.id]))rows.push(`<div><span>${t.who.map(w=>TH[w].ko).join(' · ')}</span><em>${nearRoom(h.f,h.x,h.y)}</em></div>`)}
+  return rows.length?`<p class="tag" style="margin-top:14px">아직 못 만난 사상가 (복도를 돌아다닌다)</p><div class="list">${rows.join('')}</div>`:'<p class="mute">모든 사상가를 만났다!</p>';
+}
 const thinkersMet=()=>{const s=new Set();for(const o of SOLO)if(st.met&&st.met[o.id])s.add(o.id);for(const t of TALKS)if(st.talk&&st.talk[t.id])t.who.forEach(w=>s.add(w));return s.size};
 const THINKER_TOTAL=Object.keys(TH).length;
 function payHint(){if(st.cp>0)st.cp--;else addPen(C.hintPen)}
@@ -985,7 +994,8 @@ function placeNPCs(){
   st.npc={};
   const fl=[0,1,2].sort(()=>Math.random()-.5);
   TALKS.forEach((t,i)=>st.npc[t.id]=pick(fl[i],1));
-  SOLO.forEach((o,i)=>st.npc[o.id]=pick(i<3?fl[i]:null));
+  const B=blank(),nearStart=pts.filter(p=>p.f===B.f&&Math.hypot(p.x-B.x,p.y-B.y)>90&&Math.hypot(p.x-B.x,p.y-B.y)<170&&!used.some(u=>u.f===p.f&&Math.hypot(u.x-p.x,u.y-p.y)<150));
+  SOLO.forEach((o,i)=>{if(i===0&&nearStart.length){const q=nearStart[Math.floor(Math.random()*nearStart.length)];used.push(q);st.npc[o.id]={...q}}else st.npc[o.id]=pick(i<3?fl[i]:null)});
   save();
 }
 const NPCR={};
