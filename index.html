@@ -135,7 +135,9 @@ th{color:var(--mute);font-weight:600}
   <div id="tip" hidden></div>
   <div id="joy" aria-label="이동 조이스틱"><div id="knob"></div></div>
   <button id="act" hidden>조사하기</button>
-  <div id="coach" hidden><div class="ch"><span class="tag" id="coachS"></span><button id="coachSkip">훈련 건너뛰기</button></div><p id="coachT"></p></div>
+  <div id="gbub" hidden><b>조교 로봇 비오</b><p id="gtx"></p><span id="gmore"></span></div>
+  <button id="tskip" hidden>훈련 건너뛰기</button>
+  <div id="coach" hidden></div>
   <div id="tfinger" hidden aria-hidden="true">👆</div>
 </div>
 
@@ -217,13 +219,23 @@ th{color:var(--mute);font-weight:600}
 #sbox{max-height:99%}
 #sbox.tight{padding-top:12px;padding-bottom:14px}
 @keyframes popL{0%{transform:scale(1.45)}100%{transform:scale(1.04)}}
-/* 튜토리얼 안내판·강조 */
-#coach{position:absolute;left:50%;top:152px;transform:translateX(-50%);width:min(94%,520px);background:rgba(8,24,44,.95);border:1.5px solid var(--gold);border-radius:14px;padding:8px 12px 10px;pointer-events:auto;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-#coach .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#coach .tag{margin:0;color:var(--gold)}
-#coach p{margin:4px 0 0;font-size:14.5px;line-height:1.45}
-#coachSkip{min-height:30px;padding:0 10px;font-size:12px;background:transparent;border:1px solid var(--line);color:var(--mute);margin:0}
-.land #coach{top:56px;left:auto;right:10px;transform:none;width:min(46%,420px)}
+/* 튜토리얼: 타이틀 카드 · 조교 말풍선 · 강조 */
+#tcard{position:fixed;inset:0;z-index:70;background:#03070d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#e8f3ff;text-align:center;animation:tcard 2.6s ease forwards;pointer-events:auto}
+#tcard small{letter-spacing:.28em;font-size:11px;color:#6f8fb2}
+#tcard h1{margin:0;font:900 clamp(40px,11vw,76px) "Gothic A1",sans-serif;letter-spacing:.14em;color:#8fd6ff;text-shadow:0 0 18px rgba(143,214,255,.55)}
+#tcard p{margin:0;font-weight:800;font-size:17px}#tcard em{font-style:normal;color:#9db3cc;font-size:14px}
+@keyframes tcard{0%{opacity:0}14%{opacity:1}78%{opacity:1}100%{opacity:0}}
+#tcard h1{animation:tglitch 2.6s steps(1) forwards}@keyframes tglitch{0%,30%,34%,62%,65%,100%{transform:none}31%{transform:translateX(-4px) skewX(8deg)}63%{transform:translateX(3px)}}
+#gbub{position:absolute;z-index:3;width:min(300px,78%);background:#f6fbff;color:#0b2038;border-radius:14px;padding:8px 12px 10px;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;-webkit-user-select:none;user-select:none}
+#gbub b{display:block;font-size:11px;color:#2d6fa8;margin-bottom:2px}
+#gbub p{margin:0;font-size:14.5px;line-height:1.45;font-weight:600}
+#gbub p b{display:inline;font-size:inherit;color:#c8363b;margin:0}
+#gbub #gmore{display:block;text-align:right;font-size:11px;color:#6b86a3;margin-top:3px}
+#gbub::after{content:'';position:absolute;left:var(--tail,50%);transform:translateX(-50%);border:9px solid transparent}
+#gbub.up::after{top:100%;border-top-color:#f6fbff}#gbub.down::after{bottom:100%;border-bottom-color:#f6fbff}
+#gbub.pop{animation:gpop .22s ease-out}@keyframes gpop{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:1}}
+#tskip{position:absolute;top:152px;right:10px;z-index:3;min-height:32px;padding:0 12px;font-size:12px;background:rgba(11,32,56,.85);border:1px solid var(--line);color:var(--mute);pointer-events:auto}
+.land #tskip{top:56px;right:auto;left:50%;transform:translateX(-50%)}
 .tuthl{animation:tuthl 1s ease-in-out infinite!important;position:relative;z-index:4}
 @keyframes tuthl{0%,100%{box-shadow:0 0 0 3px #ffd166,0 0 10px 3px rgba(255,209,102,.5)}50%{box-shadow:0 0 0 5px #ffd166,0 0 22px 8px rgba(255,209,102,.85)}}
 #tfinger{position:absolute;left:70px;bottom:90px;font-size:40px;pointer-events:none;z-index:3;animation:tfing 1.8s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
@@ -257,6 +269,7 @@ table.rank td,table.rank th{padding:7px 6px}table.rank tr.meRow td{background:rg
 </style>
 <div id="sheet" hidden><div id="sbox" role="dialog" aria-modal="true"></div></div>
 <div id="scare" hidden aria-hidden="true"></div>
+<div id="tcard" hidden><small>BIOME INVESTIGATOR TRAINING</small><h1>TUTORIAL</h1><p>바이옴 수사관 훈련 실험실</p><em>출동 전, 기본 조작을 익혀요</em></div>
 <div id="drip" hidden aria-hidden="true"></div>
 
 <script>
@@ -352,7 +365,7 @@ const TSPOTS=[
  {id:'t1',kind:'move',x:590,y:410,room:'이동 연습 지점'},
  {id:'t2',kind:'text',x:700,y:248,room:'연습 단말기 1'},
  {id:'t3',kind:'pick',x:990,y:248,room:'연습 단말기 2'},
- {id:'t4',kind:'npc',x:990,y:566,room:'홀로그램 교관'},
+ {id:'t4',kind:'npc',x:990,y:566,room:'홀로그램 사상가'},
  {id:'t5',kind:'code',x:700,y:568,room:'현장 코드 포스터'},
  {id:'t6',kind:'exit',x:1158,y:410,room:'이송 장치'}].map(t=>({...t,f:TUTF}));
 const STEPS=SPOTS.filter(s=>s.n),FRAGS=STEPS.filter(s=>s.frag);
@@ -1709,6 +1722,7 @@ function reachLine(F,x0,y0,x1,y1){
 const inWalk=(F,x,y)=>F.walk.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h);
 
 function step(dt){
+  if(TCARD){joyV.x=joyV.y=0;st.moving=false;return}
   if(SPAWN){joyV.x=joyV.y=0;st.moving=false;return}
   if(!sheet.hidden)return;
   let vx=joyV.x,vy=joyV.y;
@@ -1720,7 +1734,7 @@ function step(dt){
   if(vy){const ny=st.y+vy*sp;if(canStand(F,st.x,ny))st.y=ny}
   st.face=vx<-.1?-1:vx>.1?1:(st.face||1);st.moving=len>.1;
   if(!npcReady){placeNPCs();npcReady=1}
-  if(st.tut===1&&st.f===TUTF&&Math.hypot(TSPOTS[0].x-st.x,TSPOTS[0].y-st.y)<32){st.tut=2;save();coach();tutDing()}
+  if(st.tut===1&&st.f===TUTF&&Math.hypot(TSPOTS[0].x-st.x,TSPOTS[0].y-st.y)<32){tutNext(2)}
   const cands=[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...npcCands(st.f)];
   near=null;let best=46;
   for(const c of cands){const d=Math.hypot(c.x-st.x,c.y-st.y);if(d<best&&reachLine(F,st.x,st.y,c.x,c.y)){best=d;near=c}}
@@ -2341,7 +2355,7 @@ function draw(now){
     if(s.to!=null){ctx.fillStyle='#ffd166';ctx.beginPath();if(s.dir==='up'){ctx.moveTo(s.x,s.y-27);ctx.lineTo(s.x-7,s.y-18);ctx.lineTo(s.x+7,s.y-18)}else{ctx.moveTo(s.x,s.y-17);ctx.lineTo(s.x-7,s.y-26);ctx.lineTo(s.x+7,s.y-26)}ctx.closePath();ctx.fill()}
     ctx.beginPath();ctx.moveTo(s.x-10,s.y+7);ctx.lineTo(s.x-10,s.y+2);ctx.lineTo(s.x-3,s.y+2);ctx.lineTo(s.x-3,s.y-3);ctx.lineTo(s.x+4,s.y-3);ctx.lineTo(s.x+4,s.y-8);ctx.lineTo(s.x+10,s.y-8);ctx.stroke();
   }
-  drawNav(now);drawTut(now);
+  drawNav(now);drawTut(now);drawGuide(now);
   const pulse=(Math.sin(now/300)+1)/2;
   for(const s of SPOTS.filter(s=>s.f===st.f)){
     const done=s.kind==='card'?st.card:s.kind==='final'?false:st.solved[s.id];
@@ -2426,69 +2440,104 @@ function sndSpawn(){const ac=sndInit();if(!ac||!SND.on)return;const go=()=>{cons
   const tl=t+SPAWN_MS*.42/1000;impact(tl,.85);
   [60,63,67,72].forEach((m,i)=>{osc('sine',mf(m),tl+.05+i*.06,2.6,.09,2.2);osc('sine',mf(m)*2.01,tl+.05+i*.06,1.4,.03,1.1)})};
   ac.state==='running'?go():ac.resume().then(go).catch(()=>{})}
-/* ===== 튜토리얼 진행 ===== */
-const TUT_TXT=[null,
- ['1/6 · 이동','왼쪽 아래 <b>아무 곳이나 누른 채로 끌면</b> 그 자리에 조이스틱이 생겨요. 바닥의 빛나는 원까지 걸어가 보세요. (키보드는 방향키·WASD)',['joyzone']],
- ['2/6 · 내비와 조사하기','위쪽 <b>내비</b>가 다음 목적지까지 노란 점선을 그려 줘요. <b>연습 단말기 1</b> 앞에 서면 오른쪽 아래에 <b>조사하기</b>가 나타나요.',['navb','act']],
- ['3/6 · 고난도 문제','어려운 문제는 ㄱ·ㄴ·ㄷ 중 <b>옳은 것을 모두</b> 골라 제출해요. <b>연습 단말기 2</b>로 가 보세요.',['act']],
- ['4/6 · 사상가','학교 복도에는 철학자들이 돌아다녀요. 말을 걸어 맞히면 <b>힌트권</b>(벌점 없는 힌트)을 받아요. <b>홀로그램 교관</b>에게 말을 걸어 보세요.',['act']],
- ['5/6 · 현장 코드','학교 곳곳의 실제 장소에 <b>바이옴 포스터</b>가 붙어 있어요. 4자리 코드를 넣으면 기록이 줄어요. <b>현장 코드 포스터</b>를 조사해 보세요.',['act']],
- ['6/6 · 출발','훈련 끝! 위쪽 <b>미션 목록</b>에서 다음 목적지·진행 상황·깜놀 끄기를 볼 수 있어요. <b>이송 장치</b>를 조사하면 학교로 이동하고, <b>그때부터 시간이 흘러요.</b>',['mapb','act']]];
-let tutHL=[];
+/* ===== 튜토리얼 진행: 조교 로봇 '비오'가 말풍선으로 안내 (문제는 풀지 않음) =====
+   st.tut: 1 이동 · 2 단말기1로 · 3 단말기2로 · 4 홀로그램으로 · 5 포스터로 · 6 이송 장치로 (각 단계 마지막 말은 행동을 기다림) */
+const TUTD=[null,
+ [['안녕하세요, 수사관님! 저는 훈련 조교 로봇 <b>비오</b>예요.'],['오늘 밤 학교에서 끔찍한 사건이 일어났어요. 출동하기 전에 기본 훈련부터 해 볼게요!'],
+  ['왼쪽 아래 <b>아무 곳이나 누른 채로 끌면</b> 움직여요. 저기 <b>빛나는 원</b>까지 가 볼까요?',['joyzone']]],
+ [['잘했어요! 이제 위쪽 <b>내비</b>를 보세요. 다음 목적지까지 노란 점선을 그려 줘요.',['navb']],
+  ['점선을 따라 <b>연습 단말기 1</b>로 가서, 오른쪽 아래 <b>조사하기</b>를 눌러 보세요.',['navb']]],
+ [['실전에서는 장소마다 이런 단말기에서 <b>문제</b>가 나와요. 맞히면 닥터 K의 <b>노트 조각</b>을 얻어요.'],
+  ['틀리면 기록에 <b>+10초</b>, 힌트를 보면 <b>+30초</b>예요. 그래도 막히면 힌트도 괜찮아요!'],
+  ['조각은 오른쪽 위 <b>단서 칸</b>에 쌓여요. 조각 뒷면의 <b>화살표</b>는 마지막 해독에 쓰이니 꼭 기억하세요.',['bag']],
+  ['이번엔 옆의 <b>연습 단말기 2</b>를 조사해 보세요.']],
+ [['운동장이나 사건 현장 같은 <b>고난도 장소</b>에선 ㄱ·ㄴ·ㄷ 중 <b>옳은 것을 모두</b> 고르는 문제가 나와요.'],
+  ['하나라도 틀리게 고르면 오답이에요. 보기를 꼼꼼히 읽어요!'],
+  ['다음은 아래쪽 <b>홀로그램 사상가</b>예요. 가까이 가서 <b>말 걸기</b>를 눌러 보세요.']],
+ [['학교 복도엔 이런 <b>사상가</b>들이 돌아다녀요. 질문에 알맞게 답하면 <b>힌트권</b>을 줘요.'],
+  ['힌트권이 있으면 <b>벌점 없이</b> 힌트를 볼 수 있어요. 최대 3장까지 모을 수 있어요.'],
+  ['2~3명이 모여 대화하는 곳에선 끼어들어서 각 말이 누구 생각인지 맞혀 보세요.'],
+  ['다음은 벽에 붙은 <b>현장 코드 포스터</b>를 조사해 보세요.']],
+ [['실제 학교 장소 앞에도 이런 <b>바이옴 포스터</b>가 붙어 있어요.'],
+  ['포스터의 4자리 코드를 넣으면 기록이 <b>{B}</b>초 줄어요. 못 찾아도 진행엔 문제없어요!'],
+  ['위쪽 <b>미션 목록</b>에선 다음 목적지, 진행 상황, <b>깜놀 끄기</b>를 볼 수 있어요.',['mapb']],
+  ['훈련 끝! 오른쪽 <b>이송 장치</b>로 가서 조사하면 학교로 출발해요. 그때부터 <b>시간이 흘러요</b>. 행운을 빌어요!']]];
+let TL=0,tutHL=[],GUIDE=null,TCARD=0;
+function tutLines(){const L=TUTD[st.tut]||[];return L.map(([t,h])=>[t.replace('{B}',C.siteBonus),h||[]])}
 function coach(){
-  const el=$('coach'),fg=$('tfinger');tutHL.forEach(id=>{const e=$(id);e&&e.classList.remove('tuthl')});tutHL=[];
-  if(!st.tut||st.phase!=='play'){el.hidden=true;fg.hidden=true;return}
-  const [h,t,hl]=TUT_TXT[st.tut];$('coachS').textContent='수사관 훈련 '+h;$('coachT').innerHTML=t;el.hidden=false;fg.hidden=st.tut!==1;
+  const bub=$('gbub'),fg=$('tfinger'),sk=$('tskip');tutHL.forEach(id=>{const e=$(id);e&&e.classList.remove('tuthl')});tutHL=[];
+  $('coach').hidden=!st.tut;
+  if(!st.tut||st.phase!=='play'||st.f!==TUTF){bub.hidden=true;fg.hidden=true;sk.hidden=true;return}
+  const L=tutLines();TL=Math.min(TL,L.length-1);const [t,hl]=L[TL];
+  $('gtx').innerHTML=t;$('gmore').textContent=TL<L.length-1?'▼ 눌러서 계속':'';bub.hidden=!!TCARD;sk.hidden=!!TCARD;
+  bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');
+  fg.hidden=!(st.tut===1&&TL===L.length-1)||!!TCARD;
   hl.forEach(id=>{if(id==='joyzone')return;const e=$(id);if(e){e.classList.add('tuthl');tutHL.push(id)}});
-  const sk=$('coachSkip');sk.textContent='훈련 건너뛰기';sk.onclick=()=>{if(sk.dataset.c){delete sk.dataset.c;tutFinish();return}sk.dataset.c=1;sk.textContent='정말 건너뛸까요?';setTimeout(()=>{if(sk.dataset.c){delete sk.dataset.c;sk.textContent='훈련 건너뛰기'}},3000)};
   NAV.t=0}
-function tutBegin(){st.tut=1;st.f=TUTF;st.x=TSTART[0];st.y=TSTART[1];st.start=0;save();bag();coach();NAV.on=true;NAV.t=0}
+$('gbub').onclick=()=>{const L=tutLines();if(TL<L.length-1){TL++;coach();tutBlip()}};
+$('tskip').onclick=()=>{const sk=$('tskip');if(sk.dataset.c){delete sk.dataset.c;tutFinish();return}sk.dataset.c=1;sk.textContent='정말 건너뛸까요?';setTimeout(()=>{if(sk.dataset.c){delete sk.dataset.c;sk.textContent='훈련 건너뛰기'}},3000)};
+function tutBlip(){if(!SND.ac||!SND.on||SND.ac.state!=='running')return;const t=SND.ac.currentTime;osc('square',880,t,.08,.03,.05);osc('square',1320,t+.05,.08,.025,.05)}
+function tutBegin(){st.tut=1;st.f=TUTF;st.x=TSTART[0];st.y=TSTART[1];st.start=0;TL=0;GUIDE=null;save();bag();NAV.on=true;NAV.t=0;
+  /* 어두운 화면에 TUTORIAL 글자 → 사라진 뒤 비오가 말을 건다 */
+  const c=$('tcard');c.hidden=false;TCARD=1;coach();
+  if(SND.ac&&SND.on){const ac=SND.ac,t=ac.currentTime+.05;const o=osc('sawtooth',55,t,2.2,.05,1.9);o.frequency.exponentialRampToValueAtTime(82,t+1.6);[60,67,72].forEach((m,i)=>osc('sine',mf(m),t+.3+i*.18,2.2,.07,1.8))}
+  setTimeout(()=>{c.hidden=true;TCARD=0;TL=0;coach();tutBlip()},2600)}
 function tutDing(){if(!SND.ac||!SND.on||SND.ac.state!=='running')return;const t=SND.ac.currentTime;[72,76,79].forEach((m,i)=>osc('sine',mf(m),t+i*.08,1,.1,.8))}
-function tutNext(n){st.tut=n;save();closeSheet();coach();tutDing()}
+function tutNext(n){st.tut=n;TL=0;save();closeSheet();coach();tutDing()}
 function tutFinish(){
-  closeSheet();const b=blank();st.tut=0;st.f=b.f;st.x=b.x;st.y=b.y;st.start=Date.now();save();bag();coach();NAV.t=0;near=null;
+  closeSheet();const b=blank();st.tut=0;st.f=b.f;st.x=b.x;st.y=b.y;st.start=Date.now();save();bag();TL=0;coach();NAV.t=0;near=null;GUIDE=null;
   if(!RM)SPAWN={t0:performance.now()+200};setTimeout(sndSpawn,200)}
 function tutSpot(sp){
-  const k=sp.kind;
-  if(k==='text'){
-    openSheet(`<p class="tag">훈련 · ${sp.room}</p><h2>단답형 문제</h2><p class="mute">실전에서는 장소마다 이런 문제가 나와요. 맞히면 닥터 K의 <b>노트 조각</b>을 얻어요.</p>
-    <p class="tag" style="margin-top:12px">연습 문제</p><p>단백질을 이루는 기본 단위로, 20가지 종류가 있는 물질은? (네 글자)</p><!--R-->
-    <input id="a" autocomplete="off" placeholder="네 글자" aria-label="정답 입력"><button class="go" id="ck">제출</button><div class="msg" id="m"></div>
-    <div class="hint" id="th" hidden>힌트: 아미노○</div><button class="ghost" id="hb" style="width:100%;margin-top:10px">힌트 보기 (실전에서는 +30초)</button>`);
-    $('hb').onclick=()=>{$('th').hidden=false;$('hb').hidden=true};
-    $('ck').onclick=()=>{if(norm($('a').value)==='아미노산'){
-      openSheet(`<p class="tag">훈련 · ${sp.room}</p><h2>노트 조각을 찾았다</h2><div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">ATG</span></div>
-      <div class="rotc">조각 뒷면의 화살표 <b>앞으로 3칸 ▶</b></div><!--R-->
-      <p>실전에서 얻은 조각은 <b>오른쪽 위 단서 칸</b>에 쌓여요. 조각 뒷면의 <b>화살표</b>는 마지막 해독(에니그마 원판)에 쓰이니 꼭 기억하세요.</p>
-      <p class="mute">문제를 맞히면 다음 목적지가 내비에 바로 떠요.</p><button class="go" id="nx">다음 훈련으로</button>`);$('nx').onclick=()=>tutNext(3)}
-      else{$('m').textContent='틀렸어요. 실전에서는 틀릴 때마다 기록에 +10초가 붙어요.';$('m').className='msg bad';shakeBox()}};
-    return}
-  if(k==='pick'){
-    const q={type:'mc',q:B(['ㄱ. 물의 화학식은 H₂O이다.','ㄴ. 단백질은 아미노산이 펩타이드 결합으로 이어진 물질이다.','ㄷ. DNA에서 염기 A는 G와 짝을 이룬다.'])+'옳은 것만을 있는 대로 고른 것은?',opts:['ㄱ','ㄴ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄴ'};
-    openSheet(`<p class="tag">훈련 · ${sp.room}</p><h2>옳은 것 모두 고르기</h2><p class="mute">운동장·사건 현장 같은 고난도 장소에서 나오는 방식이에요. 보기 글자를 눌러 고르고, 다시 누르면 취소돼요.</p><p>${qText(q)}</p><!--R-->${pickHTML(q)}<div class="msg" id="m"></div>`);
-    bindPick(q,()=>{openSheet(`<p class="tag">훈련 · ${sp.room}</p><h2>정답!</h2><p>ㄷ. DNA에서 A의 짝은 <b>T</b>예요. 하나라도 틀리게 고르면 오답이니 꼼꼼히 확인하세요.</p><button class="go" id="nx">다음 훈련으로</button>`);$('nx').onclick=()=>tutNext(4)},
-      ()=>{$('m').textContent='아쉬워요! 옳은 것을 빠짐없이, 틀린 것은 빼고 골라야 해요. 다시 해 보세요.';$('m').className='msg bad';shakeBox()},t=>{$('m').textContent=t;$('m').className='msg'});
-    return}
-  if(k==='npc'){
-    const ops=shuffle([[1,'연구 결과를 조작하면 다른 사람들이 그 거짓을 믿고 위험한 결정을 내리게 되니까'],[0,'조작한 사실이 들키면 혼나니까']]);
-    openSheet(`<p class="tag">훈련 · 홀로그램 교관</p><h2>"수사관, 반갑네."</h2><p class="mute">학교에서 만나는 사상가들도 이렇게 질문을 던져요. 맞히면 힌트권 1장! (최대 3장, 한 사람에게 한 번만 답할 수 있어요)</p>
-    <p>"과학자가 실험 데이터를 조작하면 안 되는 <b>진짜 이유</b>는 무엇이겠나?"</p><!--R--><div class="opts">${ops.map(([v,t])=>`<button class="opt" data-v="${v}">${t}</button>`).join('')}</div><div class="msg" id="m"></div>`);
-    sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const good=b.dataset.v==='1';
-      openSheet(`<p class="tag">훈련 · 홀로그램 교관</p><h2 style="color:${good?'var(--mint)':'var(--coral)'}">${good?'바로 그거라네!':'흠, 그건 핑계일세.'}</h2><p>과학은 다른 사람이 믿고 다음 연구를 쌓아 올리는 일이라, 거짓 데이터는 모두를 위험하게 만든다네.</p>
-      <p class="mute">학교에서는 2~3명의 사상가가 모여 대화하는 곳도 있어요. 끼어들어 각 말이 누구의 생각인지 맞혀 보세요.</p><button class="go" id="nx">다음 훈련으로</button>`);$('nx').onclick=()=>tutNext(5)});
-    return}
-  if(k==='code'){
-    openSheet(`<p class="tag">훈련 · ${sp.room}</p><h2>현장 코드 입력</h2><div class="tposter"><b>BIOME LAB</b><span>1225</span></div>
-    <p class="mute">실제 학교 장소 앞에도 이런 포스터가 붙어 있어요. 코드를 넣으면 기록이 <b>${C.siteBonus}초</b> 줄어요. 못 찾아도 진행에는 문제없어요.</p><!--R-->
-    <input id="a" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-label="코드 입력"><button class="go" id="ck">입력</button><div class="msg" id="m"></div>`);
-    $('ck').onclick=()=>{if($('a').value.trim()==='1225'){openSheet(`<p class="tag">훈련 · ${sp.room}</p><h2>인증 성공!</h2><p>실전에서는 이 순간 기록이 <b>${C.siteBonus}초</b> 줄어요.</p><button class="go" id="nx">다음 훈련으로</button>`);$('nx').onclick=()=>tutNext(6)}
-      else{$('m').textContent='포스터의 숫자 4자리를 그대로 넣어 보세요.';$('m').className='msg bad';shakeBox()}};
-    return}
-  if(k==='exit'){
+  if(sp.kind==='exit'){
     openSheet(`<p class="tag">훈련 · 이송 장치</p><h2>학교로 출발할까요?</h2><p>출발하면 <b>3층 화학·생명과학실1</b> 앞으로 이동하고, <b>타이머가 시작</b>돼요.</p>
-    <p class="mute">닥터 K의 노트 조각을 순서대로 모아 범인의 이름을 밝혀내세요. 행운을 빌어요, 수사관.</p><!--R--><button class="go" id="nx">학교로 출발</button>`);
+    <p class="mute">닥터 K의 노트 조각을 순서대로 모아 범인의 이름을 밝혀내세요.</p><!--R--><button class="go" id="nx">학교로 출발</button>`);
     $('nx').onclick=tutFinish;return}
+  /* 단말기·홀로그램·포스터: 문제 내용은 없고, 답안 버튼을 직접 눌러 보는 연습만 */
+  const idx=TSPOTS.findIndex(t=>t.id===sp.id)+1;if(idx!==st.tut)return;
+  const done=()=>{const m=$('m');m.textContent='좋아요! 실전에서도 이렇게 답을 내요.';m.className='msg';sbox.querySelectorAll('button:not(#sx)').forEach(b=>b.disabled=true);setTimeout(()=>tutNext(idx+1),700)};
+  const head=t=>`<p class="tag">훈련 · ${sp.room}</p><h2>${t}</h2>`;
+  if(sp.kind==='text'){
+    openSheet(`${head('단답형 답안 연습')}<p class="mute">실전에서는 여기에 문제가 나와요. 지금은 <b>아무 글자나</b> 입력하고 <b>제출</b>을 눌러 보세요.</p><div class="bogi" style="opacity:.6">(실전 문제가 나오는 자리)</div><!--R-->
+    <input id="a" autocomplete="off" placeholder="아무 글자나 입력" aria-label="연습 입력"><button class="go" id="ck">제출</button><div class="msg" id="m"></div>
+    <button class="ghost" id="hb" style="width:100%;margin-top:10px">힌트 보기 (실전에서는 +30초)</button>`);
+    $('hb').onclick=()=>{$('m').textContent='실전에서는 이 버튼으로 힌트를 봐요. 힌트권이 있으면 벌점이 없어요.';$('m').className='msg'};
+    $('ck').onclick=()=>{if(!$('a').value.trim()){$('m').textContent='한 글자라도 입력해 보세요.';$('m').className='msg';return}done()};return}
+  if(sp.kind==='pick'){
+    openSheet(`${head('ㄱㄴㄷ 답안 연습')}<p class="mute">고난도 문제는 보기 글자를 눌러 <b>옳은 것을 모두</b> 골라요. 다시 누르면 취소돼요. 마음대로 골라 보고 <b>제출</b>을 눌러 보세요.</p>
+    <div class="bogi" style="opacity:.6">ㄱ. (보기 문장)<br>ㄴ. (보기 문장)<br>ㄷ. (보기 문장)</div><!--R-->
+    <div class="lts">${['ㄱ','ㄴ','ㄷ'].map(l=>`<button class="lt" data-l="${l}" aria-pressed="false">${l}</button>`).join('')}</div><button class="go" id="ck">제출</button><div class="msg" id="m"></div>`);
+    sbox.querySelectorAll('.lt').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
+    $('ck').onclick=()=>{if(!sbox.querySelector('.lt.on')){$('m').textContent='보기 글자를 하나 이상 눌러 보세요.';$('m').className='msg';return}done()};return}
+  if(sp.kind==='npc'){
+    openSheet(`<p class="tag">훈련 · 홀로그램 사상가</p><h2>"수사관, 반갑네."</h2><p class="mute">학교의 사상가도 이렇게 말을 걸면 선택지를 보여 줘요. 실전에서는 한 번만 답할 수 있어요. 지금은 <b>아무거나</b> 눌러 보세요.</p><!--R-->
+    <div class="opts"><button class="opt">(사상가가 할 법한 말 1)</button><button class="opt">(사상가가 할 법한 말 2)</button><button class="opt">(사상가가 할 법한 말 3)</button></div><div class="msg" id="m"></div>`);
+    sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{b.style.borderColor='var(--gold)';done()});return}
+  if(sp.kind==='code'){
+    openSheet(`${head('현장 코드 입력 연습')}<div class="tposter"><b>BIOME LAB</b><span>1225</span></div><p class="mute">실제 장소 앞 포스터에서 이런 숫자를 찾으면 입력해요. 포스터의 숫자를 넣고 <b>입력</b>을 눌러 보세요.</p><!--R-->
+    <input id="a" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-label="코드 입력"><button class="go" id="ck">입력</button><div class="msg" id="m"></div>`);
+    $('ck').onclick=()=>{if($('a').value.trim()!=='1225'){$('m').textContent='포스터의 숫자 1225를 그대로 넣어 보세요.';$('m').className='msg';return}done()};return}
 }
+/* 조교 로봇 비오: 플레이어 옆을 둥둥 따라다니고, 말풍선은 비오 머리 위에 */
+function drawGuide(now){
+  if(st.f!==TUTF||!st.tut){$('gbub').hidden=true;return}
+  const f=st.face||1,tx=st.x-f*28,ty=st.y-18;
+  if(!GUIDE)GUIDE={x:tx,y:ty};GUIDE.x+=(tx-GUIDE.x)*.08;GUIDE.y+=(ty-GUIDE.y)*.08;
+  const x=GUIDE.x,y=GUIDE.y+Math.sin(now/300)*3;
+  ctx.save();ctx.fillStyle='rgba(20,40,70,.22)';ctx.beginPath();ctx.ellipse(GUIDE.x,GUIDE.y+24,9,3,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(143,214,255,.35)';ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.fill();
+  ctx.fillStyle='#eaf4ff';ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.strokeStyle='#5a8ac4';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#0b2038';rr(ctx,x-7.5,y-5,15,9,3);ctx.fill();
+  const blink=(now%3200)<140;ctx.fillStyle='#8fd6ff';if(blink){ctx.fillRect(x-5,y-1,3,1);ctx.fillRect(x+2,y-1,3,1)}else{ctx.beginPath();ctx.arc(x-3.5,y-.5,1.8,0,7);ctx.arc(x+3.5,y-.5,1.8,0,7);ctx.fill()}
+  ctx.strokeStyle='#5a8ac4';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y-11);ctx.lineTo(x,y-17);ctx.stroke();ctx.fillStyle=(now%900)<450?'#ff5a5f':'#ffd166';ctx.beginPath();ctx.arc(x,y-18,2.2,0,7);ctx.fill();
+  ctx.fillStyle='#c8363b';ctx.beginPath();ctx.moveTo(x-8,y-8);ctx.quadraticCurveTo(x,y-20,x+9,y-13);ctx.lineTo(x+8,y-7);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+9,y-13,2,0,7);ctx.fill();
+  ctx.restore();
+  /* 말풍선 위치 (화면 좌표) */
+  const bub=$('gbub');if(bub.hidden)return;
+  const sx=W/2+(x-st.x)*zoom,sy=H/2+(y-st.y)*zoom,bw=bub.offsetWidth,bh=bub.offsetHeight;
+  let left=Math.max(8,Math.min(W-bw-8,sx-bw/2)),top=sy-24*zoom-bh-10,up=true;
+  if(top<150){top=sy+22*zoom+10;up=false}
+  bub.style.left=left+'px';bub.style.top=top+'px';bub.classList.toggle('up',up);bub.classList.toggle('down',!up);
+  bub.style.setProperty('--tail',Math.max(14,Math.min(bw-14,sx-left))+'px')}
 function drawTut(now){
   if(st.f!==TUTF)return;const pulse=(Math.sin(now/280)+1)/2;
   TSPOTS.forEach((sp,i)=>{const idx=i+1,cur=idx===st.tut,done=idx<st.tut,{x,y}=sp;
@@ -2509,7 +2558,7 @@ function drawTut(now){
 function loop(t){
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(st.phase==='play'&&!stageEl.hidden){
-    if(!!st.tut===$('coach').hidden)coach();
+    if(!!st.tut===$('coach').hidden&&!TCARD)coach();
     step(dt);stepNPCs(dt);if(t-NAV.t>250){NAV.t=t;updateNav()}draw(t);
     if(t-saveT>1000){saveT=t;save();tick()}
   }
