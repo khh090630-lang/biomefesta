@@ -130,6 +130,7 @@ th{color:var(--mute);font-weight:600}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .opts{display:grid;gap:8px;margin-top:12px}
+.lts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}.lt{width:56px;height:56px;border-radius:14px;border:2px solid var(--line);background:var(--deep);font-size:23px;font-weight:900;color:var(--ink);padding:0}.lt.on{background:var(--gold);border-color:var(--gold);color:#06233d}
 .opt{text-align:left;background:var(--deep);border:2px solid var(--line);padding:10px 14px;line-height:1.4;font-weight:600}
 .bogi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--deep);font-size:15px;line-height:1.65}
 .hint{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--deep);border:1px dashed var(--mute);color:var(--mute)}
@@ -777,7 +778,9 @@ function editor(pin,lv,id,flash,vi){
   <label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px"><input id="fu" type="checkbox" ${q.use!==false?'checked':''} style="width:22px;min-height:22px;height:22px;flex:none">참가자에게 출제하기 <span class="mute" style="font-size:12px">(끄면 보관만 돼요)</span></label>
   <label for="ft">제목</label><input id="ft" value="${esc(q.t)}">
   <label for="fq">문제 (HTML 가능 · 그래프와 표도 여기 들어 있어요)</label><textarea id="fq" rows="8">${esc(q.q)}</textarea>
-  ${q.type==='mc'?`<label for="fo">보기 (한 줄에 하나)</label><textarea id="fo" rows="5">${esc(q.opts.join('\n'))}</textarea>
+  ${isPick(q)?`<label for="fa">정답 (옳은 보기 글자를 모두 · 예: ㄱ, ㄷ)</label><input id="fa" value="${esc(q.ans)}">
+  <p class="mute" style="font-size:12px">참가자는 문제 속 보기(ㄱ. ㄴ. …)를 하나씩 눌러 골라요. 보기 글자는 문제 칸에 "ㄱ. " 처럼 적혀 있어야 버튼이 생겨요.</p>`
+  :q.type==='mc'?`<label for="fo">보기 (한 줄에 하나)</label><textarea id="fo" rows="5">${esc(q.opts.join('\n'))}</textarea>
   <label for="fa">정답 (보기 중 하나와 똑같이)</label><input id="fa" value="${esc(q.ans)}">`
   :q.type==='shape'?`<label for="fa">정답 모양 (순서대로 쉼표로 · 쓸 수 있는 모양: ${q.shapes.map(x=>x+'='+SHAPES[x].n).join(', ')})</label><input id="fa" value="${esc(q.ans.join(', '))}">`
   :`<label for="fa">정답 (쉼표로 여러 개 · 띄어쓰기와 기호는 무시돼요)</label><input id="fa" value="${esc(q.ans.join(', '))}">
@@ -805,7 +808,10 @@ function editor(pin,lv,id,flash,vi){
   $('eb').onclick=staffMenu;
   const read=()=>{
     const o={t:$('ft').value.trim(),q:$('fq').value,hint:$('fh').value.trim()};
-    if(q.type==='mc'){o.opts=$('fo').value.split('\n').map(x=>x.trim()).filter(Boolean);o.ans=$('fa').value.trim();
+    if(isPick(q)){const have=pickLetters(o.q),sel=[...LETS].filter(l=>$('fa').value.includes(l));
+      if(!sel.length)return '정답 글자를 하나 이상 적어 주세요.';if(sel.some(l=>!have.includes(l)))return '문제 칸에 없는 보기 글자가 정답에 있어요. (예: "ㄹ. " 보기가 있어야 ㄹ을 쓸 수 있어요)';
+      o.ans=sel.join(', ');if(!d.opts.includes(o.ans))o.opts=[...d.opts,o.ans]}
+    else if(q.type==='mc'){o.opts=$('fo').value.split('\n').map(x=>x.trim()).filter(Boolean);o.ans=$('fa').value.trim();
       if(o.opts.length<2)return '보기는 두 개 이상이어야 해요.';if(!o.opts.includes(o.ans))return '정답이 보기 중 하나와 똑같아야 해요.';
       if(new Set(o.opts).size!==o.opts.length)return '같은 보기가 두 번 들어 있어요.'}
     else if(q.type==='shape'){o.ans=$('fa').value.split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean);if(!o.ans.length||o.ans.some(x=>!q.shapes.includes(x)))return '정답 모양은 '+q.shapes.join(', ')+' 중에서 골라 주세요.'}
@@ -815,7 +821,7 @@ function editor(pin,lv,id,flash,vi){
     const diff={};for(const k in o){const dv=k==='use'?d.use!==false:d[k];if(JSON.stringify(o[k])!==JSON.stringify(dv))diff[k]=o[k]}return diff;
   };
   $('pvb').onclick=()=>{const o=read();if(typeof o==='string')return msg('em',o,'bad');const v=Object.assign({},d,o);
-    $('pv').innerHTML=`<div class="pv"><p class="tag">${esc(v.t)}</p><div>${v.q}</div>${v.type==='mc'?`<div class="opts">${v.opts.map(x=>`<button class="opt" disabled>${esc(x)}</button>`).join('')}</div>`:''}<p class="mute">정답: ${esc(v.type==='mc'?v.ans:v.ans.join(', '))} · 힌트: ${esc(v.hint)}</p></div>`};
+    $('pv').innerHTML=`<div class="pv"><p class="tag">${esc(v.t)}</p><div>${v.q}</div>${isPick(v)?`<div class="lts">${pickLetters(v.q).map(l=>`<button class="lt" disabled>${l}</button>`).join('')}</div>`:v.type==='mc'?`<div class="opts">${v.opts.map(x=>`<button class="opt" disabled>${esc(x)}</button>`).join('')}</div>`:''}<p class="mute">정답: ${esc(v.type==='mc'?v.ans:v.ans.join(', '))} · 힌트: ${esc(v.hint)}</p></div>`};
   const push=async(next,el,okText)=>{
     if(C.sheet){msg(el,'시트에 저장하는 중…');
       try{const r=await api({type:'setConfig',pin,config:next});
@@ -906,6 +912,17 @@ function resetAsk(){
 $('mapb').onclick=missionList;
 
 /* ===== 미션 장소 상호작용 ===== */
+/* ㄱㄴㄷ 문제: 보기를 하나씩 눌러 "옳은 것을 모두 고르시오" (조합 선지는 보여 주지 않음) */
+const LETS='ㄱㄴㄷㄹㅁ';
+const isPick=q=>q.type==='mc'&&q.opts.every(o=>/^[ㄱㄴㄷㄹㅁ](, [ㄱㄴㄷㄹㅁ])*$/.test(o));
+const pickLetters=t=>[...LETS].filter(l=>t.includes(l+'. '));
+const qText=q=>isPick(q)?q.q.replace(/옳은 것만을 있는 대로 고른 것은\?/g,'옳은 것을 모두 고르시오.'):q.q;
+const pickHTML=q=>`<div class="lts">${pickLetters(q.q).map(l=>`<button class="lt" data-l="${l}" aria-pressed="false">${l}</button>`).join('')}</div>
+  <p class="mute" style="font-size:13px;margin:6px 0 0;text-align:center">옳은 것을 모두 눌러 고른 뒤 제출하세요. 다시 누르면 취소돼요.</p><button class="go" id="ck">제출</button>`;
+function bindPick(q,ok,bad,note){
+  sbox.querySelectorAll('.lt').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
+  $('ck').onclick=()=>{const sel=[...sbox.querySelectorAll('.lt.on')].map(b=>b.dataset.l);if(!sel.length)return note('하나 이상 골라 주세요.');sel.join(', ')===q.ans?ok():bad()};
+}
 function openSpot(s){
   if(s.kind==='card')return cardReader(s);
   if(s.kind==='final')return finalDoor(s);
@@ -917,20 +934,22 @@ function openSpot(s){
   const q=curQ(s.id);
   const used=st.used[s.id];
   let body='';
-  if(q.type==='mc')body=`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`;
+  if(isPick(q))body=pickHTML(q);
+  else if(q.type==='mc')body=`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`;
   else if(q.type==='shape')body=`<div class="slots" id="slots">${q.ans.map((x,i)=>`<button class="slot" data-i="${i}" aria-label="${i+1}번째 칸"></button>`).join('<span class="sarr">→</span>')}</div>
     <div class="pal">${q.shapes.map(id=>`<button class="pick" data-s="${id}" aria-label="${SHAPES[id].n}">${shp(id,30)}</button>`).join('')}</div>
     <p class="mute" style="font-size:13px;margin:4px 0 0">모양을 누르면 빈칸에 차례로 들어가요. 칸을 누르면 빠져요.</p><button class="go" id="ck">제출</button>`;
   else body=`<input id="a" autocomplete="off" placeholder="${q.ph}" aria-label="정답 입력"><button class="go" id="ck">제출</button>`;
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${s.room}</h2><p class="mute">${s.scene}</p>
-  <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · ${q.tag?`<span style="color:var(--gold)">${q.tag}</span>`:s.doc?'<span style="color:var(--gold)">국어 융합 · 고난도</span>':q.type==='mc'?'<span style="color:var(--gold)">고난도</span>':'개념 확인'}</p><p>${q.q}</p>${body}
+  <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · ${q.tag?`<span style="color:var(--gold)">${q.tag}</span>`:s.doc?'<span style="color:var(--gold)">국어 융합 · 고난도</span>':q.type==='mc'?'<span style="color:var(--gold)">고난도</span>':'개념 확인'}</p><p>${qText(q)}</p>${body}
   <div class="msg" id="m"></div>
   ${used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">힌트 보기 (+${C.hintPen}초)</button>`}`);
   const m=$('m');
   const wrong=()=>{addPen(C.wrongPen);m.textContent='틀렸다! 노트 글씨가 더 번졌다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()};
   const right=()=>{st.solved[s.id]=1;save();bag();solvedView(s,true)};
   if($('hb'))$('hb').onclick=()=>{st.used[s.id]=1;st.hints++;addPen(C.hintPen);openSpot(s)};
-  if(q.type==='mc')sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.o===q.ans?right():wrong());
+  if(isPick(q))bindPick(q,right,wrong,t=>{m.textContent=t;m.className='msg'});
+  else if(q.type==='mc')sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.o===q.ans?right():wrong());
   else if(q.type==='shape'){const pick=[];const draw=()=>sbox.querySelectorAll('.slot').forEach((b,i)=>{b.innerHTML=pick[i]?shp(pick[i],30):'';b.classList.toggle('on',!!pick[i])});
     sbox.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(pick.length<q.ans.length){pick.push(b.dataset.s);draw()}});
     sbox.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(pick[i]){pick.splice(i,1);draw()}});
@@ -984,15 +1003,14 @@ function finalDoor(s){
     const q=curQ('door'),used=st.used.door;
     openSheet(`<p class="tag">최종 단계 · ${s.room}</p><h2>마지막 질문</h2>
     <p class="mute">출입카드를 대자 닥터 K의 컴퓨터가 켜졌다. 화면에 남은 마지막 파일이 암호로 잠겨 있다. "이 질문에 답할 수 있는 사람만 내 메시지를 읽을 수 있다."</p>
-    <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · <span style="color:var(--gold)">최종 융합 문제</span></p><p>${q.q}</p>
-    <div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>
+    <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · <span style="color:var(--gold)">최종 융합 문제</span></p><p>${qText(q)}</p>
+    ${isPick(q)?pickHTML(q):`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`}
     <div class="msg" id="m"></div>
     ${used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">힌트 보기 (+${C.hintPen}초)</button>`}`);
     if($('hb'))$('hb').onclick=()=>{st.used.door=1;st.hints++;addPen(C.hintPen);finalDoor(s)};
-    sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-      if(b.dataset.o===q.ans){st.lastOk=1;save();finalDoor(s)}
-      else{addPen(C.wrongPen);$('m').textContent='틀렸다! (+'+C.wrongPen+'초)';$('m').className='msg bad';shakeBox()}
-    });
+    const ok=()=>{st.lastOk=1;save();finalDoor(s)},bad=()=>{addPen(C.wrongPen);$('m').textContent='틀렸다! (+'+C.wrongPen+'초)';$('m').className='msg bad';shakeBox()};
+    if(isPick(q))bindPick(q,ok,bad,t=>{$('m').textContent=t;$('m').className='msg'});
+    else sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.o===q.ans?ok():bad());
     return;
   }
   const comp={A:'U',T:'A',G:'C',C:'G'};
