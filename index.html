@@ -1851,6 +1851,7 @@ const SONGS=[
     [79,1],[77,1],[75,1],[74,1],[72,1],[70,1],[69,1],[67,1],[79,1],[77,1],[75,1],[74,1],[72,1],[70,1],[69,1],[67,1],[67,6]]},
   {n:'God Rest Ye Merry Gentlemen',sp:.29,sh:12,m:[...GR1,...GR1,[71,4],[72,2],[71,2],[71,2],[69,2],[67,2],[66,2],[64,4],[67,2],[66,2],[64,8]]}];
 SONGS.forEach(S=>S.m=rep(S.m,S.r||1).map(([m,d])=>[m?(S.mi&&[4,9,11].includes(m%12)?m-1:m)+(S.sh||0):0,d]).concat([[0,12]]));
+const SLOW=1.12; /* 전체 템포: 1보다 크면 느려짐 */
 const shufIdx=()=>SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function boxNote(m,t){const ac=SND.ac,f=mf(m),broken=Math.random()<.12;
@@ -1862,7 +1863,7 @@ function bgmTick(){
   if(!want)return;droneStart();
   if(SND.mt<ac.currentTime)SND.mt=ac.currentTime+.15;
   if(!SND.order)SND.order=shufIdx();
-  while(SND.mt<ac.currentTime+.7){const S=SONGS[SND.order[SND.si]],[m,d]=S.m[SND.mi];if(m)boxNote(m,SND.mt);SND.mt+=d*S.sp*(.93+Math.random()*.14);
+  while(SND.mt<ac.currentTime+.7){const S=SONGS[SND.order[SND.si]],[m,d]=S.m[SND.mi];if(m)boxNote(m,SND.mt);SND.mt+=d*S.sp*SLOW*(.93+Math.random()*.14);
     if(++SND.mi>=S.m.length){SND.mi=0;if(++SND.si>=SONGS.length){SND.si=0;const last=SND.order[SONGS.length-1];do SND.order=shufIdx();while(SND.order[0]===last)}}}}
 function sndStep(){const ac=SND.ac,t=ac.currentTime+.01,alt=SND.foot^=1,out=FLOORS[st.f]&&(FLOORS[st.f].out||[]).some(([a,b,w,h])=>st.x>=a-10&&st.x<=a+w+10&&st.y>=b-10&&st.y<=b+h+10);
   const g=noiseHit(t,out?.18:.26,.09,'lowpass',alt?650:820,.9);const e=SND.ac.createGain();e.gain.value=.35;g.connect(e);e.connect(SND.rev);
