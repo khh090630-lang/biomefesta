@@ -902,6 +902,11 @@ function staffMenu(){
     if(C.sheet)sheetRec();
     const es=document.createElement('section');es.className='card';
     es.innerHTML=`<p class="tag">문제 · 정답 · 코드 편집</p><p class="mute">${C.sheet?'고친 내용은 구글 시트에 저장되고, 참가자 폰에는 다음에 사이트를 열 때 적용돼요.':'시트가 연결되지 않아서 고친 내용은 이 기기에만 적용돼요.'}</p><button class="go" id="edq">편집 열기</button>`;
+    const sp=document.createElement('section');sp.className='card';
+    sp.innerHTML=`<p class="tag">깜놀 연출 미리보기</p><p class="mute">참가자 기록에는 영향이 없어요. 소리가 나니 볼륨을 확인하세요.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${[['final','최종 현장 범인'],['ghost','보건실 얼굴'],['portrait','미술실 초상화'],['hands','출입카드 손바닥'],['drip','오답 피']].map(([k,l])=>`<button class="ghost" data-sc="${k}" style="flex:1 1 40%">${l}</button>`).join('')}</div>`;
+    sp.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const k=b.dataset.sc;if(k==='drip'){sndInit();sndWrong();drips()}else scare(k,true)});
+    $('info').prepend(sp);
     $('info').prepend(es);const spin=$('pin').value;$('edq').onclick=()=>editor(spin);
   };
 }
@@ -1948,8 +1953,9 @@ function scareSound(kind){
 function hush(ms){SND.hush=performance.now()+ms;if(SND.ac&&SND.bgm)SND.bgm.gain.setTargetAtTime(0,SND.ac.currentTime,.04)}
 const buzzV=a=>{try{navigator.vibrate&&navigator.vibrate(a)}catch(e){}};
 function scareLater(kind,ms){setTimeout(()=>{if(st.phase==='play')scare(kind)},ms)}
-function scare(kind){
-  if(st.noScare||(st.scare&&st.scare[kind]))return;st.scare=Object.assign({},st.scare,{[kind]:1});save();
+function scare(kind,preview){
+  if(!preview){if(st.noScare||(st.scare&&st.scare[kind]))return;st.scare=Object.assign({},st.scare,{[kind]:1});save()}
+  sndInit();
   const el=$('scare');el.className='';el.innerHTML='';el.hidden=false;keys.clear();joyV.x=joyV.y=0;
   const end=(ms)=>setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;el.className='';el.innerHTML=''},460)},ms);
   if(kind==='hands'){el.classList.add('glass');
