@@ -163,14 +163,14 @@ const C={
 
 /* ===== 학교 지도 (평면도 좌표) ===== */
 const FLOORS=[
-{name:'1층',walk:[[130,323,756,43],[130,323,75,187],[130,466,756,44],[740,323,146,187],[860,466,465,44],[1107,323,65,180],[740,480,68,155],[1172,480,153,153],[1228,600,44,85]],
- inner:[[673,83,67,262],[1150,323,175,43],[185,366,160,100],[740,612,68,68],[520,660,440,180]],
+{name:'1층',walk:[[130,323,756,43],[130,323,75,187],[130,466,756,44],[740,323,146,187],[860,466,465,44],[1107,323,65,180],[740,480,68,155],[1172,480,153,153]],
+ inner:[[673,83,67,262],[1150,323,175,43],[185,366,160,100],[740,612,68,68],[520,660,440,180],[1172,682,153,115]],
  gaps:[[202,370,6,92]],
  rooms:[[130,83,152,240,'WEE CLASS'],[282,83,63,240,'방풍실'],[345,83,77,240,'휴게실(남)'],[422,83,78,240,'휴게실(여)'],[500,83,57,240,'ELEV'],[557,83,116,240,'화장실'],[673,83,67,240,'계단실'],[740,83,146,240,'도서관(책마루)'],[886,83,155,332,'기계·전기실'],[1041,83,284,240,'시청각실'],
  [205,366,140,100,'배움마당'],[345,366,77,100,'창고1'],[422,366,78,100,'인쇄실'],[500,366,83,100,'전산실'],[583,366,157,100,'관리실'],[886,415,77,51,'문서고'],[963,415,78,51,'평가실'],[1041,323,66,92,'교과물품실'],[1041,415,66,51,'창고2'],[1172,323,153,43,'계단실'],[1172,366,153,100,'화장실'],
- [130,510,75,123,'방풍실'],[205,510,90,123,'특수교실1'],[295,510,90,123,'특수교실2'],[385,510,65,123,'운영위'],[450,510,133,123,'교무실1'],[583,510,69,123,'방송실'],[652,510,88,123,'스튜디오'],[808,510,92,123,'행정실'],[900,510,63,123,'실장실'],[963,510,105,123,'교장실'],[1068,510,104,123,'보건실'],[1172,682,153,115,'급식실'],[520,660,440,180,'운동장']],
+ [130,510,75,123,'방풍실'],[205,510,90,123,'특수교실1'],[295,510,90,123,'특수교실2'],[385,510,65,123,'운영위'],[450,510,133,123,'교무실1'],[583,510,69,123,'방송실'],[652,510,88,123,'스튜디오'],[808,510,92,123,'행정실'],[900,510,63,123,'실장실'],[963,510,105,123,'교장실'],[1068,510,104,123,'보건실'],[1172,682,153,115,'급식실'],[1263,684,60,40,'계단'],[520,660,440,180,'운동장']],
  labels:[[774,618,'중앙현관'],[813,420,'홀']],
- stairs:[{id:'W',x:706,y:160},{id:'E',x:1290,y:345},{id:'S',x:1290,y:590,floors:[0,1],label:'급식실 계단'},{id:'C',x:330,y:416,to:1,land:[555,461],dir:'up',name:'채움마당 큰 계단'}]},
+ stairs:[{id:'W',x:706,y:160},{id:'E',x:1290,y:345},{id:'S',x:1293,y:704,floors:[0,1],label:'급식실 계단'},{id:'C',x:330,y:416,to:1,land:[555,461],dir:'up',name:'채움마당 큰 계단'}]},
 {name:'2층',walk:[[45,357,1363,50],[45,515,929,38],[220,380,71,160],[575,380,235,160],[740,162,668,40],[884,162,90,230],[1212,162,73,230],[950,515,335,40]],
  inner:[[220,202,71,175],[666,202,72,175],[1262,202,146,48],[1212,530,196,78],[300,407,296,108],[956,202,180,155]],
  gaps:[[572,411,6,100],[971,206,6,147]],
@@ -197,7 +197,7 @@ const SPOTS=[
  {id:'lib',n:1,f:0,x:813,y:344,room:'1층 도서관(책마루)',stage:'핵 · 설계도 보관소',frag:'CCA',
   scene:'분자생물학 서가에 닥터 K의 연구 노트 첫 장이 꽂혀 있다. 여백에 떨리는 글씨: "범인의 이름은 설계도에 새겨 두었다. 단백질이 만들어지는 길을 따라가."',
   next:'노트 뒷면: "설계도를 읽었다면 재료가 모이는 곳으로. 오늘 저녁, 나는 거기서 마지막 차를 마셨다."'},
- {id:'meal',n:2,f:0,x:1250,y:660,room:'급식실',stage:'리보솜 · 재료가 모이는 곳',frag:'GCA',
+ {id:'meal',n:2,f:0,x:1215,y:752,room:'급식실',stage:'리보솜 · 재료가 모이는 곳',frag:'GCA',
   scene:'배식대 위에 닥터 K의 찻잔이 그대로 남아 있다. 바닥에서 단백질 독소 R-7의 흔적이 나왔다. 급식실 직원의 증언: "헨리 학생이 닥터 K랑 크게 다투고 나갔어요."',
   next:'찻잔 받침 밑 노트 조각: "사슬이 완성되면 접혀야 한다. 열과 힘을 다루는 실험실로."'},
  {id:'phys',n:3,f:1,x:1064,y:182,room:'2층 물리·지구과학실#1',stage:'소포체 · 사슬이 접히는 곳',frag:'CGA',
@@ -851,7 +851,7 @@ function finalDoor(s){
 
 function stairsMenu(cur){
   const fls=cur.floors||[0,1,2];
-  openSheet(`<p class="tag">${cur.name||cur.label||'계단실'}</p><h2>몇 층으로 갈까?</h2>${cur.label?`<p class="mute">1층 급식실과 2층만 잇는 계단이다.</p>`:''}${cur.name?`<p class="mute">${cur.floors.map(i=>FLOORS[i].name).join('과 ')}을 잇는 넓은 계단식 쉼터다.</p>`:''}<div class="row">${fls.map(i=>`<button class="${i===st.f?'ghost':'go'}" data-f="${i}" style="margin-top:0" ${i===st.f?'disabled':''}>${FLOORS[i].name}</button>`).join('')}</div>`);
+  openSheet(`<p class="tag">${cur.name||cur.label||'계단실'}</p><h2>몇 층으로 갈까?</h2>${cur.label?`<p class="mute">급식실 건물 안의 계단이다. 1층 급식실과 2층(다목적강당, 본관과 잇는 다리)만 오갈 수 있다.</p>`:''}${cur.name?`<p class="mute">${cur.floors.map(i=>FLOORS[i].name).join('과 ')}을 잇는 넓은 계단식 쉼터다.</p>`:''}<div class="row">${fls.map(i=>`<button class="${i===st.f?'ghost':'go'}" data-f="${i}" style="margin-top:0" ${i===st.f?'disabled':''}>${FLOORS[i].name}</button>`).join('')}</div>`);
   sbox.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
     const nf=+b.dataset.f,S=FLOORS[nf].stairs;
     const t=S.find(x=>x.id===cur.id&&x.to==null)||S.filter(x=>x.to==null).reduce((a,c)=>Math.abs(c.x-cur.x)<Math.abs(a.x-cur.x)?c:a);
@@ -1151,6 +1151,30 @@ function cellOf(g,x,y){const i=Math.round((x-4)/GS),j=Math.round((y-4)/GS);for(l
 function bfs(g,s0){const par=new Int32Array(GW*GH).fill(-2),dist=new Int32Array(GW*GH),q=new Int32Array(GW*GH);let h=0,t=0;q[t++]=s0;par[s0]=-1;
   while(h<t){const c=q[h++],ci=c%GW,cj=(c-ci)/GW;for(const [di,dj] of D8){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const n=nj*GW+ni;if(!g[n]||par[n]!==-2)continue;if(di&&dj&&(!g[cj*GW+ni]||!g[nj*GW+ci]))continue;par[n]=c;dist[n]=dist[c]+1;q[t++]=n}}
   return {par,dist}}
+/* 층마다 걸어서 이어진 구역 번호 (본관과 급식실 건물처럼 떨어진 곳 구분) */
+const comps=[];
+function comp(fi){if(comps[fi])return comps[fi];const g=grid(fi),c=new Int32Array(GW*GH).fill(-1);let id=0;
+  for(let s0=0;s0<GW*GH;s0++){if(!g[s0]||c[s0]>=0)continue;const q=[s0];c[s0]=id;while(q.length){const k=q.pop(),ki=k%GW,kj=(k-ki)/GW;
+    for(const [di,dj] of D8){const ni=ki+di,nj=kj+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const n=nj*GW+ni;if(!g[n]||c[n]>=0)continue;if(di&&dj&&(!g[kj*GW+ni]||!g[nj*GW+ki]))continue;c[n]=id;q.push(n)}}id++}
+  return comps[fi]=c}
+function sameArea(fi,a,b){const g=grid(fi),c=comp(fi),i=cellOf(g,a[0],a[1]),j=cellOf(g,b[0],b[1]);return i>=0&&j>=0&&c[i]===c[j]}
+/* 계단 s(현재 층 cf)로 nf층에 가면 도착하는 곳 (없으면 null) */
+function landing(s,cf,nf){
+  if(nf===cf)return null;
+  if(s.to!=null)return s.to===nf?s.land:null;
+  if(s.floors&&!s.floors.includes(nf))return null;
+  const S=FLOORS[nf].stairs.filter(x=>x.to==null&&(!x.floors||x.floors.includes(cf)));if(!S.length)return null;
+  const t=S.find(x=>x.id===s.id)||S.reduce((a,c)=>Math.abs(c.x-s.x)<Math.abs(a.x-s.x)?c:a);return [t.x,t.y];
+}
+/* 지금 위치에서 목표까지 가려면 이 층의 어느 계단으로 가야 하는지 (최대 2번 갈아타기) */
+function stairPlan(cf,from,T){
+  const tgt=[T.x,T.y],ok=[],ok2=[];
+  for(const s of FLOORS[cf].stairs){if(!sameArea(cf,from,[s.x,s.y]))continue;
+    for(let nf=0;nf<FLOORS.length;nf++){const L=landing(s,cf,nf);if(!L)continue;
+      if(nf===T.f&&sameArea(nf,L,tgt))ok.push(s);
+      else for(const s2 of FLOORS[nf].stairs){if(!sameArea(nf,L,[s2.x,s2.y]))continue;const L2=landing(s2,nf,T.f);if(L2&&sameArea(T.f,L2,tgt)){ok2.push(s);break}}}}
+  return ok.length?ok:ok2;
+}
 const navTarget=()=>nextStep()||(!st.card?SPOTS.find(s=>s.kind==='card'):SPOTS.find(s=>s.kind==='final'));
 const shortRoom=T=>T.room.replace(/^\d층 /,'').replace(/ \(.*\)$/,'');
 function updateNav(){
@@ -1161,8 +1185,8 @@ function updateNav(){
   if(!NAV.on){NAV.path=null;return}
   const g=grid(st.f),s0=cellOf(g,st.x,st.y);if(s0<0){NAV.path=null;return}
   const {par,dist}=bfs(g,s0);let goal=null;
-  if(T.f===st.f)goal=[T.x,T.y];
-  else{let bd=1e9;for(const s of FLOORS[st.f].stairs){if(s.to!=null&&Math.abs(s.to-T.f)>=Math.abs(st.f-T.f))continue;if(s.floors&&!s.floors.includes(T.f))continue;const k=cellOf(g,s.x,s.y);if(k<0||par[k]===-2)continue;if(dist[k]<bd){bd=dist[k];goal=[s.x,s.y]}}
+  if(T.f===st.f&&sameArea(st.f,[st.x,st.y],[T.x,T.y]))goal=[T.x,T.y];
+  else{let bd=1e9;for(const s of stairPlan(st.f,[st.x,st.y],T)){const k=cellOf(g,s.x,s.y);if(k<0||par[k]===-2)continue;if(dist[k]<bd){bd=dist[k];goal=[s.x,s.y]}}
     if(goal)b.textContent=`내비 · 계단으로 → ${where}`}
   if(!goal){NAV.path=null;return}
   let k=cellOf(g,goal[0],goal[1]);if(k<0||par[k]===-2){NAV.path=null;return}
