@@ -945,7 +945,7 @@ function intro(){
    <div style="flex:1 1 110px"><label for="sid" class="tag" style="display:block">학번</label><input id="sid" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 10203"></div>
    <div style="flex:2 1 150px"><label for="nm" class="tag" style="display:block">이름</label><input id="nm" maxlength="10" autocomplete="off" placeholder="예: 김바이"></div>
   </div>
-  <label class="mute" style="display:flex;gap:10px;align-items:center;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="ns" style="width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#ff5a5f"> 깜놀(점프스퀘어) 끄기 <span style="font-size:12px">· 갑자기 놀라게 하는 장면만 빠져요</span></label>
+  <label class="mute" style="display:flex;gap:10px;align-items:center;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="ns" style="width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#ff5a5f"> 깜놀(점프스케어) 끄기 <span style="font-size:12px">· 갑자기 놀라게 하는 장면만 빠져요</span></label>
   <div class="msg" id="m"></div>
   <button class="go" id="go">수사 시작</button>
   ${!fsReq&&!standalone&&/iPhone|iPod/.test(navigator.userAgent)?'<p class="mute" style="font-size:13px;margin-top:8px">아이폰은 Safari 아래 공유 버튼 → "홈 화면에 추가"로 열면 전체화면으로 즐길 수 있어요.</p>':''}
@@ -1218,7 +1218,7 @@ function missionList(){
   <p class="mute">모은 조각: ${FRAGS.filter(s=>st.solved[s.id]).map(s=>s.frag+' ('+rotTxt(s.rot)+')').join(' · ')||'아직 없음'}</p>
   <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(복도에서 사상가를 만나 보자)</span></p>
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
-  <button class="ghost" id="nsx" style="width:100%;margin-top:6px">${st.noScare?'깜놀(점프스퀘어) 다시 켜기':'깜놀(점프스퀘어) 끄기'}</button>
+  <button class="ghost" id="nsx" style="width:100%;margin-top:6px">${st.noScare?'깜놀(점프스케어) 다시 켜기':'깜놀(점프스케어) 끄기'}</button>
   <button class="ghost" id="rsx" style="width:100%;margin-top:6px;border-color:var(--coral);color:var(--coral)">진행 초기화</button>`);
   $('rsx').onclick=resetAsk;$('nsx').onclick=()=>{st.noScare=!st.noScare;save();missionList()};
 }
