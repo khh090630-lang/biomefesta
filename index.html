@@ -992,7 +992,7 @@ function staffMenu(){
     so.querySelectorAll('[data-st]').forEach(el=>el.onclick=async()=>{const k=el.dataset.st;if(STORIES[k]===STORY)return;
       const next=Object.assign({},OV,{story:k}),m=$('stm');
       if(C.sheet){m.textContent='시트에 저장하는 중…';m.className='msg';
-        try{const r=await api({type:'setConfig',pin:spin2,config:next});if(!r.ok){m.textContent=r.badPin?'시트 PIN이 달라요.':'저장하지 못했어요: '+(r.error||'');m.className='msg bad';return}}
+        try{const r=await api({type:'setConfig',pin:spin2,config:next});if(!r.ok){m.textContent=r.badPin?'시트 PIN이 달라요.':r.error==='unknown type'?'앱스 스크립트가 옛 버전이에요. 새 Code.gs를 붙여 넣고 배포 관리 → 수정 → 새 버전으로 다시 배포하세요.':'저장하지 못했어요: '+(r.error||'');m.className='msg bad';return}}
         catch(e){m.textContent='인터넷 연결을 확인해 주세요. 저장되지 않았어요.';m.className='msg bad';return}}
       applyOV(next);try{localStorage.setItem(CK,JSON.stringify(OV))}catch(e){}$('ok').click()});
     const sp=document.createElement('section');sp.className='card';
