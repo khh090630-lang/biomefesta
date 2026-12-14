@@ -130,6 +130,9 @@ th{color:var(--mute);font-weight:600}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .opts{display:grid;gap:8px;margin-top:12px}
+.cmedal{width:84px;margin:6px auto 2px;text-align:center}.cmedal svg{width:84px;display:block}.cmedal small{display:block;font-size:11px;font-weight:800;color:#6b4e16;margin-top:-2px}
+table.rank td,table.rank th{padding:7px 6px}table.rank tr.meRow td{background:rgba(255,209,102,.18);font-weight:800}
+.seg .on{background:var(--mint);color:#06233d}
 .lts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}.lt{width:56px;height:56px;border-radius:14px;border:2px solid var(--line);background:var(--deep);font-size:23px;font-weight:900;color:var(--ink);padding:0}.lt.on{background:var(--gold);border-color:var(--gold);color:#06233d}
 .opt{text-align:left;background:var(--deep);border:2px solid var(--line);padding:10px 14px;line-height:1.4;font-weight:600}
 .bogi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--deep);font-size:15px;line-height:1.65}
@@ -158,8 +161,8 @@ const C={
   siteBonus:60,          // 현장 코드 1개당 단축(초)
   onsite:true,           // false면 현장 코드 없이 출입카드 자동 발급(테스트용)
   code:'GRACE',           // 범인 (주형 가닥 → mRNA → 아미노산 기호)
-  tiers:{basic:[[480,'1등'],[720,'2등'],[1080,'3등']],adv:[[600,'1등'],[900,'2등'],[1320,'3등']]},
-  last:'참가상',
+  tiers:{basic:[[720,'골드'],[960,'실버'],[1320,'브론즈']],adv:[[960,'골드'],[1320,'실버'],[1800,'브론즈']]},  // 초 이내 → 인증 (넘으면 '수료')
+  last:'수료',
   site:{lib:'3150',arts:'2580',health:'8264',meal:'5091',phys:'4417',club1:'6628',dig:'1593',card:'7351'},  // 실제 장소에 붙일 4자리 코드
   key:'biome-escape-v4'
 };
@@ -693,7 +696,7 @@ function intro(){
   <button class="go" id="go">수사 시작</button>
   <p class="mute">힌트 +${C.hintPen}초 · 오답 +${C.wrongPen}초 · 기록이 빠를수록 좋은 경품</p>
   </section>
-  <div class="row"><button class="ghost" id="box">내 수료증 보관함</button><button class="ghost" id="staff">스태프 메뉴</button></div>`;
+  <div class="row"><button class="ghost" id="box">내 수료증 보관함</button><button class="ghost" id="rank">랭킹</button><button class="ghost" id="staff">스태프 메뉴</button></div>`;
   let lvl=st.lvl||'basic';
   const mark=()=>app.querySelectorAll('.lvl').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lvl));
   mark();
@@ -705,7 +708,7 @@ function intro(){
     if(v.length<2){m.textContent='이름을 입력해 주세요.';return nm.focus()}
     st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.start=Date.now();st.phase='play';save();render();
   };
-  $('staff').onclick=staffMenu;$('box').onclick=()=>certBox(sid.value.trim());
+  $('staff').onclick=staffMenu;$('box').onclick=()=>certBox(sid.value.trim());$('rank').onclick=rankingView;
 }
 
 /* 두 번 눌러야 실행되는 버튼 */
@@ -1222,8 +1225,46 @@ let liveT=0;
 function issueCert(){
   if(st.certNo)return REC.certs.find(c=>c.no===st.certNo);
   const n=secs(),at=Date.now();let h=7;for(const ch of `${st.sid}|${st.lvl}|${n}|${at}|${st.name}`)h=Math.imul(31,h)+ch.charCodeAt(0)|0;
-  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tier(n),hints:st.hints,site:Object.keys(st.site).filter(k=>k!=='card').length,eth:thinkersMet(),at};
+  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tier(n),hints:st.hints,site:Object.keys(st.site).filter(k=>k!=='card').length,eth:thinkersMet(),lim:(C.tiers[st.lvl].find(t=>n<=t[0])||[])[0]||0,at};
   REC.certs.push(c);saveRec();st.certNo=c.no;save();syncCert(c);return c;
+}
+/* ===== 인증 메달 · 랭킹 ===== */
+const MEDAL={골드:['#f2c14e','#8a6a12'],실버:['#d4dbe3','#5d6b7a'],브론즈:['#d39158','#6e3f17'],'1등':['#f2c14e','#8a6a12'],'2등':['#d4dbe3','#5d6b7a'],'3등':['#d39158','#6e3f17']};
+const gradeOf=sid=>{const g=String(sid||'')[0];return /[1-3]/.test(g)?g+'학년':''};
+function medalSVG(tierName,lim){
+  const m=MEDAL[tierName];if(!m)return '';
+  return `<div class="cmedal"><svg viewBox="0 0 90 110" aria-label="${tierName} 인증"><path d="M27 4h14l8 30H35z" fill="#c8363b"/><path d="M63 4H49l-8 30h14z" fill="#2e6fb5"/>
+  <circle cx="45" cy="66" r="34" fill="${m[0]}" stroke="${m[1]}" stroke-width="3"/><circle cx="45" cy="66" r="26" fill="none" stroke="${m[1]}" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <text x="45" y="64" text-anchor="middle" font-size="15" font-weight="900" fill="${m[1]}">${tierName.replace(/등$/,'')}</text><text x="45" y="81" text-anchor="middle" font-size="10" font-weight="800" fill="${m[1]}">인증</text></svg>
+  ${lim?`<small>${Math.round(lim/60)}분 이내 완주</small>`:''}</div>`;
+}
+function syncCertP(c){if(!C.sheet||c.synced)return Promise.resolve(true);return api({type:'cert',no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],secs:c.secs,time:mmss(c.secs),tier:c.tier,hints:c.hints,site:c.site,at:new Date(c.at).toLocaleString('ko-KR')}).then(r=>{if(r&&r.ok){c.synced=1;saveRec()}return true}).catch(()=>false)}
+function localRank(lvl,sid){
+  const best={};for(const c of REC.certs)if(c.lvl===lvl&&(!best[c.sid]||c.secs<best[c.sid].secs))best[c.sid]=c;
+  const all=Object.values(best).sort((a,b)=>a.secs-b.secs||a.at-b.at);
+  const i=all.findIndex(c=>c.sid===sid);
+  return {top:all.slice(0,10).map(c=>({g:gradeOf(c.sid),name:c.name,secs:c.secs,tier:c.tier,me:c.sid===sid})),me:i>=0?{rank:i+1,secs:all[i].secs}:null,total:all.length,local:1};
+}
+async function getRank(lvl,sid){
+  if(C.sheet){try{const r=await api({type:'rank',lvl:LV[lvl],sid});if(r&&r.ok)return {top:r.top.map(x=>({...x,me:false})),me:r.me,total:r.total}}catch(e){}}
+  return localRank(lvl,sid);
+}
+function rankTable(r,lvl){
+  if(!r.total)return '<p class="mute">아직 기록이 없어요.</p>';
+  const rows=r.top.map((x,i)=>`<tr class="${(r.me&&r.me.rank===i+1)||x.me?'meRow':''}"><td><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b></td><td>${esc(x.g)} ${esc(x.name)}</td><td>${mmss(x.secs)}</td><td>${MEDAL[x.tier]?esc(x.tier):'-'}</td></tr>`).join('');
+  return `<table class="rank"><thead><tr><th>순위</th><th>학년 · 이름</th><th>기록</th><th>인증</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="mute" style="margin-top:8px">${r.me?`내 순위: <b>${r.me.rank}위</b> / ${r.total}명`:`참가자 ${r.total}명`}${r.local?' · 이 기기 기록만 모았어요':''}</p>`;
+}
+function rankingView(){
+  show('page');let lvl=st.lvl||'basic';
+  const draw=async()=>{
+    app.innerHTML=`<section class="card"><p class="tag">명예의 전당</p><h2>수사 기록 랭킹</h2>
+    <div class="seg" style="display:flex;gap:6px;margin:10px 0"><button class="ghost ${lvl==='basic'?'on':''}" id="rb" style="flex:1">BASIC</button><button class="ghost ${lvl==='adv'?'on':''}" id="ra" style="flex:1">ADVANCED</button></div>
+    <div id="rk"><p class="mute">불러오는 중…</p></div></section><button class="ghost" id="home" style="width:100%">처음 화면</button>`;
+    $('rb').onclick=()=>{lvl='basic';draw()};$('ra').onclick=()=>{lvl='adv';draw()};$('home').onclick=render;
+    const r=await getRank(lvl,st.sid);if($('rk'))$('rk').innerHTML=rankTable(r,lvl);
+  };
+  draw();
 }
 function certHTML(c){
   const d=new Date(c.at),key=c.sid+'|'+c.lvl,cl=REC.claims[key];
@@ -1232,7 +1273,8 @@ function certHTML(c){
   <p class="cno">제 ${c.no} 호</p>
   <h2 class="ctitle">수 료 증</h2>
   <p class="csub">바이옴 연구소 살인 사건 수사 과정 · <b>${LV[c.lvl]}</b></p>
-  <dl class="cdl"><dt>학번</dt><dd>${esc(c.sid)}</dd><dt>이름</dt><dd>${esc(c.name)}</dd><dt>수사 기록</dt><dd>${mmss(c.secs)} <span>(힌트 ${c.hints}회 · 현장 인증 ${c.site}곳)</span></dd><dt>등급</dt><dd><b class="ctier">${c.tier}</b></dd>${c.eth!=null?`<dt>연구윤리</dt><dd>만난 사상가 ${c.eth} / ${THINKER_TOTAL}명${c.eth>=THINKER_TOTAL?' · <b class="ctier">연구윤리 수사관</b>':''}</dd>`:''}</dl>
+  ${medalSVG(c.tier,c.lim)}
+  <dl class="cdl"><dt>학번</dt><dd>${esc(c.sid)}</dd><dt>이름</dt><dd>${esc(c.name)}</dd><dt>수사 기록</dt><dd>${mmss(c.secs)} <span>(힌트 ${c.hints}회 · 현장 인증 ${c.site}곳)</span></dd><dt>인증</dt><dd>${MEDAL[c.tier]?`<b class="ctier">${c.tier} 인증</b>${c.lim?` <span>(${Math.round(c.lim/60)}분 이내)</span>`:''}`:'<b class="ctier">수료</b> <span>(완주 인증)</span>'}</dd>${c.eth!=null?`<dt>연구윤리</dt><dd>만난 사상가 ${c.eth} / ${THINKER_TOTAL}명${c.eth>=THINKER_TOTAL?' · <b class="ctier">연구윤리 수사관</b>':''}</dd>`:''}</dl>
   <p class="cbody">위 사람은 단백질이 만들어지는 길을 따라 닥터 K가 남긴 단서를 모두 풀고, DNA 암호를 해독하여 범인을 정확히 지목하였으므로 바이옴 연구소 ${LV[c.lvl]} 수사 과정을 수료하였음을 증명합니다.</p>
   <p class="cdate">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</p>
   <div class="csign"><span>생명과학 동아리 바이옴</span><svg viewBox="0 0 70 70" class="seal" aria-label="바이옴 직인"><rect x="4" y="4" width="62" height="62" rx="6" fill="none" stroke="#c8363b" stroke-width="4"/><rect x="10" y="10" width="50" height="50" rx="3" fill="none" stroke="#c8363b" stroke-width="1.5"/><text x="35" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">바이옴</text><text x="35" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">之印</text></svg></div>
@@ -1245,12 +1287,15 @@ function certView(c,fromBox){
   app.innerHTML=`${certHTML(c)}${fromBox?'':`<section class="card"><p class="tag">사건 해결</p><h2>범인은 실험 조교 그레이스!</h2>
   <p>GGU CGU GCU UGU GAA → <b>G R A C E</b></p>
   <p class="mute">독소 시료 냉동고의 열쇠를 가진 사람은 그레이스뿐이었다. 닥터 K가 그레이스의 실험 데이터 조작을 밝혀내려 하자, 그녀는 저녁 찻잔에 단백질 독소 R-7을 넣었다. 헨리의 말다툼, 단테의 순찰, 클라라의 방문은 모두 우연이었다. 닥터 K가 DNA 속에 남긴 이름이 진실을 밝혔다.${c.lvl==='basic'?' 컴퓨터 속 "300만 원" 고민 메모의 주인도 그레이스였다.':' 공동 연구를 앞두고 클라라가 다녀간 것도 범행과는 상관없는 일이었다.'}</p></section>`}
+  <section class="card"><p class="tag">랭킹 · ${LV[c.lvl]}</p><div id="rk"><p class="mute">랭킹을 불러오는 중…</p></div><button class="ghost" id="rkall" style="width:100%;margin-top:8px">전체 랭킹 보기</button></section>
   <section class="card"><p class="tag">스태프 전용 · 경품 지급</p>
   ${cl?`<p class="bad msg">이 학번은 ${LV[c.lvl]} 과정 경품을 이미 받았어요. (${new Date(cl.at).toLocaleString('ko-KR')})</p>`:`<p class="mute">수료증의 학번·이름을 학생증과 확인한 뒤 PIN을 입력하세요.</p>
   <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="부원 PIN">
   <button class="go" id="cl">경품 지급 확인</button>`}<div class="msg" id="pm"></div></section>
   <div class="row"><button class="ghost" id="again">${fromBox?'보관함으로':'다른 과정 도전하기'}</button><button class="ghost" id="home">처음 화면</button></div>`;
   const live=()=>{const e=$('lt');if(e)e.textContent='현재 시각 '+new Date().toLocaleTimeString('ko-KR')};live();liveT=setInterval(live,1000);
+  $('rkall').onclick=()=>{clearInterval(liveT);rankingView()};
+  syncCertP(c).then(()=>getRank(c.lvl,c.sid)).then(r=>{if($('rk'))$('rk').innerHTML=rankTable(r,c.lvl)});
   const done=(at,no,msg,cls)=>{REC.claims[key]={at,no:no||c.no};saveRec();certView(c,fromBox);if(msg){$('pm').textContent=msg;$('pm').className='msg '+cls}};
   if(C.sheet){
     syncCert(c);
