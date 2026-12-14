@@ -159,7 +159,7 @@ const C={
   code:'GRACE',           // 범인 (주형 가닥 → mRNA → 아미노산 기호)
   tiers:{basic:[[480,'1등'],[720,'2등'],[1080,'3등']],adv:[[600,'1등'],[900,'2등'],[1320,'3등']]},
   last:'참가상',
-  site:{lib:'3150',health:'8264',meal:'5091',phys:'4417',club1:'6628',dig:'1593',card:'7351'},  // 실제 장소에 붙일 4자리 코드
+  site:{lib:'3150',arts:'2580',health:'8264',meal:'5091',phys:'4417',club1:'6628',dig:'1593',card:'7351'},  // 실제 장소에 붙일 4자리 코드
   key:'biome-escape-v4'
 };
 
@@ -214,7 +214,10 @@ const SPOTS=[
   next:'일지 마지막 줄: "운동장 깃대 아래를 파 봐. 범인이 읽지 못하게, 해독하는 법은 옛말로 적어 묻어 두었다."'},
  {id:'dig',n:6,f:0,x:885,y:745,room:'운동장 깃대 아래',stage:'발굴 · 땅속의 글월',doc:1,
   scene:'언 땅을 파자 낡은 나무 상자가 나왔다. 안에는 15세기 언해본처럼 꾸민 종이 한 장이 들어 있다. 닥터 K가 범인이 읽지 못하도록 옛말로 적어 둔 해독 지침이다.',
-  next:'상자 바닥의 쪽지: "이제 출입카드를 챙겨 사건 현장으로 가라. 거기서 이 글월을 쓰게 될 것이다."'},
+  next:'상자 바닥의 쪽지: "출입카드를 챙겨 3층 미술실로 가라. 내 마지막 작품이 거기 걸려 있다."'},
+ {id:'arts',n:7,f:2,x:131,y:488,room:'3층 미술실',stage:'예체능 · 마지막 작품',art:1,
+  scene:'불 꺼진 미술실, 이젤 위에 천이 덮인 캔버스가 있다. 천을 걷자 그림 대신 오선지가 붙어 있다. 닥터 K는 바이옴에 들어오기 전 오케스트라 단원이었다.',
+  next:'악보 아래 서명: "이제 사건 현장으로 가라. 땅속의 글월이 마지막 메시지를 읽게 해 줄 것이다."'},
  {id:'card',f:0,x:774,y:560,room:'1층 중앙현관',kind:'card'},
  {id:'door',f:2,x:1057,y:248,room:'3층 화학·생명과학실1 (사건 현장)',kind:'final'}
 ];
@@ -272,6 +275,53 @@ function score(c){
     if(ch.cap)g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd166">${ch.cap}</text>`;
   });
   return g+'</svg>';
+}
+/* 한 줄 선율 악보: 도돌이표, 1·2번 괄호, 세뇨, 코다, Fine, D.C., D.S. 표시
+   c={title, ms:[{n:['G4','A4'], open:'|:', close:'|'|':|'|'||'|'end', segno:1, coda:1, volta:1|2, txt:'Fine'}]} */
+function melody(c){
+  const IDX={C4:-2,D4:-1,E4:0,F4:1,G4:2,A4:3,B4:4,C5:5,D5:6,E5:7,F5:8,G5:9,A5:10};
+  const st=6,base=112,y=i=>base-i*st,L=44,NW=24;
+  let x=L,parts='',W;
+  const top=y(8);
+  c.ms.forEach((m,mi)=>{
+    const x0=x;let xx=x+(m.open?16:10)+(m.segno||m.coda?6:0);
+    if(m.open){parts+=`<rect x="${x}" y="${top}" width="3.2" height="${y(0)-top}" fill="currentColor"/><line x1="${x+6}" x2="${x+6}" y1="${top}" y2="${y(0)}" stroke="currentColor"/><circle cx="${x+11}" cy="${y(3)}" r="1.9" fill="currentColor"/><circle cx="${x+11}" cy="${y(5)}" r="1.9" fill="currentColor"/>`}
+    m.n.forEach(nm=>{
+      const i=IDX[nm],hx=xx+6,hy=y(i);
+      for(let l=-2;l>=i;l-=2)parts+=`<line x1="${hx-9}" x2="${hx+9}" y1="${y(l)}" y2="${y(l)}" stroke="currentColor" stroke-opacity=".75"/>`;
+      for(let l=10;l<=i;l+=2)parts+=`<line x1="${hx-9}" x2="${hx+9}" y1="${y(l)}" y2="${y(l)}" stroke="currentColor" stroke-opacity=".75"/>`;
+      parts+=`<ellipse cx="${hx}" cy="${hy}" rx="5.8" ry="4.2" transform="rotate(-20 ${hx} ${hy})" fill="currentColor"/>`;
+      parts+=i<4?`<line x1="${hx+5.2}" x2="${hx+5.2}" y1="${hy-1}" y2="${hy-31}" stroke="currentColor" stroke-width="1.4"/>`:`<line x1="${hx-5.2}" x2="${hx-5.2}" y1="${hy+1}" y2="${hy+31}" stroke="currentColor" stroke-width="1.4"/>`;
+      xx+=NW;
+    });
+    if(m.txt){const need=x0+m.txt.length*6.4+10;if(xx<need)xx=need}
+    xx+=(m.close===':|'?14:6);
+    const x1=xx;
+    if(m.close===':|')parts+=`<circle cx="${x1-11}" cy="${y(3)}" r="1.9" fill="currentColor"/><circle cx="${x1-11}" cy="${y(5)}" r="1.9" fill="currentColor"/><line x1="${x1-6}" x2="${x1-6}" y1="${top}" y2="${y(0)}" stroke="currentColor"/><rect x="${x1-3.2}" y="${top}" width="3.2" height="${y(0)-top}" fill="currentColor"/>`;
+    else if(m.close==='||')parts+=`<line x1="${x1-4}" x2="${x1-4}" y1="${top}" y2="${y(0)}" stroke="currentColor"/><line x1="${x1}" x2="${x1}" y1="${top}" y2="${y(0)}" stroke="currentColor"/>`;
+    else if(m.close==='end')parts+=`<line x1="${x1-6}" x2="${x1-6}" y1="${top}" y2="${y(0)}" stroke="currentColor"/><rect x="${x1-3.2}" y="${top}" width="3.2" height="${y(0)-top}" fill="currentColor"/>`;
+    else parts+=`<line x1="${x1}" x2="${x1}" y1="${top}" y2="${y(0)}" stroke="currentColor"/>`;
+    if(m.volta)parts+=`<path d="M${x0+3} ${top-12} V${top-26} H${x1-4}${m.volta===1?` V${top-12}`:''}" fill="none" stroke="#8fd6ff" stroke-width="1.5"/><text x="${x0+7}" y="${top-15}" font-size="11" font-weight="800" fill="#8fd6ff">${m.volta}.</text>`;
+    const sx=x0+(m.open?20:8),sy=top-20;
+    if(m.segno)parts+=`<text x="${sx}" y="${sy+7}" font-size="19" font-style="italic" font-weight="900" font-family="Georgia,serif" fill="#ffd166">S</text><line x1="${sx-1}" y1="${sy+8}" x2="${sx+13}" y2="${sy-9}" stroke="#ffd166" stroke-width="1.6"/><circle cx="${sx-1}" cy="${sy-3}" r="1.7" fill="#ffd166"/><circle cx="${sx+13}" cy="${sy+4}" r="1.7" fill="#ffd166"/>`;
+    if(m.coda)parts+=`<circle cx="${sx+6}" cy="${sy}" r="6.5" fill="none" stroke="#ffd166" stroke-width="1.6"/><line x1="${sx+6}" x2="${sx+6}" y1="${sy-10}" y2="${sy+10}" stroke="#ffd166" stroke-width="1.6"/><line x1="${sx-4}" x2="${sx+16}" y1="${sy}" y2="${sy}" stroke="#ffd166" stroke-width="1.6"/>`;
+    if(m.txt)parts+=`<text x="${x1-2}" y="${m.volta?top-30:top-10}" text-anchor="end" font-size="11.5" font-style="italic" font-weight="800" font-family="Georgia,serif" fill="#ffd166">${m.txt}</text>`;
+    x=x1+(m.gap?22:0);
+  });
+  W=x+6;
+  const H=150;
+  let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${Math.round(W*1.3)}px;display:block;margin:8px auto" role="img" aria-label="${c.title||'악보'}">`;
+  if(c.title)g+=`<text x="${W/2}" y="13" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--gold)">${c.title}</text>`;
+  for(let k=0;k<5;k++)g+=`<line x1="6" x2="${W-6}" y1="${y(k*2)}" y2="${y(k*2)}" stroke="currentColor" stroke-opacity=".75"/>`;
+  g+=`<line x1="6" x2="6" y1="${top}" y2="${y(0)}" stroke="currentColor" stroke-opacity=".75"/>`;
+  g+=`<path d="M24 ${y(-3)} C17 ${y(-3)} 17 ${y(-1)} 22 ${y(-1)} C27 ${y(-1)} 27 ${y(-4)} 23 ${y(-4)} L28 ${y(12)} C29 ${y(15)} 22 ${y(15)} 22 ${y(11)} C22 ${y(8)} 31 ${y(6)} 31 ${y(2)} C31 ${y(-1)} 15 ${y(-1)} 16 ${y(3)} C17 ${y(6)} 27 ${y(5)} 26 ${y(2)} C25 ${y(0)} 20 ${y(1)} 21 ${y(3)}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`;
+  return g+parts+'</svg>';
+}
+/* 모양-코돈 표 (모의고사 형식) */
+function shapeTable(rows){
+  let h='<p class="tag" style="margin-top:6px">아미노산과 코돈</p><table><thead><tr><th>아미노산</th><th>코돈</th><th>아미노산</th><th>코돈</th></tr></thead><tbody>';
+  for(let i=0;i<rows.length;i+=2)h+=`<tr><td>${shp(rows[i][0])}</td><td>${rows[i][1]}</td><td>${rows[i+1]?shp(rows[i+1][0]):''}</td><td>${rows[i+1]?rows[i+1][1]:''}</td></tr>`;
+  return h+'</tbody></table>';
 }
 function chart(c){
   const W=330,H=200,L=40,Rr=14,T=c.series.length>1?26:16,B=38,pw=W-L-Rr,ph=H-T-B,n=c.xs.length;
@@ -356,7 +406,7 @@ basic:{
   B(['ㄱ. R-7은 중성(pH 7) 부근에서 독성이 가장 크다.','ㄴ. pH 2에서 독성을 잃은 R-7은 pH를 되돌려도 독성을 되찾지 못한다.','ㄷ. pH 10에서 R-7을 이루는 아미노산의 개수가 줄어든다.'])+'자료로 추론한 내용으로 옳은 것만을 있는 대로 고른 것은?',
   opts:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄴ',hint:'표의 맨 아래 줄을 보자. pH가 바뀌면 단백질은 사슬이 끊어질까, 모양이 바뀔까?'},
   {t:'접혀야 일한다',type:'text',q:'켜진 가열 장치 옆 메모: "단백질은 아미노산 사슬이 꼬이고 접혀서 만든 <b>○○ 구조</b>가 있어야 제 기능을 한다. 열을 받으면 이 구조가 무너진다." 빈칸에 들어갈 말은? (두 글자)',ans:['입체','입체구조'],ph:'두 글자',hint:'평면이 아니라 3차원 모양이라는 뜻이다. "입○"이다.'},
-  {t:'단백질만의 원소',type:'text',q:'실험 기록의 원소 분석표: 탄수화물과 지방은 탄소(C)·수소(H)·산소(O)로만 이루어져 있지만, 단백질에는 <b>이 원소</b>가 꼭 들어 있다. 이 원소의 이름은? (원소 기호도 정답)',ans:['질소','N'],ph:'원소 이름',hint:'아미노산의 "아미노기(−NH₂)"에 들어 있는 원소다. 공기의 약 78%를 차지한다.'},
+  {t:'단백질만의 원소',type:'text',q:'실험 기록의 원소 분석표: 탄수화물과 지방은 탄소(C)·수소(H)·산소(O)로만 이루어져 있지만, 단백질에는 <b>탄소·수소·산소가 아닌 원소</b>도 들어 있다. 이런 원소 하나의 이름을 적어라. (원소 기호도 정답)',ans:['질소','N','황','S'],ph:'원소 이름',hint:'아미노산의 "아미노기(−NH₂)"에 들어 있는 원소가 있다. 공기의 약 78%를 차지한다. (시스테인처럼 일부 아미노산에만 들어 있는 원소도 정답이다.)'},
   {t:'pH 2의 정체',type:'text',q:'닥터 K는 R-7을 pH 2 용액에 담가 무력화했다. pH가 7보다 작은 용액의 성질을 무엇이라 할까? (두 글자)',ans:['산성'],ph:'○성',hint:'레몬즙, 식초, 위액이 이런 성질을 띤다. pH 7보다 크면 염기성이다.'}],
  club1:[Q0.basic.club1,
   {t:'효소의 pH 그래프',type:'mc',q:'포장 상자 안에 두 효소의 실험 기록이 있었다. 효소 P는 위(pH 약 2)에서, 효소 Q는 작은창자(pH 약 8)에서 일한다.'+
@@ -369,7 +419,7 @@ basic:{
   opts:['ㄱ','ㄴ','ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],ans:'ㄱ, ㄷ',hint:'두 그래프의 시작점과 끝점은 같다. 다른 것은 언덕의 높이뿐이다.'},
   {t:'생체 촉매',type:'text',q:'포장 상자 라벨: "주의! 생체 촉매 들어 있음." 생명체 안에서 화학 반응이 빠르게 일어나도록 돕는, 주로 단백질로 이루어진 생체 촉매를 무엇이라 할까? (두 글자)',ans:['효소','ENZYME'],ph:'두 글자',hint:'침 속 아밀레이스, 위액 속 펩신도 이것이다. "효○"이다.'},
   {t:'자물쇠와 열쇠',type:'text',q:'상자 안 그림: 열쇠 하나가 자물쇠 하나에만 맞는다. 효소가 정해진 기질하고만 결합해 반응하는 성질을 <b>기질 ○○성</b>이라 한다. 빈칸에 들어갈 말은? (두 글자)',ans:['특이','특이성','기질특이성'],ph:'두 글자',hint:'"특별히 다르다"는 뜻의 낱말이다. "특○"이다.'},
-  {t:'넘어야 할 언덕',type:'text',q:'상자 속 그래프 제목: "효소는 이 언덕을 낮춘다." 화학 반응이 일어나려면 넘어야 하는 최소한의 에너지를 무엇이라 할까? (일곱 글자)',ans:['활성화에너지'],ph:'○○○ 에너지',hint:'"반응을 활발하게 만드는 데 필요한 에너지"라는 뜻이다. "활성화 ○○○"이다.'}],
+  {t:'넘어야 할 언덕',type:'text',q:'상자 속 그래프 제목: "효소는 이 언덕을 낮춘다." 화학 반응이 일어나려면 넘어야 하는 최소한의 에너지를 무엇이라 할까? (띄어쓰기 빼고 여섯 글자 · 띄어 써도 정답)',ans:['활성화에너지'],ph:'○○○ ○○○',hint:'"반응을 활발하게 만드는 데 필요한 에너지"라는 뜻이다. "활성화 ○○○"이다.'}],
  health:[Q0.basic.health,
   {t:'두 가지 독',type:'mc',q:'보건실 서랍에서 독 두 가지를 비교한 메모가 나왔다. "R-7은 리보솜에 달라붙어 번역을 막는다. 독소 T는 DNA에서 mRNA가 만들어지는 전사를 막는다."'+
   B(['ㄱ. R-7이 들어간 세포에서는 mRNA는 만들어지지만 단백질로 번역되지 못한다.','ㄴ. 독소 T가 들어가도, 이미 만들어져 있던 mRNA가 남아 있는 동안은 단백질이 조금 만들어질 수 있다.','ㄷ. 두 독은 모두 DNA의 염기 서열을 바꾸어 작용한다.'])+'옳은 것만을 있는 대로 고른 것은?',
@@ -476,17 +526,46 @@ for(const id of ['phys','club1','health']){
   QS.basic[id]=QS.basic[id].filter(q=>q.type!=='mc');
   QS.adv[id]=[...QS.adv[id],...mc];
 }
-/* 음악 융합: ADVANCED 보건실 마지막 문제 */
-QS.adv.health.push({t:'닥터 K의 악보',type:'shape',tag:'음악 융합 · 고난도',shapes:['circ','tri','sq','star','dia','pent'],ans:['tri','star','sq'],q:'보건실 침대 밑에서 닥터 K의 악보가 나왔다. 맨 위 메모: <b>"범인의 DNA와 관련된 단서를 여기 남긴다. 들을 줄 아는 사람만 알아볼 것."</b><p class="tag" style="margin-top:12px">연주법</p>'+
+/* 예체능 융합: 3층 미술실 (BASIC·ADVANCED 모두 음악 문제 고정) */
+const ART_INTRO='미술실 이젤에 닥터 K의 마지막 작품이 걸려 있다. 그림이 아니라 악보다. 뒷면 메모: <b>"범인의 DNA와 관련된 단서. 연주할 줄 아는 사람만 알아볼 것."</b>';
+const SH6=['circ','tri','sq','star','dia','pent'];
+QS.basic.arts=[
+ {t:'예체능 융합: 도돌이표',type:'shape',tag:'예체능 융합',shapes:SH6,ans:['sq','tri','circ'],q:ART_INTRO+
+  melody({title:'mRNA  5′ ─────▶ 3′',ms:[{n:['C5']},{open:'|:',n:['A4','G4'],close:':|'},{n:['G4','C5','A4','C5'],close:'end'}]})+
+  shapeTable([['sq','CAG'],['tri','AGG'],['circ','CAC'],['dia','GCA'],['star','GGC'],['pent','ACC']])+
+  '악보를 <b>연주하는 순서대로</b> 음이름(도=C, 솔=G, 라=A)으로 읽으면 mRNA가 된다. 이 mRNA로 만들어지는 폴리펩타이드의 아미노산을 <b>합성되는 순서대로</b> 배치하라.',
+  hint:'도돌이표(║: :║) 사이는 한 번 더 연주한다. 연주 순서: 도 → 라 솔 → 라 솔 → 솔 도 라 도. 이걸 세 글자씩 끊어 보자.'},
+ {t:'예체능 융합: 1·2번 괄호',type:'shape',tag:'예체능 융합',shapes:SH6,ans:['star','sq','tri'],q:ART_INTRO+
+  melody({title:'mRNA  5′ ─────▶ 3′',ms:[{open:'|:',n:['A4','G4']},{volta:1,n:['C5'],close:':|'},{volta:2,n:['G4','A4','C5','C5'],close:'end'}]})+
+  shapeTable([['star','AGC'],['sq','AGG'],['tri','ACC'],['circ','GAC'],['dia','GCA'],['pent','CAG']])+
+  '악보를 <b>연주하는 순서대로</b> 음이름(도=C, 솔=G, 라=A)으로 읽으면 mRNA가 된다. 이 mRNA로 만들어지는 폴리펩타이드의 아미노산을 <b>합성되는 순서대로</b> 배치하라.',
+  hint:'처음에는 1번 괄호까지 연주하고 처음으로 돌아간다. 두 번째에는 1번 괄호를 건너뛰고 2번 괄호를 연주한다. 연주 순서: 라 솔 도 → 라 솔 → 솔 라 도 도.'},
+ {t:'예체능 융합: 다 카포',type:'shape',tag:'예체능 융합',shapes:SH6,ans:['circ','tri','sq'],q:ART_INTRO+
+  melody({title:'mRNA  5′ ─────▶ 3′',ms:[{n:['A4','C5'],close:'||',txt:'Fine'},{n:['G4','G4','C5','A4','A4'],close:'end',txt:'D.C. al Fine'}]})+
+  shapeTable([['circ','ACG'],['tri','GCA'],['sq','AAC'],['star','GGC'],['dia','CAA'],['pent','CGA']])+
+  '악보를 <b>연주하는 순서대로</b> 음이름(도=C, 솔=G, 라=A)으로 읽으면 mRNA가 된다. 이 mRNA로 만들어지는 폴리펩타이드의 아미노산을 <b>합성되는 순서대로</b> 배치하라.',
+  hint:'D.C.(다 카포)는 "처음으로", al Fine은 "Fine에서 끝"이라는 뜻이다. 끝까지 연주한 뒤 처음으로 돌아가 Fine에서 멈춘다.'}
+];
+QS.adv.arts=[
+ {t:'예체능 융합: 펼침화음',type:'shape',tag:'예체능 융합 · 고난도',shapes:SH6,ans:['tri','star','sq'],q:ART_INTRO+'<p class="tag" style="margin-top:12px">연주법</p>'+
   score({chords:[{box:[1,2],gl:'up',notes:['C4','E4','G4','A4'],on:[0,2,3],cap:'도·솔·라'},{box:[2,1],gl:'down',notes:['A4','C5','E5','G5'],on:[0,1,3],cap:'솔·도·라'}]})+
   '<p class="tag" style="margin-top:6px">닥터 K의 악보</p>'+
   score({title:'주형 가닥  3′ ─────▶ 5′',chords:[{box:[2,1],gl:'up',notes:['C4','A4','D5','G5']},{box:[1,2],gl:'down',notes:['C4','E4','B4','G5','A5']},{box:[2,1],gl:'up',notes:['G4','C5','E5','A5']}]})+
-  '<p class="tag" style="margin-top:6px">아미노산과 코돈</p><table><thead><tr><th>아미노산</th><th>코돈</th><th>아미노산</th><th>코돈</th></tr></thead><tbody>'+
-  '<tr><td>'+shp('circ')+'</td><td>GCU</td><td>'+shp('tri')+'</td><td>GUC</td></tr>'+
-  '<tr><td>'+shp('sq')+'</td><td>CGU</td><td>'+shp('star')+'</td><td>UCG</td></tr>'+
-  '<tr><td>'+shp('dia')+'</td><td>CUG</td><td>'+shp('pent')+'</td><td>UGC</td></tr></tbody></table>'+
-  '연주법대로 악보를 연주해 얻은 단서로 폴리펩타이드가 만들어진다. 이 폴리펩타이드를 이루는 아미노산을 <b>합성되는 순서대로</b> 아래 칸에 배치하라.',
-  hint:'금색 음은 아래에서 몇 개, 위에서 몇 개일까? 네모 칸의 숫자와 비교하자. 물결 화살표는 연주하는 방향이다. 남은 음은 도=C, 솔=G, 라=A이고, 주형 가닥이니 A→U, C→G, G→C로 바꾼다.'});
+  shapeTable([['circ','GCU'],['tri','GUC'],['sq','CGU'],['star','UCG'],['dia','CUG'],['pent','UGC']])+
+  '연주법대로 악보를 연주해 얻은 단서로 폴리펩타이드가 만들어진다. 이 폴리펩타이드를 이루는 아미노산을 <b>합성되는 순서대로</b> 배치하라.',
+  hint:'금색 음은 아래에서 몇 개, 위에서 몇 개일까? 네모 칸의 숫자와 비교하자. 물결 화살표는 연주하는 방향이다. 남은 음은 도=C, 솔=G, 라=A이고, 주형 가닥이니 A→U, C→G, G→C로 바꾼다.'},
+ {t:'예체능 융합: 달 세뇨',type:'shape',tag:'예체능 융합 · 고난도',shapes:SH6,ans:['sq','dia','tri'],q:ART_INTRO+
+  melody({title:'주형 가닥  3′ ─────▶ 5′',ms:[{n:['G4']},{segno:1,n:['C5','A4']},{n:['G4'],close:'||',txt:'Fine'},{n:['A4','C5'],close:'end',txt:'D.S. al Fine'}]})+
+  shapeTable([['circ','GCA'],['sq','CGU'],['star','GAC'],['dia','CUG'],['pent','CAG'],['tri','GUC']])+
+  '악보를 연주하는 순서대로 음이름을 읽은 것이 <b>주형 가닥</b>이다. 이 단서로 만들어지는 폴리펩타이드의 아미노산을 <b>합성되는 순서대로</b> 배치하라.',
+  hint:'D.S.(달 세뇨)는 세뇨(S에 빗금이 그어진 표시)로 돌아가라는 뜻이고, al Fine은 Fine에서 끝내라는 뜻이다. 음이름: 도=C, 솔=G, 라=A. 주형 가닥이니 A→U, C→G, G→C로 바꾼 뒤 표에서 찾는다.'},
+ {t:'예체능 융합: 코다',type:'shape',tag:'예체능 융합 · 고난도',shapes:SH6,ans:['pent','tri','dia'],q:ART_INTRO+
+  melody({title:'주형 가닥  3′ ─────▶ 5′',ms:[{n:['A4','C5']},{n:['G4'],txt:'To Coda ⊕'},{n:['C5'],close:'||',txt:'D.C. al Coda',gap:1},{coda:1,n:['A4','G4'],close:'end'}]})+
+  shapeTable([['circ','ACG'],['pent','UGC'],['star','CAC'],['tri','GUG'],['sq','GAG'],['dia','CUC']])+
+  '악보를 연주하는 순서대로 음이름을 읽은 것이 <b>주형 가닥</b>이다. 이 단서로 만들어지는 폴리펩타이드의 아미노산을 <b>합성되는 순서대로</b> 배치하라.',
+  hint:'D.C. al Coda: 처음으로 돌아가 연주하다가 "To Coda"에서 ⊕(코다) 부분으로 건너뛴다. 음이름: 도=C, 솔=G, 라=A. 주형 가닥이니 A→U, C→G, G→C로 바꾼다.'}
+];
+
 
 /* ===== 상태 ===== */
 const $=id=>document.getElementById(id);
@@ -809,7 +888,7 @@ function missionList(){
   const nx=nextStep();
   openSheet(`<p class="tag">수사 기록</p><h2>닥터 K의 단서를 따라서</h2>
   <div class="list">${STEPS.map(s=>{const done=st.solved[s.id],cur=nx&&nx.id===s.id;
-    return `<div>${done?`<s>${s.n}. ${s.room}</s>`:`<span>${s.n}. ${cur?s.room:'???'}</span>`}<em>${done?(s.frag||'문서 획득'):cur?'지금 여기로':'잠김'}</em></div>`}).join('')}
+    return `<div>${done?`<s>${s.n}. ${s.room}</s>`:`<span>${s.n}. ${cur?s.room:'???'}</span>`}<em>${done?(s.frag||(s.art?'악보 해독':'문서 획득')):cur?'지금 여기로':'잠김'}</em></div>`}).join('')}
   <div><span>출입카드 · 1층 중앙현관</span><em>${st.card?'발급 완료':'필요'}</em></div>
   <div><span>사건 현장 · 최종 해독</span><em>${!nx&&st.card?'지금 여기로':'대기'}</em></div></div>
   <p class="mute">모은 조각: ${frags().join(' ')||'아직 없음'}</p>
@@ -844,7 +923,7 @@ function openSpot(s){
     <p class="mute" style="font-size:13px;margin:4px 0 0">모양을 누르면 빈칸에 차례로 들어가요. 칸을 누르면 빠져요.</p><button class="go" id="ck">제출</button>`;
   else body=`<input id="a" autocomplete="off" placeholder="${q.ph}" aria-label="정답 입력"><button class="go" id="ck">제출</button>`;
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${s.room}</h2><p class="mute">${s.scene}</p>
-  <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · ${q.tag?`<span style="color:var(--gold)">${q.tag}</span>`:s.n>5?'<span style="color:var(--gold)">국어 융합 · 고난도</span>':q.type==='mc'?'<span style="color:var(--gold)">고난도</span>':'개념 확인'}</p><p>${q.q}</p>${body}
+  <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · ${q.tag?`<span style="color:var(--gold)">${q.tag}</span>`:s.doc?'<span style="color:var(--gold)">국어 융합 · 고난도</span>':q.type==='mc'?'<span style="color:var(--gold)">고난도</span>':'개념 확인'}</p><p>${q.q}</p>${body}
   <div class="msg" id="m"></div>
   ${used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">힌트 보기 (+${C.hintPen}초)</button>`}`);
   const m=$('m');
@@ -873,9 +952,9 @@ function bindSite(s,after){
 }
 function solvedView(s,fresh){
   const nx=nextStep();
-  openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
+  openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':s.art?'악보를 해독했다':'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
   ${s.frag?`<div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">${s.frag}</span></div>
-  <p class="mute">닥터 K의 글씨로 적힌, 뜻을 알 수 없는 세 글자다. 일단 챙겨 두자.</p>`:`<p class="mute">해독 지침 문서를 챙겼다. 사건 현장에서 다시 볼 수 있다.</p>`}
+  <p class="mute">닥터 K의 글씨로 적힌, 뜻을 알 수 없는 세 글자다. 일단 챙겨 두자.</p>`:s.art?`<p class="mute">닥터 K의 마지막 작품을 확인했다. 범인의 DNA를 읽는 감각이 생겼다.</p>`:`<p class="mute">해독 지침 문서를 챙겼다. 사건 현장에서 다시 볼 수 있다.</p>`}
   <p>${s.next}</p>
   <div class="site" style="border-color:var(--mint);background:rgba(143,214,255,.08)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?`<b>${nx.room}</b>`:`<b>${st.card?'3층 화학·생명과학실1 (사건 현장)':'1층 중앙현관에서 출입카드를 받은 뒤 사건 현장으로'}</b>`}</p></div>
   ${siteBlock(s,`실제로 <b>${s.room}</b> 앞에 가면 바이옴 포스터에 4자리 코드가 있다. 입력하면 기록이 ${C.siteBonus}초 줄어든다.`)}`);
@@ -896,9 +975,9 @@ function cardReader(s){
 
 function finalDoor(s){
   const got=frags(),need=FRAGS.length;
-  if(got.length<need||!st.card||!st.solved.dig){
+  if(got.length<need||!st.card||!st.solved.dig||!st.solved.arts){
     return openSheet(`<p class="tag">${s.room}</p><h2>사건 현장이 봉쇄되어 있다</h2>
-    <p>노트 조각 <b>${got.length} / ${need}</b> · 해독 지침 문서 <b>${st.solved.dig?'있음':'없음'}</b> · 출입카드 <b>${st.card?'있음':'없음'}</b></p>
+    <p>노트 조각 <b>${got.length} / ${need}</b> · 해독 지침 문서 <b>${st.solved.dig?'있음':'없음'}</b> · 미술실 악보 <b>${st.solved.arts?'해독':'아직'}</b> · 출입카드 <b>${st.card?'있음':'없음'}</b></p>
     <p class="mute">모든 조각과 출입카드를 갖고 돌아오자. 위쪽 "미션 목록"에서 다음 목적지를 확인할 수 있다.</p>`);
   }
   if(!st.lastOk){
