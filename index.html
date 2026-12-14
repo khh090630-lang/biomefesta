@@ -128,6 +128,25 @@ th{color:var(--mute);font-weight:600}
 <style>
 #sheet{position:fixed;inset:0;z-index:20;background:rgba(5,15,28,.66);display:flex;align-items:flex-end;justify-content:center}
 #sbox{width:100%;max-width:640px;max-height:88%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px max(16px,4vw) 28px}
+#scare{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;touch-action:none}
+#scare.glass{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(30,0,0,.55))}
+#scare svg.face{width:100%;height:100%;display:block}
+#scare .lunge{animation:lunge .42s cubic-bezier(.2,1.5,.4,1) both,jit .07s linear .42s 14}
+@keyframes lunge{0%{transform:scale(.12);opacity:0}35%{opacity:1}100%{transform:scale(1.28)}}
+#scare .rise{animation:rise .4s cubic-bezier(.2,1.4,.4,1) both,jit .07s linear .4s 12}
+@keyframes rise{0%{transform:translateY(95%) scale(.85)}100%{transform:translateY(0) scale(1.18)}}
+#scare .calm{animation:calm .7s ease both}@keyframes calm{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+#scare .slam{animation:slamp .12s ease-out both,jit .06s linear .12s 4}@keyframes slamp{0%{transform:scale(1.35);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes jit{0%{translate:0 0}25%{translate:-7px 5px}50%{translate:6px -6px}75%{translate:-5px -4px}}
+#scare.flash{animation:rflash .1s steps(1) 5}@keyframes rflash{50%{background:#8a0010}}
+#scare.out{animation:scout .45s ease forwards}@keyframes scout{to{opacity:0}}
+#scare .hand{position:absolute;width:46%;max-width:260px}
+#scare .slide{transition:transform 2.6s ease-in,opacity 2.6s ease-in;transform:translateY(38vh)!important;opacity:0}
+#scare .tears path{stroke-dasharray:400;stroke-dashoffset:400;animation:tear 1.4s ease-in forwards}@keyframes tear{to{stroke-dashoffset:0}}
+#drip{position:fixed;left:0;right:0;top:0;height:70vh;z-index:998;pointer-events:none}
+#drip svg{width:100%;height:100%}#drip .d{transform-origin:top;animation:dgrow 1.7s cubic-bezier(.5,0,.8,.6) both}
+@keyframes dgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}#drip.out{transition:opacity .8s;opacity:0}
+@media (prefers-reduced-motion: reduce){#scare .lunge,#scare .rise,#scare .slam{animation:calm .3s ease both}#scare.flash{animation:none}#drip .d{animation:none}}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .opts{display:grid;gap:8px;margin-top:12px}
@@ -154,6 +173,8 @@ table.rank td,table.rank th{padding:7px 6px}table.rank tr.meRow td{background:rg
 .list em{font-style:normal;color:var(--mint);font-weight:800;white-space:nowrap}
 </style>
 <div id="sheet" hidden><div id="sbox" role="dialog" aria-modal="true"></div></div>
+<div id="scare" hidden aria-hidden="true"></div>
+<div id="drip" hidden aria-hidden="true"></div>
 
 <script>
 {
@@ -697,6 +718,7 @@ function intro(){
    <div style="flex:1 1 110px"><label for="sid" class="tag" style="display:block">학번</label><input id="sid" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 10203"></div>
    <div style="flex:2 1 150px"><label for="nm" class="tag" style="display:block">이름</label><input id="nm" maxlength="10" autocomplete="off" placeholder="예: 김바이"></div>
   </div>
+  <label class="mute" style="display:flex;gap:10px;align-items:center;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="ns" style="width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#ff5a5f"> 깜놀(점프스퀘어) 끄기 <span style="font-size:12px">· 갑자기 놀라게 하는 장면만 빠져요</span></label>
   <div class="msg" id="m"></div>
   <button class="go" id="go">수사 시작</button>
   <p class="mute">힌트 +${C.hintPen}초 · 오답 +${C.wrongPen}초 · 기록이 빠를수록 좋은 경품</p>
@@ -706,12 +728,12 @@ function intro(){
   const mark=()=>app.querySelectorAll('.lvl').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lvl));
   mark();
   app.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{lvl=b.dataset.l;mark()});
-  const nm=$('nm'),sid=$('sid');nm.value=st.name||'';sid.value=st.sid||'';
+  const nm=$('nm'),sid=$('sid');nm.value=st.name||'';sid.value=st.sid||'';$('ns').checked=!!st.noScare;
   $('go').onclick=()=>{
     const v=nm.value.trim(),d=sid.value.trim(),m=$('m');m.className='msg bad';
     if(!/^\d{4,5}$/.test(d)){m.textContent='학번을 숫자 4~5자리로 입력해 주세요. (예: 10203)';return sid.focus()}
     if(v.length<2){m.textContent='이름을 입력해 주세요.';return nm.focus()}
-    sndInit();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.start=Date.now();st.phase='play';save();render();
+    const ns=$('ns').checked;sndInit();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.noScare=ns;st.start=Date.now();st.phase='play';save();render();
   };
   $('staff').onclick=staffMenu;$('box').onclick=()=>certBox(sid.value.trim());$('rank').onclick=rankingView;
 }
@@ -890,7 +912,7 @@ function openSheet(html,onClose){
 }
 function closeSheet(){sheet.hidden=true;bag()}
 sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
-function shakeBox(){sndWrong();sbox.classList.remove('shake');void sbox.offsetWidth;sbox.classList.add('shake')}
+function shakeBox(){sndWrong();drips();sbox.classList.remove('shake');void sbox.offsetWidth;sbox.classList.add('shake')}
 
 function bag(){
   const got=frags();
@@ -908,15 +930,16 @@ function missionList(){
   <p class="mute">모은 조각: ${frags().join(' ')||'아직 없음'}</p>
   <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(복도에서 사상가를 만나 보자)</span></p>
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
+  <button class="ghost" id="nsx" style="width:100%;margin-top:6px">${st.noScare?'깜놀(점프스퀘어) 다시 켜기':'깜놀(점프스퀘어) 끄기'}</button>
   <button class="ghost" id="rsx" style="width:100%;margin-top:6px;border-color:var(--coral);color:var(--coral)">진행 초기화</button>`);
-  $('rsx').onclick=resetAsk;
+  $('rsx').onclick=resetAsk;$('nsx').onclick=()=>{st.noScare=!st.noScare;save();missionList()};
 }
 function resetAsk(){
   openSheet(`<p class="tag">진행 초기화</p><h2>처음부터 다시 할까요?</h2>
   <p>모은 조각, 출입카드, 기록 시간이 모두 지워지고 시작 화면으로 돌아가요.</p>
   <p class="mute">이미 받은 수료증과 경품 수령 이력은 지워지지 않아요. 같은 학번은 같은 과정에서 경품을 다시 받을 수 없어요.</p>
   <button class="go" id="rsy" style="background:var(--coral);color:#fff">초기화하기</button>`);
-  $('rsy').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl};st=Object.assign(blank(),keep);save();closeSheet();render()};
+  $('rsy').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();render()};
 }
 $('mapb').onclick=missionList;
 
@@ -1196,7 +1219,7 @@ function bindSite(s,after){
     else{$('sm').textContent='코드가 맞지 않는다. 실제 장소의 포스터를 확인하자.';$('sm').className='msg bad';shakeBox()}
   };
 }
-function solvedView(s,fresh){if(fresh)sndRight();
+function solvedView(s,fresh){if(fresh){sndRight();if(s.id==='health')scareLater('ghost',1700);if(s.id==='arts')scareLater('portrait',1500)}
   const nx=nextStep();
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':s.art?'악보를 해독했다':'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
   ${s.frag?`<div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">${s.frag}</span></div>
@@ -1211,12 +1234,12 @@ function cardReader(s){
   if(st.card)return openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급 완료</h2><p>이제 3층 화학·생명과학실1(사건 현장)으로 돌아가 닥터 K의 메시지를 해독하자.</p>`);
   if(!C.onsite){
     openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급기</h2><p>연구원 확인 완료. 카드를 받아 가세요.</p><button class="go" id="gc">카드 받기</button>`);
-    $('gc').onclick=()=>{st.card=1;save();bag();cardReader(s)};return;
+    $('gc').onclick=()=>{st.card=1;save();bag();cardReader(s);scareLater('hands',650)};return;
   }
   openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급기</h2>
   <p>"보안 등급 인증이 필요합니다." 이 카드가 없으면 격리문을 열 수 없다.</p>
   ${siteBlock(s,`<b>실제 ${s.room}</b>에 직접 가서 바이옴 포스터의 4자리 인증 코드를 찾아 입력하라.`)}`);
-  bindSite(s,()=>{st.card=1;save();bag();cardReader(s)});
+  bindSite(s,()=>{st.card=1;save();bag();cardReader(s);scareLater('hands',650)});
 }
 
 function finalDoor(s){
@@ -1377,7 +1400,7 @@ function certView(c,fromBox){
   };
   const toIntro=()=>{clearInterval(liveT);const keep={sid:st.sid||c.sid,name:st.name||c.name,lvl:c.lvl==='basic'?'adv':'basic'};st=Object.assign(blank(),keep);save();render()};
   $('again').onclick=fromBox?()=>certBox(c.sid):toIntro;
-  $('home').onclick=()=>{clearInterval(liveT);if(st.phase==='clear'){const keep={sid:st.sid,name:st.name,lvl:st.lvl};st=Object.assign(blank(),keep);save()}render()};
+  $('home').onclick=()=>{clearInterval(liveT);if(st.phase==='clear'){const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save()}render()};
 }
 function clear(){certView(issueCert(),false)}
 function certBox(sid){
@@ -1633,7 +1656,7 @@ function horror(g,fi){
   if(D){let best=null;
     for(let t=0;t<400&&!best;t++){const a=R()*Math.PI*2,d=48+R()*70,x=D.x+Math.cos(a)*d,y=D.y+Math.sin(a)*d;
       if([[-34,-22],[34,-22],[-34,22],[34,22],[0,0]].every(([u,v])=>canStand(F,x+u,y+v)))best=[x,y]}
-    if(best){const [x,y]=best,ang=(R()-.5)*.5;
+    if(best){const [x,y]=best,ang=(R()-.5)*.5;CRIME={f:fi,x,y};
       g.save();g.fillStyle=BL;g.globalAlpha=.85;blob(g,x-14,y+2,15,R,.7);g.fill();g.restore();
       splat(g,x-20,y-1,6,R);splat(g,x+18,y+12,3.5,R);chalk(g,x,y,ang);
       smear(g,x-12,y+4,Math.atan2(D.y-y,D.x-x),Math.min(70,Math.hypot(D.x-x,D.y-y)-18),R);
@@ -1802,6 +1825,7 @@ const flakes=Array.from({length:55},(_,i)=>({x:Math.random(),y:Math.random(),r:1
 /* ----- 소리 (파일 없이 브라우저에서 합성) -----
    배경음: 단조로 비튼 낡은 오르골 캐럴 6곡(모두 저작권 만료)을 랜덤 순서로 + 저음 드론 + 복도 바람
    효과음: 발소리, 다음 장소 근처 심장박동, 형광등 지지직, 정답/오답, 계단, 탈출 */
+let CRIME=null,SHADOW=null;
 const SND={ac:null,on:localStorage.getItem('biome-sound')!=='0',lastStep:0,foot:0,beatC:-1,buzzAt:0,mt:0,mi:0,si:0,order:null,drone:false};
 function sndInit(){
   if(SND.ac){if(SND.ac.state==='suspended'&&!document.hidden)SND.ac.resume().catch(()=>{});return SND.ac}
@@ -1858,7 +1882,7 @@ function boxNote(m,t){const ac=SND.ac,f=mf(m),broken=Math.random()<.12;
   [[1,.11],[2.01,.035],[3.98,.012]].forEach(([h,v])=>{const o=osc('sine',f*h,t,2.6,v,2.2,SND.bgm,.004);o.detune.setValueAtTime((Math.random()-.5)*22,t);if(broken)o.detune.linearRampToValueAtTime(-55,t+1.8)})}
 function bgmTick(){
   const ac=SND.ac;if(!ac||ac.state!=='running')return;
-  const want=SND.on&&st.phase==='play'&&!document.hidden;
+  const want=SND.on&&st.phase==='play'&&!document.hidden&&performance.now()>(SND.hush||0);
   SND.bgm.gain.setTargetAtTime(want?.55:0,ac.currentTime,.6);
   if(!want)return;droneStart();
   if(SND.mt<ac.currentTime)SND.mt=ac.currentTime+.15;
@@ -1874,7 +1898,7 @@ function sndBuzz(){const ac=SND.ac,t=ac.currentTime,g=ac.createGain(),f=ac.creat
   g.gain.setValueAtTime(0,t);[[0,.08],[.16,.21],[.30,.33]].forEach(([a,b])=>{g.gain.setValueAtTime(.09,t+a);g.gain.setValueAtTime(0,t+b)})}
 function sndWrong(){if(!SND.ac||!SND.on)return;const t=SND.ac.currentTime;[110,116.5,77.8].forEach(f=>{const o=osc('sawtooth',f,t,.9,.09,.7);o.frequency.linearRampToValueAtTime(f*.94,t+.6)});noiseHit(t,.3,.25,'lowpass',400)}
 function sndRight(){if(!SND.ac||!SND.on)return;const t=SND.ac.currentTime;[72,75,79,84,87].forEach((m,i)=>{osc('sine',mf(m),t+i*.11,2,.13,1.6);osc('sine',mf(m)*2.01,t+i*.11,1.2,.04,.9)})}
-function sndStairs(){if(!SND.ac||!SND.on)return;for(let i=0;i<5;i++)setTimeout(()=>SND.ac&&sndStep(),i*170)}
+function sndStairs(){setTimeout(shadowMaybe,80);if(!SND.ac||!SND.on)return;for(let i=0;i<5;i++)setTimeout(()=>SND.ac&&sndStep(),i*170)}
 function sndClear(){if(!SND.ac)return;const ac=SND.ac,t=ac.currentTime;SND.bgm.gain.setTargetAtTime(0,t,.3);if(!SND.on)return;
   [[60,0],[64,.18],[67,.36],[72,.54],[76,.72],[79,.9]].forEach(([m,d])=>{osc('sine',mf(m),t+d,3.5,.12,3);osc('triangle',mf(m)/2,t+d,2.5,.04,2)})}
 function sndFrame(now,I){
@@ -1887,12 +1911,85 @@ function sndToggle(){SND.on=!SND.on;try{localStorage.setItem('biome-sound',SND.o
 ['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,()=>sndInit(),{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!SND.ac)return;if(document.hidden)SND.ac.suspend().catch(()=>{});else if(SND.on)SND.ac.resume().catch(()=>{})});
 setInterval(bgmTick,200);
+/* ----- 깜놀 연출 (한 사람당 종류별 한 번, '깜놀 끄기'면 생략) ----- */
+const FACE={
+ final:`<svg class="face" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="sEg"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#ff3030"/><stop offset="1" stop-color="#f00" stop-opacity="0"/></radialGradient><radialGradient id="sHv" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#2c2c36"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
+  <rect width="400" height="600" fill="#000"/><path d="M200 34C86 34 36 160 38 300C40 430 66 520 20 600H380C334 520 360 430 362 300C364 160 314 34 200 34Z" fill="url(#sHv)"/>
+  <ellipse cx="200" cy="300" rx="112" ry="152" fill="#040406"/><ellipse cx="152" cy="262" rx="46" ry="30" fill="url(#sEg)"/><ellipse cx="248" cy="262" rx="46" ry="30" fill="url(#sEg)"/>
+  <circle cx="152" cy="262" r="7" fill="#fff"/><circle cx="248" cy="262" r="7" fill="#fff"/>
+  <path d="M112 352Q200 448 288 352Q200 408 112 352Z" fill="#e9e2d2"/><path d="M130 362L136 384M148 372L152 397M166 379L168 404M184 383L185 408M200 384V409M216 383L215 408M234 379L232 404M252 372L248 397M270 362L264 384" stroke="#140a0a" stroke-width="3"/>
+  <text x="200" y="498" text-anchor="middle" fill="#d1101b" font-size="34" font-weight="900" font-family="Gothic A1,sans-serif">…찾았다.</text></svg>`,
+ ghost:`<svg class="face" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="sGf" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#e8edf0"/><stop offset=".7" stop-color="#b9c2c8"/><stop offset="1" stop-color="#6d767c"/></radialGradient></defs>
+  <rect width="400" height="600" fill="#000"/><path d="M200 60C70 60 40 200 50 330C58 450 30 540 10 600H390C370 540 342 450 350 330C360 200 330 60 200 60Z" fill="#070707"/>
+  <ellipse cx="200" cy="300" rx="96" ry="134" fill="url(#sGf)"/>
+  <ellipse cx="160" cy="268" rx="24" ry="32" fill="#050505"/><ellipse cx="240" cy="268" rx="24" ry="32" fill="#050505"/><circle cx="163" cy="272" r="3.5" fill="#fff"/><circle cx="237" cy="272" r="3.5" fill="#fff"/>
+  <path d="M140 300Q160 314 180 300M220 300Q240 314 260 300" stroke="#59626a" stroke-width="4" fill="none"/>
+  <ellipse cx="200" cy="392" rx="25" ry="52" fill="#050505"/>
+  <path d="M150 90C120 200 128 300 112 420M175 80C160 190 170 260 150 360M232 80C246 190 236 270 258 380M256 92C286 200 276 300 292 430M200 70C196 150 206 200 190 250" stroke="#070707" stroke-width="9" fill="none" stroke-linecap="round"/></svg>`,
+ portrait:`<svg class="face" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="sPf" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#e7c9a6"/><stop offset="1" stop-color="#8d6a4c"/></radialGradient></defs>
+  <rect width="400" height="600" fill="#000"/><rect x="40" y="60" width="320" height="440" fill="#b8902e"/><rect x="56" y="76" width="288" height="408" fill="#8a6a1e"/><rect x="66" y="86" width="268" height="388" fill="#2a1d14"/>
+  <path d="M110 474C110 400 150 380 200 380S290 400 290 474Z" fill="#1c2430"/><ellipse cx="200" cy="270" rx="70" ry="94" fill="url(#sPf)"/><path d="M128 250C130 170 170 160 200 160S270 170 272 250C262 200 236 190 200 190S138 200 128 250Z" fill="#3a2414"/>
+  <g id="pEyes"><ellipse cx="174" cy="262" rx="13" ry="7" fill="#f3ead8"/><ellipse cx="226" cy="262" rx="13" ry="7" fill="#f3ead8"/><circle cx="174" cy="262" r="5" fill="#3a2a1a"/><circle cx="226" cy="262" r="5" fill="#3a2a1a"/></g>
+  <path d="M184 326Q200 334 216 326" stroke="#7a4a36" stroke-width="3" fill="none"/></svg>`,
+ hand:`<svg viewBox="0 0 200 260"><g fill="#8e0a12" opacity=".9"><ellipse cx="100" cy="160" rx="56" ry="62"/><rect x="40" y="36" width="22" height="92" rx="11" transform="rotate(-14 51 82)"/><rect x="68" y="12" width="22" height="104" rx="11" transform="rotate(-4 79 64)"/><rect x="98" y="8" width="22" height="106" rx="11" transform="rotate(5 109 61)"/><rect x="126" y="26" width="21" height="92" rx="10" transform="rotate(14 136 72)"/><rect x="150" y="118" width="22" height="66" rx="11" transform="rotate(48 161 151)"/>
+  <rect x="70" y="210" width="6" height="44" rx="3"/><circle cx="73" cy="254" r="5"/><rect x="104" y="214" width="5" height="30" rx="2.5"/><circle cx="106.5" cy="244" r="4"/><rect x="128" y="200" width="4" height="22" rx="2"/></g><g fill="#5a050a" opacity=".55"><ellipse cx="94" cy="166" rx="30" ry="30"/></g></svg>`};
+function scareSound(kind){
+  const ac=SND.ac;if(!ac||!SND.on||ac.state!=='running')return;const t=ac.currentTime;
+  if(kind==='thud'){const o=osc('sine',75,t,.5,.9,.35);o.frequency.exponentialRampToValueAtTime(32,t+.25);noiseHit(t,.6,.22,'lowpass',320);noiseHit(t,.1,.3,'highpass',3200);return}
+  if(kind==='piano'){[36,37,42,48,49,54,55].forEach((m,i)=>{osc('triangle',mf(m),t,3.4,.16,3);osc('sine',mf(m)*2,t,2,.05,1.6)});const o=osc('sine',60,t,1,.8,.7);o.frequency.exponentialRampToValueAtTime(28,t+.5);return}
+  const hi=kind==='ghost'?1.25:1,f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=2200*hi;f.Q.value=1.4;f.connect(g);g.connect(SND.sfx);env(g,t,.02,.32,1.2);
+  [880,1245,1660,2090].forEach(fr=>{const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(fr*hi,t);o.frequency.linearRampToValueAtTime(fr*hi*1.12,t+.25);o.frequency.linearRampToValueAtTime(fr*hi*.92,t+1.3);
+    l.frequency.value=23+Math.random()*9;lg.gain.value=fr*.05;l.connect(lg);lg.connect(o.frequency);o.connect(f);o.start(t);l.start(t);o.stop(t+1.5);l.stop(t+1.5)});
+  noiseHit(t,.35,1,'bandpass',2600*hi,2);const b=osc('sine',85,t,1.1,.85,.9);b.frequency.exponentialRampToValueAtTime(30,t+.7)}
+function hush(ms){SND.hush=performance.now()+ms;if(SND.ac&&SND.bgm)SND.bgm.gain.setTargetAtTime(0,SND.ac.currentTime,.04)}
+const buzzV=a=>{try{navigator.vibrate&&navigator.vibrate(a)}catch(e){}};
+function scareLater(kind,ms){setTimeout(()=>{if(st.phase==='play')scare(kind)},ms)}
+function scare(kind){
+  if(st.noScare||(st.scare&&st.scare[kind]))return;st.scare=Object.assign({},st.scare,{[kind]:1});save();
+  const el=$('scare');el.className='';el.innerHTML='';el.hidden=false;keys.clear();joyV.x=joyV.y=0;
+  const end=(ms)=>setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;el.className='';el.innerHTML=''},460)},ms);
+  if(kind==='hands'){el.classList.add('glass');
+    [[8,18,-12,0],[46,34,10,330]].forEach(([l,tp,rot,d])=>setTimeout(()=>{const h=document.createElement('div');h.className='hand slam';h.style.left=l+'%';h.style.top=tp+'%';h.style.rotate=rot+'deg';h.innerHTML=FACE.hand;el.append(h);scareSound('thud');buzzV(90)},d));
+    setTimeout(()=>el.querySelectorAll('.hand').forEach(h=>h.classList.add('slide')),1700);end(4200);return}
+  hush(kind==='portrait'?4200:3200);
+  if(kind==='final'){if(SND.ac&&SND.on&&SND.ac.state==='running')sndBuzz();
+    setTimeout(()=>{el.innerHTML=FACE.final;el.firstChild.classList.add('lunge');el.classList.add('flash');scareSound('scream');buzzV([60,30,260])},750);end(2300);return}
+  if(kind==='ghost'){setTimeout(()=>{el.innerHTML=FACE.ghost;el.firstChild.classList.add('rise');el.classList.add('flash');scareSound('ghost');buzzV([40,30,220])},900);end(2300);return}
+  if(kind==='portrait'){el.innerHTML=FACE.portrait;el.firstChild.classList.add('calm');
+    setTimeout(()=>{const sv=el.firstChild,e=sv.querySelector('#pEyes');e.innerHTML='<ellipse cx="174" cy="262" rx="14" ry="9" fill="#120000"/><ellipse cx="226" cy="262" rx="14" ry="9" fill="#120000"/><circle cx="174" cy="262" r="4" fill="#ff2020"/><circle cx="226" cy="262" r="4" fill="#ff2020"/>';
+      sv.insertAdjacentHTML('beforeend','<g class="tears" stroke="#9b0a12" stroke-width="5" stroke-linecap="round" fill="none"><path d="M172 272C170 300 176 330 170 372"/><path d="M228 272C231 306 224 336 230 380"/></g>');
+      sv.classList.remove('calm');void sv.getBoundingClientRect();sv.classList.add('lunge');el.classList.add('flash');scareSound('piano');setTimeout(()=>scareSound('scream'),120);buzzV([50,30,240])},1300);end(3300);return}
+}
+/* 오답: 화면 위에서 피가 흘러내림 */
+function drips(){const el=$('drip');clearTimeout(drips.t);el.className='';const R=Math.random;let h='';
+  for(let i=0;i<14;i++){const x=R()*400,w=4+R()*10,l=40+R()*260,dl=R()*.5;h+=`<g class="d" style="animation-delay:${dl.toFixed(2)}s"><rect x="${x}" y="0" width="${w}" height="${l}" rx="${w/2}" fill="#8e0a12"/><circle cx="${x+w/2}" cy="${l}" r="${w*.75}" fill="#8e0a12"/></g>`}
+  el.innerHTML=`<svg viewBox="0 0 400 400" preserveAspectRatio="none"><rect width="400" height="10" fill="#8e0a12"/>${h}</svg>`;el.hidden=false;
+  drips.t=setTimeout(()=>{el.className='out';drips.t=setTimeout(()=>{el.hidden=true;el.className=''},820)},2300)}
+/* 복도의 그림자: 계단 이동 뒤 가끔 복도 끝에 서 있다가 다가가면 사라짐 (한 판에 최대 3번) */
+function shadowMaybe(){
+  if(st.phase!=='play'||(st.shadow||0)>=3||!Object.keys(st.solved).length||Math.random()>.55)return;
+  const F=FLOORS[st.f];
+  for(let i=0;i<250;i++){const a=Math.random()*Math.PI*2,d=115+Math.random()*110,x=st.x+Math.cos(a)*d,y=st.y+Math.sin(a)*d;
+    if(Math.abs(x-st.x)>112||Math.abs(y-st.y)>210||!canStand(F,x,y)||!sameArea(st.f,[x,y],[st.x,st.y])||SPOTS.some(s=>s.f===st.f&&Math.hypot(s.x-x,s.y-y)<50))continue;
+    SHADOW={f:st.f,x,y,t0:performance.now(),gone:0};st.shadow=(st.shadow||0)+1;save();return}}
+function drawShadow(now){
+  const S=SHADOW;if(!S)return;if(S.f!==st.f){SHADOW=null;return}
+  const age=now-S.t0,d=Math.hypot(S.x-st.x,S.y-st.y);
+  if(!S.gone&&(d<72||age>6500)){S.gone=now;if(SND.ac&&SND.on&&SND.ac.state==='running'){const t=SND.ac.currentTime;noiseHit(t,.12,.5,'bandpass',900,1.5);const o=osc('sine',140,t,.7,.15,.5);o.frequency.exponentialRampToValueAtTime(60,t+.5)}}
+  const al=S.gone?1-(now-S.gone)/260:Math.min(1,age/900)*.92;if(al<=0){SHADOW=null;return}
+  const jx=S.gone?(Math.random()-.5)*10:Math.sin(now/700)*.8,x=S.x+jx,y=S.y;
+  ctx.save();ctx.globalAlpha=al;ctx.fillStyle='rgba(10,10,20,.3)';ctx.beginPath();ctx.ellipse(x,y+14,10,3.5,0,0,7);ctx.fill();
+  ctx.fillStyle='#0b0b12';ctx.beginPath();ctx.moveTo(x-7,y+13);ctx.lineTo(x-5,y-22);ctx.quadraticCurveTo(x,y-27,x+5,y-22);ctx.lineTo(x+7,y+13);ctx.closePath();ctx.fill();
+  ctx.fillRect(x-9,y-18,2.4,24);ctx.fillRect(x+6.6,y-18,2.4,24);ctx.beginPath();ctx.arc(x,y-31,7,0,7);ctx.fill();
+  ctx.fillStyle='#ff2a2a';ctx.globalAlpha=al*(.7+.3*Math.sin(now/180));ctx.fillRect(x-3.5,y-32,2,1.6);ctx.fillRect(x+1.5,y-32,2,1.6);ctx.restore()}
 /* 다음 장소에 가까워지면 화면 가장자리가 붉게 맥박치고, 가끔 형광등이 깜빡인다 */
 let flkAt=performance.now()+6000;
 function horrorFX(now){
   const T=navTarget();let I=0;
   if(T&&T.f===st.f){const d=Math.hypot(T.x-st.x,T.y-st.y);I=Math.max(0,Math.min(1,(250-d)/190))}
+  if(!$('scare').hidden)SND.lastStep=now;
   sndFrame(now,I);
+  if(CRIME&&CRIME.f===st.f&&st.phase==='play'&&!st.noScare&&!(st.scare&&st.scare.final)&&sheet.hidden&&$('scare').hidden&&Math.hypot(CRIME.x-st.x,CRIME.y-st.y)<72)scare('final');
   if(I>0){const t=(now%1150)/1150,beat=RM?.5:Math.exp(-((t-.08)**2)/.0018)+.65*Math.exp(-((t-.27)**2)/.0018);
     const al=I*(.2+.25*beat),gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.hypot(W,H)*.55);
     gr.addColorStop(0,'rgba(110,0,10,0)');gr.addColorStop(1,`rgba(110,0,10,${al.toFixed(3)})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
@@ -1942,7 +2039,7 @@ function draw(now){
       ctx.fillText(s.kind==='card'?'K':done?'✓':String(s.n),s.x,s.y+1);
     }
   }
-  drawNPCs(now);
+  drawNPCs(now);drawShadow(now);
   const bob=st.moving?Math.sin(now/90)*2:0,px=st.x,py=st.y+bob,f=st.face||1;
   ctx.fillStyle='rgba(20,40,70,.28)';ctx.beginPath();ctx.ellipse(st.x,st.y+13,11,4,0,0,7);ctx.fill();
   ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(px-10,py+11);ctx.lineTo(px-8,py-2);ctx.quadraticCurveTo(px,py-6,px+8,py-2);ctx.lineTo(px+10,py+11);ctx.closePath();ctx.fill();
