@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>바이옴 연구소 탈출</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2038">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BIOME LAB">
 <meta name="claude:search" content="생명과학 동아리 바이옴의 축제 부스용 모바일 방탈출 게임. 학교 1~3층 평면도 위에서 조이스틱으로 연구원 캐릭터를 움직여 도서관, 보건실, 급식실, 과학실 등에 있는 미션을 풀고 코드 조각과 출입카드를 모아 격리문을 연다. BASIC(통합과학)과 ADVANCED(생명과학·융합) 두 난이도, 실제 장소에 붙은 현장 코드, 타이머와 등수, 스태프 경품 확인 기능이 있다. 눈 내리는 겨울 파란 색감에 크리스마스 트리와 전구 장식이 있는 탑뷰 학교 맵 게임으로, 교실·도서관·과학실·급식실마다 바닥과 가구가 그려져 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
@@ -106,6 +112,7 @@ th{color:var(--mute);font-weight:600}
 #bag em.on{border-color:var(--gold);color:var(--gold)}
 #navb{position:absolute;left:10px;top:106px;pointer-events:auto;min-height:40px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(11,32,56,.9);border:1px solid var(--gold);color:var(--gold);font-size:14px;padding:0 12px}
 #navb[aria-pressed=false]{border-color:var(--line);color:var(--mute)}
+#fsb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:18px;padding:0 10px;margin-top:6px}
 #sndb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:17px;padding:0 10px;margin-top:6px}
 #mapb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:14px;padding:0 12px;margin-top:6px}
 #joy{position:absolute;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(11,32,56,.35);border:2px solid rgba(255,255,255,.7);touch-action:none}
@@ -116,8 +123,8 @@ th{color:var(--mute);font-weight:600}
 <div id="stage" hidden>
   <canvas id="cv"></canvas>
   <div class="hud">
-    <div><div class="pill" id="fl">1층</div><div style="display:flex;gap:6px"><button id="mapb">미션 목록</button><button id="sndb" aria-pressed="true" aria-label="소리 끄기">🔊</button></div></div>
-    <div class="pill" id="bag"></div>
+    <div><div class="pill" id="fl">1층</div><button id="mapb">미션 목록</button></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end"><div class="pill" id="bag"></div><div style="display:flex;gap:6px"><button id="sndb" aria-pressed="true" aria-label="소리 끄기">🔊</button><button id="fsb" aria-label="전체화면" hidden>⛶</button></div></div>
   </div>
   <button id="navb" aria-pressed="true">내비</button>
   <div id="tip" hidden></div>
@@ -723,6 +730,7 @@ function intro(){
   <label class="mute" style="display:flex;gap:10px;align-items:center;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="ns" style="width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#ff5a5f"> 깜놀(점프스퀘어) 끄기 <span style="font-size:12px">· 갑자기 놀라게 하는 장면만 빠져요</span></label>
   <div class="msg" id="m"></div>
   <button class="go" id="go">수사 시작</button>
+  ${!fsReq&&!standalone&&/iPhone|iPod/.test(navigator.userAgent)?'<p class="mute" style="font-size:13px;margin-top:8px">아이폰은 Safari 아래 공유 버튼 → "홈 화면에 추가"로 열면 전체화면으로 즐길 수 있어요.</p>':''}
   <p class="mute">힌트 +${C.hintPen}초 · 오답 +${C.wrongPen}초 · 기록이 빠를수록 좋은 경품</p>
   </section>
   <div class="row"><button class="ghost" id="box">내 수료증 보관함</button><button class="ghost" id="rank">랭킹</button><button class="ghost" id="staff">스태프 메뉴</button></div>`;
@@ -735,7 +743,7 @@ function intro(){
     const v=nm.value.trim(),d=sid.value.trim(),m=$('m');m.className='msg bad';
     if(!/^\d{4,5}$/.test(d)){m.textContent='학번을 숫자 4~5자리로 입력해 주세요. (예: 10203)';return sid.focus()}
     if(v.length<2){m.textContent='이름을 입력해 주세요.';return nm.focus()}
-    const ns=$('ns').checked;sndInit();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.noScare=ns;st.start=Date.now();st.phase='play';save();render();
+    const ns=$('ns').checked;sndInit();goFS();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.noScare=ns;st.start=Date.now();st.phase='play';save();render();
   };
   $('staff').onclick=staffMenu;$('box').onclick=()=>certBox(sid.value.trim());$('rank').onclick=rankingView;
 }
@@ -1803,7 +1811,17 @@ function updateNav(){
   const pts=[goal];let n=0;while(k>=0){if(n++%3===0)pts.push([(k%GW)*GS+4,Math.floor(k/GW)*GS+4]);k=par[k]}
   pts.push([st.x,st.y]);NAV.path=pts.reverse();NAV.goal=goal;
 }
-$('sndb').onclick=sndToggle;
+/* ----- 전체화면: 처음 화면을 터치하는 순간 자동으로 (브라우저 규칙상 첫 터치가 필요) ----- */
+const FSD=document.documentElement,fsReq=FSD.requestFullscreen||FSD.webkitRequestFullscreen,
+  fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),
+  standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;
+function goFS(){if(!fsReq||fsOn()||standalone)return;try{const r=fsReq.call(FSD,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+function exitFS(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&fsOn())try{const r=f.call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}}
+function fsBtn(){const b=$('fsb');if(!b)return;b.hidden=!fsReq||standalone;b.textContent=fsOn()?'⤢':'⛶';b.setAttribute('aria-label',fsOn()?'전체화면 나가기':'전체화면')}
+let fsFirst=true;
+addEventListener('pointerup',e=>{if(fsFirst){fsFirst=false;if(!(e.target&&e.target.closest&&e.target.closest('#fsb')))goFS()}},{passive:true});
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsBtn();setTimeout(()=>dispatchEvent(new Event('resize')),60)}));
+$('sndb').onclick=sndToggle;$('fsb').onclick=()=>fsOn()?exitFS():goFS();fsBtn();
 $('navb').onclick=()=>{NAV.on=!NAV.on;NAV.t=0;updateNav()};
 function drawNav(now){
   if(!NAV.on||!NAV.path||NAV.path.length<2)return;
