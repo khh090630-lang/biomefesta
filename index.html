@@ -1553,6 +1553,93 @@ function pine(g,x,y,s,snow){
   for(const [c,wd,yy] of L){g.fillStyle=c;g.beginPath();g.moveTo(x,y-s*.5+s*(yy-.36));g.lineTo(x-s*wd,y+s*yy*.7);g.lineTo(x+s*wd,y+s*yy*.7);g.closePath();g.fill();
     if(snow){g.fillStyle='#ffffff';g.beginPath();g.moveTo(x,y-s*.5+s*(yy-.36));g.lineTo(x-s*wd*.45,y+s*yy*.7-s*.22);g.lineTo(x+s*wd*.45,y+s*yy*.7-s*.22);g.closePath();g.fill()}}
 }
+/* ----- 사건 현장 연출: 핏자국 · 끌린 자국 · 달아난 발자국 · 증거 표지 · 폴리스 라인 ----- */
+const BL='#7d0d13',BL2='#a8141c',BLD='#4e070b';
+const floorOK=(F,x,y,r)=>[[0,0],[r,0],[-r,0],[0,r],[0,-r]].every(([a,b])=>canStand(F,x+a,y+b));
+function blob(g,x,y,s,R,sq){g.beginPath();const n=16,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=s*(.72+R()*.45);pts.push([x+Math.cos(a)*r,y+Math.sin(a)*r*(sq||.8)])}
+  g.moveTo((pts[0][0]+pts[n-1][0])/2,(pts[0][1]+pts[n-1][1])/2);for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];g.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}g.closePath()}
+function splat(g,x,y,s,R){
+  g.save();g.globalAlpha=.9;g.fillStyle=BL;blob(g,x,y,s,R);g.fill();
+  for(let i=0;i<4;i++){const a=R()*7,d=s*(.6+R()*.4);blob(g,x+Math.cos(a)*d,y+Math.sin(a)*d*.8,s*(.3+R()*.25),R);g.fill()}
+  for(let i=0;i<12;i++){const a=R()*7,d=s*(1.2+R()*1.5),r=.7+R()*1.8,dx=x+Math.cos(a)*d,dy=y+Math.sin(a)*d*.8;
+    g.beginPath();g.arc(dx,dy,r,0,7);g.fill();
+    if(R()<.4){g.strokeStyle=BL;g.lineWidth=r*.7;g.lineCap='round';g.beginPath();g.moveTo(dx,dy);g.lineTo(dx+Math.cos(a)*r*3,dy+Math.sin(a)*r*2.4);g.stroke()}}
+  g.fillStyle=BLD;g.globalAlpha=.55;blob(g,x+s*.1,y+s*.12,s*.45,R);g.fill();
+  g.fillStyle='#ffffff';g.globalAlpha=.25;g.beginPath();g.ellipse(x-s*.3,y-s*.28,s*.22,s*.12,-.5,0,7);g.fill();
+  g.restore()}
+function smear(g,x,y,ang,len,R){g.save();g.translate(x,y);g.rotate(ang);g.lineCap='round';
+  for(let k=0;k<4;k++){g.strokeStyle=k%2?BL2:BL;g.globalAlpha=.6-k*.07;g.lineWidth=1.6+R()*2.2;const oy=(k-1.5)*3;
+    g.beginPath();g.moveTo(0,oy);g.bezierCurveTo(len*.35,oy+R()*4-2,len*.65,oy+R()*4-2,len*(.75+R()*.25),oy*.5);g.stroke()}
+  g.restore()}
+function foot(g,x,y,ang,side,a){g.save();g.translate(x,y);g.rotate(ang);g.translate(0,side*3.3);g.globalAlpha=a;g.fillStyle=BL;
+  g.beginPath();g.ellipse(2.6,0,5,3,0,0,7);g.fill();g.beginPath();g.ellipse(-5.4,0,2.8,2.5,0,0,7);g.fill();g.restore()}
+function hand(g,x,y,rot,R){g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=BL;g.strokeStyle=BL;g.globalAlpha=.85;g.lineCap='round';
+  g.beginPath();g.ellipse(0,2,4,4.6,0,0,7);g.fill();
+  [[-.55,6],[-.2,7.4],[.12,7.6],[.42,6.6]].forEach(([a,l],i)=>{g.lineWidth=2.1;g.beginPath();g.moveTo(Math.sin(a)*3,-1);g.lineTo(Math.sin(a)*l*1.05,-1-Math.cos(a)*l);g.stroke()});
+  g.lineWidth=2.3;g.beginPath();g.moveTo(3,2);g.lineTo(7.5,-1.5);g.stroke();
+  g.lineWidth=1.2;for(let i=0;i<2+R()*2;i++){const dx=-3+R()*6;g.beginPath();g.moveTo(dx,5);g.lineTo(dx,9+R()*9);g.stroke();g.beginPath();g.arc(dx,9+R()*9,1,0,7);g.fill()}
+  g.restore()}
+function marker(g,x,y,n){
+  g.fillStyle='rgba(20,40,70,.25)';g.beginPath();g.ellipse(x+1,y+6.5,7.5,2.5,0,0,7);g.fill();
+  g.fillStyle='#f2c21b';g.beginPath();g.moveTo(x-6.5,y+6);g.lineTo(x,y-8);g.lineTo(x+6.5,y+6);g.closePath();g.fill();
+  g.strokeStyle='#8a6a00';g.lineWidth=.8;g.stroke();
+  g.fillStyle='#1b1b1b';g.font='900 7px "Gothic A1",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),x,y+2)}
+function tape(g,x1,y1,x2,y2){const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);
+  g.save();g.translate(x1,y1);g.rotate(a);
+  g.fillStyle='rgba(20,40,70,.18)';g.fillRect(0,-1,L,8);g.fillStyle='#ffd21f';g.fillRect(0,-4,L,8);
+  g.save();g.beginPath();g.rect(0,-4,L,8);g.clip();g.fillStyle='#1b1b1b';g.font='900 5.5px "Gothic A1",sans-serif';g.textBaseline='middle';g.textAlign='left';
+  const t='POLICE LINE · 출입금지 · ',tw=g.measureText(t).width;for(let i=3;i<L;i+=tw)g.fillText(t,i,.4);g.restore();
+  for(const px of [0,L]){g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(px-4.5,5);g.lineTo(px,-8);g.lineTo(px+4.5,5);g.closePath();g.fill();g.fillStyle='#ffffff';g.fillRect(px-2.2,-2.5,4.4,1.8)}
+  g.restore()}
+function chalk(g,x,y,ang){g.save();g.translate(x,y);g.rotate(ang);g.lineJoin='round';g.lineCap='round';
+  const body=()=>{g.beginPath();g.arc(-21,0,6.5,0,7);g.moveTo(-14.5,-4);g.lineTo(-11,-15);g.lineTo(-5,-19);g.lineTo(-2.5,-16);g.lineTo(-7,-11.5);g.lineTo(-3,-7.5);
+    g.lineTo(11,-7.5);g.lineTo(25,-14);g.lineTo(28,-10.5);g.lineTo(15,-2.5);g.lineTo(15,2.5);g.lineTo(29,8);g.lineTo(27,12);g.lineTo(11,7.5);g.lineTo(-2,7.5);
+    g.lineTo(-5,13);g.lineTo(-1,18);g.lineTo(-5,20.5);g.lineTo(-11.5,11);g.lineTo(-14.5,4)};
+  body();g.strokeStyle='rgba(30,40,55,.55)';g.lineWidth=3.6;g.stroke();body();g.strokeStyle='#ffffff';g.lineWidth=1.8;g.stroke();g.restore()}
+function horror(g,fi){
+  const F=FLOORS[fi],R=rng(fi*4241+77),G=grid(fi);let mk=fi*10+1;
+  const near=(s,d0,d1,r)=>{for(let t=0;t<60;t++){const a=R()*Math.PI*2,d=d0+R()*(d1-d0),x=s.x+Math.cos(a)*d,y=s.y+Math.sin(a)*d;if(floorOK(F,x,y,r))return [x,y,a]}return null};
+  for(const s of SPOTS.filter(s=>s.f===fi)){
+    /* 범인이 달아난 피 묻은 발자국: 장소에서 가장 가까운 계단 쪽 길 위로 점점 옅어짐 */
+    const s0=cellOf(G,s.x,s.y);
+    if(s0>=0){const {par,dist}=bfs(G,s0);let best=-1,bd=1e9;
+      for(const t of F.stairs){const k=cellOf(G,t.x,t.y);if(k>=0&&par[k]!==-2&&dist[k]<bd&&dist[k]>8){bd=dist[k];best=k}}
+      if(best<0){let far=-1;for(let k=0;k<GW*GH;k++)if(par[k]!==-2&&dist[k]<=40&&dist[k]>far){far=dist[k];best=k}}
+      if(best>=0){const P=[];let k=best;while(k>=0){P.push([(k%GW)*GS+4,Math.floor(k/GW)*GS+4]);k=par[k]}P.reverse();
+        const n=Math.min(P.length-4,46);
+        for(let i=6,side=1;i<n;i+=3,side=-side){const [x,y]=P[i],[x2,y2]=P[Math.min(P.length-1,i+4)],[x0,y0]=P[Math.max(0,i-4)],a=Math.atan2(y2-y0,x2-x0),al=.8*(1-(i-6)/(n-2));
+          foot(g,x,y,a,side,Math.max(.12,al));
+          if(R()<.3){g.globalAlpha=Math.max(.15,al);g.fillStyle=BL;g.beginPath();g.arc(x+R()*12-6,y+R()*12-6,.9+R()*1.5,0,7);g.fill();g.globalAlpha=1}}}}
+    if(s.kind==='final')continue;
+    /* 장소 바로 옆: 핏자국 + 끌린 자국 + 작은 핏방울 + 증거 번호 */
+    const p=near(s,34,52,12);
+    if(p){const L=24+R()*18,ea=p[2]+(R()-.5)*.8;if(floorOK(F,p[0]+Math.cos(ea)*L,p[1]+Math.sin(ea)*L,4))smear(g,p[0],p[1],ea,L,R);splat(g,p[0],p[1],9+R()*4,R)}
+    const q=near(s,56,86,7);if(q)splat(g,q[0],q[1],4+R()*2.5,R);
+    const m=near(s,28,58,7);if(m)marker(g,m[0],m[1],mk++);
+  }
+  /* 복도 곳곳: 벽에 찍힌 피 묻은 손자국, 바닥의 작은 핏자국 */
+  const inAny=(x,y)=>[...F.walk,...F.inner].some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h);
+  const farSpot=(x,y,d)=>!SPOTS.some(s=>s.f===fi&&Math.hypot(s.x-x,s.y-y)<d)&&!F.stairs.some(s=>Math.hypot(s.x-x,s.y-y)<30);
+  for(let t=0,h=0;t<600&&h<6;t++){const [a,b,w,hh]=F.walk[Math.floor(R()*F.walk.length)];const hz=w>=hh,side=R()<.5;
+    const x=hz?a+16+R()*(w-32):(side?a+7:a+w-7),y=hz?(side?b+7:b+hh-7):b+16+R()*(hh-32);
+    const ox=hz?0:(side?-12:12),oy=hz?(side?-12:12):0;
+    if(inAny(x+ox,y+oy)||!inAny(x-ox,y-oy)||!farSpot(x,y,45))continue;
+    hand(g,x,y,hz?(side?0:Math.PI):(side?-Math.PI/2:Math.PI/2),R);h++}
+  for(let t=0,h=0;t<300&&h<4;t++){const [a,b,w,hh]=F.walk[Math.floor(R()*F.walk.length)],x=a+R()*w,y=b+R()*hh;
+    if(!floorOK(F,x,y,6)||!farSpot(x,y,70))continue;splat(g,x,y,3+R()*3,R);h++}
+  /* 최종 사건 현장 (3층 화학생명과학실 앞): 시신 윤곽선 · 피 웅덩이 · 폴리스 라인 */
+  const D=SPOTS.find(s=>s.kind==='final'&&s.f===fi);
+  if(D){let best=null;
+    for(let t=0;t<400&&!best;t++){const a=R()*Math.PI*2,d=48+R()*70,x=D.x+Math.cos(a)*d,y=D.y+Math.sin(a)*d;
+      if([[-34,-22],[34,-22],[-34,22],[34,22],[0,0]].every(([u,v])=>canStand(F,x+u,y+v)))best=[x,y]}
+    if(best){const [x,y]=best,ang=(R()-.5)*.5;
+      g.save();g.fillStyle=BL;g.globalAlpha=.85;blob(g,x-14,y+2,15,R,.7);g.fill();g.restore();
+      splat(g,x-20,y-1,6,R);splat(g,x+18,y+12,3.5,R);chalk(g,x,y,ang);
+      smear(g,x-12,y+4,Math.atan2(D.y-y,D.x-x),Math.min(70,Math.hypot(D.x-x,D.y-y)-18),R);
+      marker(g,x+30,y-18,mk++);marker(g,x-34,y+18,mk++);marker(g,x+6,y+22,mk++);
+      const bx=44,by=30;
+      tape(g,x-bx,y-by,x+bx,y-by);tape(g,x+bx,y-by,x+bx,y+by);tape(g,x+bx,y+by,x-bx,y+by);tape(g,x-bx,y+by,x-bx,y-by)}}
+}
 function buildLayer(fi){
   const F=FLOORS[fi],c=document.createElement('canvas');c.width=WB[2]*LS;c.height=WB[3]*LS;
   const g=c.getContext('2d');g.scale(LS,LS);const R=rng(fi*977+13);
@@ -1605,6 +1692,7 @@ function buildLayer(fi){
     for(const dy of [y-6,y+h-5]){g.fillStyle='#55697e';g.fillRect(x,dy,w,11);g.fillStyle='#6f849a';for(let i=x+3;i<x+w-2;i+=4)g.fillRect(i,dy+2,2,7);
       g.fillStyle='#8fd6ff';g.globalAlpha=.55;g.fillRect(x,dy+4,w,2);g.globalAlpha=1;g.fillStyle='#3a5a7c';g.fillRect(x-3,dy,3,11);g.fillRect(x+w,dy,3,11)}
   }
+  horror(g,fi);
   const spotRooms=SPOTS.filter(s=>s.f===fi);
   for(const [x,y,w,h,l] of F.rooms){
     if(!l)continue;const hot=spotRooms.some(s=>s.room.includes(l));
@@ -1709,6 +1797,18 @@ function drawEdgeArrow(){
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flakes=Array.from({length:55},(_,i)=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.4,s:.02+Math.random()*.04,w:Math.random()*6}));
 
+/* 다음 장소에 가까워지면 화면 가장자리가 붉게 맥박치고, 가끔 형광등이 깜빡인다 */
+let flkAt=performance.now()+6000;
+function horrorFX(now){
+  const T=navTarget();let I=0;
+  if(T&&T.f===st.f){const d=Math.hypot(T.x-st.x,T.y-st.y);I=Math.max(0,Math.min(1,(250-d)/190))}
+  if(I>0){const t=(now%1150)/1150,beat=RM?.5:Math.exp(-((t-.08)**2)/.0018)+.65*Math.exp(-((t-.27)**2)/.0018);
+    const al=I*(.2+.25*beat),gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.hypot(W,H)*.55);
+    gr.addColorStop(0,'rgba(110,0,10,0)');gr.addColorStop(1,`rgba(110,0,10,${al.toFixed(3)})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
+  if(!RM){const k=now-flkAt;
+    if(k>0&&k<420){if(k<80||(k>160&&k<210)||(k>300&&k<330)){ctx.fillStyle='rgba(8,12,24,.38)';ctx.fillRect(0,0,W,H)}}
+    else if(k>=420)flkAt=now+8000+Math.random()*12000}
+}
 function draw(now){
   if(layerF!==st.f)buildLayer(st.f);
   ctx.fillStyle='#e6eff8';ctx.fillRect(0,0,W,H);
@@ -1762,6 +1862,7 @@ function draw(now){
   ctx.fillStyle='#c8363b';ctx.beginPath();ctx.moveTo(px-8,py-14);ctx.quadraticCurveTo(px,py-30,px-f*12,py-22);ctx.lineTo(px+8,py-14);ctx.closePath();ctx.fill();
   ctx.fillStyle='#ffffff';rr(ctx,px-9,py-16,18,4.5,2);ctx.fill();ctx.beginPath();ctx.arc(px-f*12,py-22,3.2,0,7);ctx.fill();
   ctx.restore();
+  horrorFX(now);
   drawEdgeArrow();
   if(!RM){ctx.fillStyle='rgba(255,255,255,.9)';for(const k of flakes){k.y+=k.s*.016;if(k.y>1.02){k.y=-.02;k.x=Math.random()}const x=k.x*W+Math.sin(now/900+k.w)*8;ctx.beginPath();ctx.arc(x,k.y*H,k.r,0,7);ctx.fill()}}
 }
