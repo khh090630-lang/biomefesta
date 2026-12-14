@@ -164,7 +164,8 @@ const C={
 /* ===== 학교 지도 (평면도 좌표) ===== */
 const FLOORS=[
 {name:'1층',walk:[[130,323,756,43],[130,323,75,187],[130,466,756,44],[740,323,146,187],[860,466,465,44],[1107,323,65,180],[740,480,68,155],[1172,480,153,153]],
- inner:[[673,83,67,262],[1150,323,175,43],[185,366,160,100],[740,612,68,68],[520,660,440,180],[1172,682,153,115]],
+ inner:[[673,83,67,262],[1150,323,175,43],[185,366,160,100],[740,612,68,68],[520,660,440,180],[1172,682,153,115],[1226,610,48,96]],
+ out:[[1230,633,40,49]],
  gaps:[[202,370,6,92]],
  rooms:[[130,83,152,240,'WEE CLASS'],[282,83,63,240,'방풍실'],[345,83,77,240,'휴게실(남)'],[422,83,78,240,'휴게실(여)'],[500,83,57,240,'ELEV'],[557,83,116,240,'화장실'],[673,83,67,240,'계단실'],[740,83,146,240,'도서관(책마루)'],[886,83,155,332,'기계·전기실'],[1041,83,284,240,'시청각실'],
  [205,366,140,100,'배움마당'],[345,366,77,100,'창고1'],[422,366,78,100,'인쇄실'],[500,366,83,100,'전산실'],[583,366,157,100,'관리실'],[886,415,77,51,'문서고'],[963,415,78,51,'평가실'],[1041,323,66,92,'교과물품실'],[1041,415,66,51,'창고2'],[1172,323,153,43,'계단실'],[1172,366,153,100,'화장실'],
@@ -1114,6 +1115,15 @@ function buildLayer(fi){
     g.fillStyle='#3a5a7c';g.fillRect(dx0-(hz?2:0),dy0-(hz?0:2),hz?2:6,hz?6:2);g.fillRect(dx0+(hz?d:0),dy0+(hz?0:d),hz?2:6,hz?6:2);
   }
   g.fillStyle='#eef2f7';for(const [x,y,w,h] of F.gaps||[])g.fillRect(x,y,w,h);
+  /* 야외 통로: 눈 치운 보도블록 + 양쪽 건물 출입구 */
+  for(const [x,y,w,h] of F.out||[]){
+    g.fillStyle='#e6eff8';g.fillRect(x-6,y+4,w+12,h-8);
+    g.fillStyle='#b9c3cd';g.fillRect(x,y,w,h);
+    for(let j=y,r=0;j<y+h;j+=8,r++)for(let i=x-(r%2?6:0);i<x+w;i+=12){g.fillStyle=(i+j)%3?'#cfd6dd':'#c3cbd3';g.fillRect(Math.max(x,i)+1,j+1,Math.min(11,x+w-Math.max(x,i))-2,6)}
+    g.fillStyle='#ffffff';for(let j=y+3;j<y+h;j+=7){g.fillRect(x-5+((j*7)%3),j,3,2);g.fillRect(x+w+2-((j*5)%3),j+3,3,2)}
+    for(const dy of [y-6,y+h-5]){g.fillStyle='#55697e';g.fillRect(x,dy,w,11);g.fillStyle='#6f849a';for(let i=x+3;i<x+w-2;i+=4)g.fillRect(i,dy+2,2,7);
+      g.fillStyle='#8fd6ff';g.globalAlpha=.55;g.fillRect(x,dy+4,w,2);g.globalAlpha=1;g.fillStyle='#3a5a7c';g.fillRect(x-3,dy,3,11);g.fillRect(x+w,dy,3,11)}
+  }
   const spotRooms=SPOTS.filter(s=>s.f===fi);
   for(const [x,y,w,h,l] of F.rooms){
     if(!l)continue;const hot=spotRooms.some(s=>s.room.includes(l));
