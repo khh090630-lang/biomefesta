@@ -115,13 +115,18 @@ th{color:var(--mute);font-weight:600}
 #fsb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:18px;padding:0 10px;margin-top:6px}
 #sndb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:17px;padding:0 10px;margin-top:6px}
 #mapb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:14px;padding:0 12px;margin-top:6px}
-#joy{position:absolute;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(11,32,56,.35);border:2px solid rgba(255,255,255,.7);touch-action:none}
+#joy{position:absolute;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(11,32,56,.35);border:2px solid rgba(255,255,255,.7);touch-action:none;pointer-events:none;opacity:.5;transition:opacity .2s}
+#joy.on{opacity:1;transition:none}
+/* 왼쪽 아래 어디를 눌러도 그 자리에 조이스틱이 생긴다 */
+#joyzone{position:absolute;left:0;bottom:0;width:62%;height:78%;touch-action:none;-webkit-user-select:none;user-select:none}
+.land #joyzone{width:55%;height:82%}
 #knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:var(--mint);opacity:.85;box-shadow:0 4px 0 #3b86b8}
 #act{position:absolute;right:18px;bottom:44px;min-height:64px;min-width:120px;border-radius:32px;background:var(--coral);color:#fff;font-size:17px;box-shadow:0 5px 0 #b8363b}
 #tip{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);background:rgba(11,32,56,.94);border:1px solid var(--mint);border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
 </style>
 <div id="stage" hidden>
   <canvas id="cv"></canvas>
+  <div id="joyzone" aria-hidden="true"></div>
   <div class="hud">
     <div><div class="pill" id="fl">1층</div><button id="mapb">미션 목록</button></div>
     <div style="display:flex;flex-direction:column;align-items:flex-end"><div class="pill" id="bag"></div><div style="display:flex;gap:6px"><button id="sndb" aria-pressed="true" aria-label="소리 끄기">🔊</button><button id="fsb" aria-label="전체화면" hidden>⛶</button></div></div>
@@ -2314,18 +2319,22 @@ addEventListener('keydown',e=>{
   if((k==='Enter'||k===' ')&&near){e.preventDefault();interact()}
 });
 addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
-const joy=$('joy'),knob=$('knob');let jp=null;
+const joy=$('joy'),knob=$('knob'),jz=$('joyzone');let jp=null,jc=null;
+/* 떠다니는 조이스틱: 누른 자리에 받침이 생기고, 손가락이 멀리 가면 받침이 따라온다 */
+function joyAt(x,y){const sr=stageEl.getBoundingClientRect(),R=joy.offsetWidth/2;
+  x=Math.min(Math.max(x,sr.left+R+4),sr.right-R-4);y=Math.min(Math.max(y,sr.top+R+4),sr.bottom-R-4);
+  joy.style.left=(x-sr.left-R)+'px';joy.style.top=(y-sr.top-R)+'px';joy.style.bottom='auto';jc={x,y}}
 function joyMove(e){
-  const r=joy.getBoundingClientRect(),R=r.width/2;
-  let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const d=Math.hypot(dx,dy),lim=R-14;
+  const R=joy.offsetWidth/2,lim=R-14;let dx=e.clientX-jc.x,dy=e.clientY-jc.y,d=Math.hypot(dx,dy);
+  if(d>lim*1.5){const k=(d-lim*1.5)/d;joyAt(jc.x+dx*k,jc.y+dy*k);dx=e.clientX-jc.x;dy=e.clientY-jc.y;d=Math.hypot(dx,dy)}
   if(d>lim){dx*=lim/d;dy*=lim/d}
   knob.style.transform=`translate(${dx}px,${dy}px)`;
   const m=Math.hypot(dx,dy)/lim;joyV.x=m<.15?0:dx/lim;joyV.y=m<.15?0:dy/lim;
 }
-joy.addEventListener('pointerdown',e=>{jp=e.pointerId;joy.setPointerCapture(jp);joyMove(e)});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===jp)joyMove(e)});
-const joyEnd=e=>{if(e.pointerId!==jp)return;jp=null;joyV.x=joyV.y=0;knob.style.transform=''};
-joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+jz.addEventListener('pointerdown',e=>{if(jp!=null)return;jp=e.pointerId;try{jz.setPointerCapture(jp)}catch(_){}joyAt(e.clientX,e.clientY);joy.classList.add('on');joyMove(e);e.preventDefault()});
+jz.addEventListener('pointermove',e=>{if(e.pointerId===jp)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId!==jp)return;jp=null;jc=null;joyV.x=joyV.y=0;knob.style.transform='';joy.classList.remove('on');joy.style.left='';joy.style.top='';joy.style.bottom=''};
+jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);jz.addEventListener('lostpointercapture',joyEnd);
 let npcReady=0;
 function interact(){if(!near)return;if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
 $('act').onclick=interact;
