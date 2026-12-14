@@ -1857,7 +1857,7 @@ function sndInit(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   let ac;try{ac=new AC()}catch(e){return null}SND.ac=ac;
-  SND.master=ac.createGain();SND.master.gain.value=SND.on?.9:0;SND.master.connect(ac.destination);
+  SND.master=ac.createGain();SND.master.gain.value=SND.on?.9:0;const cp=ac.createDynamicsCompressor();cp.threshold.value=-12;cp.knee.value=6;cp.ratio.value=8;cp.attack.value=.003;cp.release.value=.2;SND.master.connect(cp);cp.connect(ac.destination);
   const len=Math.floor(ac.sampleRate*2.4),ir=ac.createBuffer(2,len,ac.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)}
   SND.rev=ac.createConvolver();SND.rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.5;SND.rev.connect(rg);rg.connect(SND.master);
@@ -1960,14 +1960,42 @@ const FACE={
  hand:`<svg viewBox="0 0 200 260"><g fill="#8e0a12" opacity=".9"><ellipse cx="100" cy="160" rx="56" ry="62"/><rect x="40" y="36" width="22" height="92" rx="11" transform="rotate(-14 51 82)"/><rect x="68" y="12" width="22" height="104" rx="11" transform="rotate(-4 79 64)"/><rect x="98" y="8" width="22" height="106" rx="11" transform="rotate(5 109 61)"/><rect x="126" y="26" width="21" height="92" rx="10" transform="rotate(14 136 72)"/><rect x="150" y="118" width="22" height="66" rx="11" transform="rotate(48 161 151)"/>
   <rect x="70" y="210" width="6" height="44" rx="3"/><circle cx="73" cy="254" r="5"/><rect x="104" y="214" width="5" height="30" rx="2.5"/><circle cx="106.5" cy="244" r="4"/><rect x="128" y="200" width="4" height="22" rx="2"/></g><g fill="#5a050a" opacity=".55"><ellipse cx="94" cy="166" rx="30" ry="30"/></g></svg>`};
 const FACE_N={};['final','ghost','portrait'].forEach(k=>{const d=document.createElement('div');d.innerHTML=FACE[k];FACE_N[k]=d.firstElementChild});
+/* 깜놀 효과음: 목소리 울림(포먼트) 필터로 만든 괴성 + 찢어지는 디스토션 + 오케스트라 히트 + 저음 충격 */
+function distCurve(k){const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/n*2-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}return c}
+function voice(t,o){const ac=SND.ac,d=o.dur,out=ac.createGain();out.connect(SND.sfx);
+  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(o.vol,t+.012);out.gain.setValueAtTime(o.vol,t+d*.55);out.gain.exponentialRampToValueAtTime(.001,t+d);
+  const sh=ac.createWaveShaper();sh.curve=distCurve(o.dist);sh.oversample='2x';
+  const pre=ac.createGain();pre.gain.value=1;pre.connect(sh);
+  o.form.forEach(([f,q,g])=>{const bp=ac.createBiquadFilter(),fg=ac.createGain();bp.type='bandpass';bp.frequency.setValueAtTime(f,t);if(o.formEnd)bp.frequency.linearRampToValueAtTime(f*o.formEnd,t+d);bp.Q.value=q;fg.gain.value=g;sh.connect(bp);bp.connect(fg);fg.connect(out)});
+  const rough=ac.createGain();rough.gain.value=1;rough.connect(pre);
+  const am=ac.createOscillator(),amg=ac.createGain();am.frequency.value=o.rough||0;amg.gain.value=o.rough?.55:0;am.connect(amg);amg.connect(rough.gain);am.start(t);am.stop(t+d+.05);
+  [0,o.det||9,-(o.det||9)].forEach((dc,i)=>{const v=ac.createOscillator(),vg=ac.createGain();v.type=i?'square':'sawtooth';vg.gain.value=i?.35:.7;
+    v.frequency.setValueAtTime(o.f0*.82,t);v.frequency.exponentialRampToValueAtTime(o.f0*1.12,t+.09);v.frequency.exponentialRampToValueAtTime(o.f0,t+d*.35);v.frequency.exponentialRampToValueAtTime(o.f1,t+d);v.detune.value=dc;
+    const vb=ac.createOscillator(),vbg=ac.createGain();vb.frequency.value=6.5+Math.random()*2;vbg.gain.value=o.f0*.035;vb.connect(vbg);vbg.connect(v.frequency);
+    const jt=ac.createOscillator(),jtg=ac.createGain();jt.type='square';jt.frequency.value=17+Math.random()*13;jtg.gain.value=o.f0*.03;jt.connect(jtg);jtg.connect(v.frequency);
+    v.connect(vg);vg.connect(rough);[v,vb,jt].forEach(x=>{x.start(t);x.stop(t+d+.05)})});
+  const n=ac.createBufferSource(),ng=ac.createGain();n.buffer=SND.noise;ng.gain.value=o.breath||.25;n.connect(ng);ng.connect(rough);n.start(t,Math.random(),d+.1)}
+function stinger(t,low,vol){const ac=SND.ac,g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(7000,t);lp.frequency.exponentialRampToValueAtTime(900,t+1.6);g.connect(SND.sfx);lp.connect(g);
+  env(g,t,.008,vol,1.9);const e=ac.createGain();e.gain.value=.5;g.connect(e);e.connect(SND.rev);
+  [0,1,6,11,12,13,18].forEach(k=>[-7,7].forEach(dt=>{const v=ac.createOscillator();v.type='sawtooth';v.frequency.value=mf(low+k);v.detune.value=dt+(Math.random()-.5)*10;v.connect(lp);v.start(t);v.stop(t+2.1)}))}
+function impact(t,vol){const o=osc('sine',95,t,1.6,vol,1.3);o.frequency.exponentialRampToValueAtTime(26,t+.9);noiseHit(t,vol*.7,.35,'lowpass',500);noiseHit(t,vol*.25,.6,'highpass',2500);
+  const e=SND.ac.createGain();e.gain.value=.6;const g=noiseHit(t,vol*.4,.8,'bandpass',300,.8);g.connect(e);e.connect(SND.rev)}
+function screech(t,vol,dur){const ac=SND.ac,g=ac.createGain();g.connect(SND.sfx);env(g,t,.01,vol,dur);
+  [[3100,3170],[4400,4290],[2630,2730]].forEach(([a,b])=>{const v=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain();v.type='sine';v.frequency.setValueAtTime(a,t);v.frequency.linearRampToValueAtTime(b,t+dur);
+    m.frequency.value=a*.37;mg.gain.value=a*.6;m.connect(mg);mg.connect(v.frequency);v.connect(g);[v,m].forEach(x=>{x.start(t);x.stop(t+dur+.05)})})}
 function scareSound(kind){
-  const ac=SND.ac;if(!ac||!SND.on||ac.state!=='running')return;const t=ac.currentTime;
-  if(kind==='thud'){const o=osc('sine',75,t,.5,.9,.35);o.frequency.exponentialRampToValueAtTime(32,t+.25);noiseHit(t,.6,.22,'lowpass',320);noiseHit(t,.1,.3,'highpass',3200);return}
-  if(kind==='piano'){[36,37,42,48,49,54,55].forEach((m,i)=>{osc('triangle',mf(m),t,3.4,.16,3);osc('sine',mf(m)*2,t,2,.05,1.6)});const o=osc('sine',60,t,1,.8,.7);o.frequency.exponentialRampToValueAtTime(28,t+.5);return}
-  const hi=kind==='ghost'?1.25:1,f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=2200*hi;f.Q.value=1.4;f.connect(g);g.connect(SND.sfx);env(g,t,.02,.32,1.2);
-  [880,1245,1660,2090].forEach(fr=>{const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(fr*hi,t);o.frequency.linearRampToValueAtTime(fr*hi*1.12,t+.25);o.frequency.linearRampToValueAtTime(fr*hi*.92,t+1.3);
-    l.frequency.value=23+Math.random()*9;lg.gain.value=fr*.05;l.connect(lg);lg.connect(o.frequency);o.connect(f);o.start(t);l.start(t);o.stop(t+1.5);l.stop(t+1.5)});
-  noiseHit(t,.35,1,'bandpass',2600*hi,2);const b=osc('sine',85,t,1.1,.85,.9);b.frequency.exponentialRampToValueAtTime(30,t+.7)}
+  const ac=SND.ac;if(!ac||!SND.on||ac.state!=='running')return;const t=ac.currentTime+.005;
+  if(kind==='thud'){impact(t,.95);const o=osc('sine',58,t,.6,.7,.45);o.frequency.exponentialRampToValueAtTime(30,t+.3);noiseHit(t,.18,.35,'highpass',3500);
+    voice(t+.05,{f0:120,f1:80,dur:.7,vol:.35,dist:60,rough:38,breath:.9,form:[[600,4,1],[1000,5,.6],[2400,7,.3]]});return}
+  if(kind==='piano'){[36,37,42,43,48,49,54].forEach(m=>{osc('triangle',mf(m),t,3.4,.2,3);osc('sine',mf(m)*2.01,t,2,.07,1.6)});impact(t,.8);return}
+  if(kind==='ghost'){ /* 찢어지는 여자 비명 + 높은 현악 히트 */
+    voice(t,{f0:1180,f1:820,dur:1.5,vol:.55,dist:30,rough:0,breath:.35,det:14,form:[[950,6,1],[1750,7,.9],[3100,9,.55]],formEnd:.9});
+    voice(t+.02,{f0:1390,f1:900,dur:1.3,vol:.3,dist:50,rough:0,breath:.2,det:22,form:[[1100,6,1],[2600,8,.6]]});
+    stinger(t,60,.22);screech(t,.06,1.3);impact(t,.75);return}
+  /* 범인/초상화: 짐승 같은 괴성(낮은 으르렁 + 높은 비명) + 낮은 현악 히트 */
+  voice(t,{f0:150,f1:82,dur:1.5,vol:.6,dist:120,rough:42,breath:.7,det:18,form:[[700,3,1],[1150,4,.8],[2500,6,.45]],formEnd:.75});
+  voice(t,{f0:720,f1:480,dur:1.35,vol:.42,dist:60,rough:0,breath:.3,det:16,form:[[850,5,1],[1300,6,.8],[2700,8,.5]],formEnd:.85});
+  stinger(t,kind==='portrait'?36:41,.24);screech(t,.05,1.2);impact(t,1)}
 function hush(ms){SND.hush=performance.now()+ms;if(SND.ac&&SND.bgm)SND.bgm.gain.setTargetAtTime(0,SND.ac.currentTime,.04)}
 const buzzV=a=>{try{navigator.vibrate&&navigator.vibrate(a)}catch(e){}};
 function scareLater(kind,ms){setTimeout(()=>{if(st.phase==='play')scare(kind)},ms)}
