@@ -2006,7 +2006,7 @@ function scare(kind,preview){
   const end=(ms)=>setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;el.className='';el.innerHTML=''},460)},ms);
   if(kind==='hands'){el.classList.add('glass');
     [[8,18,-12,0],[46,34,10,330]].forEach(([l,tp,rot,d])=>setTimeout(()=>{const h=document.createElement('div');h.className='hand slam';h.style.left=l+'%';h.style.top=tp+'%';h.style.rotate=rot+'deg';h.innerHTML=FACE.hand;el.append(h);scareSound('thud');buzzV(90)},d));
-    setTimeout(()=>el.querySelectorAll('.hand').forEach(h=>h.classList.add('slide')),1700);end(4200);return}
+    end(1900);return}
   /* 얼굴은 기다림 없이 그 순간 바로 화면 가득 */
   hush(2600);el.append(FACE_N[kind].cloneNode(true));el.firstChild.classList.add('pop');el.classList.add('flash');
   scareSound(kind==='ghost'?'ghost':'scream');if(kind==='portrait')scareSound('piano');buzzV([70,30,280]);end(1500);
