@@ -976,6 +976,7 @@ function rtype(l){
   if(/보건/.test(l))return'health';if(/급식/.test(l))return'meal';if(/컴퓨터/.test(l))return'pc';
   if(/과학실|과학동아리|준비실/.test(l))return'lab';if(/강당|시청각/.test(l))return'hall';if(/미술/.test(l))return'art';
   if(/ELEV|방풍|기계|창고|문서고/.test(l))return'plain';
+  if(/수석실/.test(l))return'chief';
   if(/교무|행정|교장|실장|운영|관리|전산|인쇄|방송|스튜디오|평가|물품|수석|협의/.test(l))return'office';
   if(/홈베이스/.test(l))return'home';if(/배움마당|채움마당/.test(l))return'bleach';
   if(/휴게|WEE|진로|댄스/.test(l))return'lounge';
@@ -1015,6 +1016,25 @@ function furnish(g,x,y,w,h,t,R){
     const fx=x+w*.82,fy=y+h*.36;g.fillStyle='#9aa3ad';g.fillRect(fx-2,fy-44,4,48);g.fillStyle='#3f8fd6';g.fillRect(fx+2,fy-44,24,15);g.fillStyle='#ffffff';g.font='800 9px "Gothic A1",sans-serif';g.textAlign='left';g.fillText('BIOME',fx+4,fy-33);
     g.fillStyle='#6b4325';g.beginPath();g.ellipse(fx-4,fy+28,20,11,0,0,7);g.fill();g.fillStyle='#3d2a1e';g.beginPath();g.ellipse(fx-4,fy+28,12,6,0,0,7);g.fill();
     g.fillStyle='#8b5a2b';g.beginPath();g.ellipse(fx+24,fy+32,13,7,0,0,7);g.fill();g.strokeStyle='#5d6f84';g.lineWidth=3;g.beginPath();g.moveTo(fx+30,fy+12);g.lineTo(fx+18,fy+30);g.stroke();g.fillStyle='#5d6f84';g.fillRect(fx+15,fy+28,8,6);
+    break}
+  case'chief':{wood(g,x,y,w,h,R);
+    /* 러그 */ g.fillStyle='#7a3b3b';rr(g,x+8,y+h*.12,w*.56,h*.42,4);g.fill();g.strokeStyle='#d8b26a';g.lineWidth=1.5;rr(g,x+11,y+h*.12+3,w*.56-6,h*.42-6,3);g.stroke();
+    /* 2인 소파 (왼쪽 벽) */ const sx=x+5,sy=y+h*.14,sh=Math.min(46,h*.36);
+    g.fillStyle='rgba(0,0,0,.18)';rr(g,sx+2,sy+2,18,sh,5);g.fill();g.fillStyle='#3f5f8f';rr(g,sx,sy,18,sh,5);g.fill();
+    g.fillStyle='#5577aa';rr(g,sx+5,sy+3,11,sh/2-4,3);g.fill();rr(g,sx+5,sy+sh/2+1,11,sh/2-4,3);g.fill();
+    g.fillStyle='#2f4a72';g.fillRect(sx,sy,5,sh);g.fillRect(sx,sy,18,4);g.fillRect(sx,sy+sh-4,18,4);
+    g.fillStyle='#ffd166';rr(g,sx+7,sy+6,7,7,2);g.fill();
+    /* 낮은 탁자 + 찻잔 */ const tx=sx+26,ty=sy+sh*.22;g.fillStyle='rgba(0,0,0,.15)';rr(g,tx+1,ty+2,18,sh*.56,3);g.fill();g.fillStyle='#8b5a2b';rr(g,tx,ty,18,sh*.56,3);g.fill();g.fillStyle='#a8743f';g.fillRect(tx+2,ty+2,14,2);
+    g.fillStyle='#ffffff';g.beginPath();g.arc(tx+9,ty+sh*.28,3,0,7);g.fill();g.fillStyle='#7a4a2a';g.beginPath();g.arc(tx+9,ty+sh*.28,1.6,0,7);g.fill();
+    /* 책장 (오른쪽 벽) */ const bx=x+w-15,by=y+8,bh=Math.min(56,h*.45);g.fillStyle='#6b4325';g.fillRect(bx,by,11,bh);
+    const bc=['#c8363b','#3f8fd6','#ffd166','#3a8f6e','#e9dcaa','#8e6bbf'];for(let j=by+3;j<by+bh-4;j+=7){let k=0;for(let q=bx+2;q<bx+9;q+=2.4)g.fillStyle=bc[(k++ +j)%bc.length],g.fillRect(q,j,2,5);g.fillStyle='#4a2e18';g.fillRect(bx,j+5,11,1.5)}
+    /* 책상 + 모니터 + 명패 */ const dw=Math.min(60,w-30),dx=x+(w-dw)/2+4,dy=y+h*.6;
+    g.fillStyle='rgba(0,0,0,.2)';g.fillRect(dx+2,dy+3,dw,18);g.fillStyle='#7b4a26';g.fillRect(dx,dy,dw,18);g.fillStyle='#93603a';g.fillRect(dx,dy,dw,3);g.strokeStyle='#4f2f16';g.lineWidth=1;g.strokeRect(dx,dy,dw,18);
+    g.fillStyle='#1b2b3d';g.fillRect(dx+dw*.55,dy+4,18,8);g.fillStyle='#8fd6ff';g.fillRect(dx+dw*.55+1,dy+5,16,6);
+    g.fillStyle='#f2f4f7';g.fillRect(dx+6,dy+6,10,8);g.fillStyle='#d8b26a';g.fillRect(dx+dw*.3,dy+12,14,4);
+    /* 의자 하나 (책상 뒤) */ const cx=dx+dw/2,cy=dy+30;g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(cx+1,cy+2,8,0,7);g.fill();
+    g.fillStyle='#1f2d40';g.beginPath();g.arc(cx,cy,8,0,7);g.fill();g.fillStyle='#2c3e57';rr(g,cx-9,cy+3,18,7,3);g.fill();
+    /* 화분 */ const px=x+w-12,py=y+h-14;g.fillStyle='#8b5a2b';g.fillRect(px-5,py,10,8);g.fillStyle='#3a8f6e';for(const a of [-.9,-.3,.3,.9]){g.beginPath();g.ellipse(px+Math.sin(a)*5,py-4-Math.cos(a)*3,3,7,a,0,7);g.fill()}
     break}
   case'staff':{carpet(g,x,y,w,h,'#8aa3bf','#97afc9',R);
     g.fillStyle='#5d6f84';for(let k=x+6;k<x+w-10;k+=14)g.fillRect(k,y+4,12,10);
