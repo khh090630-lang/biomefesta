@@ -1816,8 +1816,8 @@ function step(dt){
   for(const c of cands){const d=Math.hypot(c.x-st.x,c.y-st.y);if(d<best&&reachLine(F,st.x,st.y,c.x,c.y)){best=d;near=c}}
   const act=$('act'),tip=$('tip');
   if(near){act.hidden=false;act.textContent=near.t==='npc'?'말 걸기':near.t==='talk'?'대화에 끼어들기':near.t!=='stairs'?'조사하기':near.to!=null?(near.dir==='up'?'올라가기':'내려가기'):'계단 이용';tip.hidden=false;tip.textContent=near.t!=='stairs'?near.room:near.to!=null?`${near.name} → ${FLOORS[near.to].name}`:(near.label||'계단실')}
-  if(near&&near.t==='tut'){act.textContent=near.kind==='npc'?'말 걸기':near.kind==='exit'?'이송 장치 조사':'조사하기'}
   else{act.hidden=true;tip.hidden=true}
+  if(near&&near.t==='tut'){act.textContent=near.kind==='npc'?'말 걸기':near.kind==='exit'?'이송 장치 조사':'조사하기'}
 }
 
 /* ----- 정적 맵 레이어 (층마다 한 번만 그림) ----- */
