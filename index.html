@@ -106,6 +106,7 @@ th{color:var(--mute);font-weight:600}
 #bag em.on{border-color:var(--gold);color:var(--gold)}
 #navb{position:absolute;left:10px;top:106px;pointer-events:auto;min-height:40px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(11,32,56,.9);border:1px solid var(--gold);color:var(--gold);font-size:14px;padding:0 12px}
 #navb[aria-pressed=false]{border-color:var(--line);color:var(--mute)}
+#sndb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:17px;padding:0 10px;margin-top:6px}
 #mapb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:14px;padding:0 12px;margin-top:6px}
 #joy{position:absolute;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(11,32,56,.35);border:2px solid rgba(255,255,255,.7);touch-action:none}
 #knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:var(--mint);opacity:.85;box-shadow:0 4px 0 #3b86b8}
@@ -115,7 +116,7 @@ th{color:var(--mute);font-weight:600}
 <div id="stage" hidden>
   <canvas id="cv"></canvas>
   <div class="hud">
-    <div><div class="pill" id="fl">1층</div><button id="mapb">미션 목록</button></div>
+    <div><div class="pill" id="fl">1층</div><div style="display:flex;gap:6px"><button id="mapb">미션 목록</button><button id="sndb" aria-pressed="true" aria-label="소리 끄기">🔊</button></div></div>
     <div class="pill" id="bag"></div>
   </div>
   <button id="navb" aria-pressed="true">내비</button>
@@ -710,7 +711,7 @@ function intro(){
     const v=nm.value.trim(),d=sid.value.trim(),m=$('m');m.className='msg bad';
     if(!/^\d{4,5}$/.test(d)){m.textContent='학번을 숫자 4~5자리로 입력해 주세요. (예: 10203)';return sid.focus()}
     if(v.length<2){m.textContent='이름을 입력해 주세요.';return nm.focus()}
-    st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.start=Date.now();st.phase='play';save();render();
+    sndInit();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.start=Date.now();st.phase='play';save();render();
   };
   $('staff').onclick=staffMenu;$('box').onclick=()=>certBox(sid.value.trim());$('rank').onclick=rankingView;
 }
@@ -889,7 +890,7 @@ function openSheet(html,onClose){
 }
 function closeSheet(){sheet.hidden=true;bag()}
 sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
-function shakeBox(){sbox.classList.remove('shake');void sbox.offsetWidth;sbox.classList.add('shake')}
+function shakeBox(){sndWrong();sbox.classList.remove('shake');void sbox.offsetWidth;sbox.classList.add('shake')}
 
 function bag(){
   const got=frags();
@@ -1195,7 +1196,7 @@ function bindSite(s,after){
     else{$('sm').textContent='코드가 맞지 않는다. 실제 장소의 포스터를 확인하자.';$('sm').className='msg bad';shakeBox()}
   };
 }
-function solvedView(s,fresh){
+function solvedView(s,fresh){if(fresh)sndRight();
   const nx=nextStep();
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':s.art?'악보를 해독했다':'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
   ${s.frag?`<div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">${s.frag}</span></div>
@@ -1259,7 +1260,7 @@ function finalDoor(s){
   const m=$('m');
   sbox.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
     if(norm($('dc').value)!==C.code){addPen(C.wrongPen);m.textContent='해독한 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';return shakeBox()}
-    if(b.dataset.k===C.code){st.end=Date.now();st.phase='clear';save();closeSheet();return render()}
+    if(b.dataset.k===C.code){sndClear();st.end=Date.now();st.phase='clear';save();closeSheet();return render()}
     addPen(C.wrongPen);m.textContent='엉뚱한 사람에게 누명을 씌웠다! (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()});
 }
 
@@ -1269,7 +1270,7 @@ function stairsMenu(cur){
   sbox.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
     const nf=+b.dataset.f,S=FLOORS[nf].stairs;
     const t=S.find(x=>x.id===cur.id&&x.to==null)||S.filter(x=>x.to==null).reduce((a,c)=>Math.abs(c.x-cur.x)<Math.abs(a.x-cur.x)?c:a);
-    st.f=nf;st.x=t.x;st.y=t.y;save();closeSheet();
+    st.f=nf;st.x=t.x;st.y=t.y;save();closeSheet();sndStairs();
   });
 }
 
@@ -1772,6 +1773,7 @@ function updateNav(){
   const pts=[goal];let n=0;while(k>=0){if(n++%3===0)pts.push([(k%GW)*GS+4,Math.floor(k/GW)*GS+4]);k=par[k]}
   pts.push([st.x,st.y]);NAV.path=pts.reverse();NAV.goal=goal;
 }
+$('sndb').onclick=sndToggle;
 $('navb').onclick=()=>{NAV.on=!NAV.on;NAV.t=0;updateNav()};
 function drawNav(now){
   if(!NAV.on||!NAV.path||NAV.path.length<2)return;
@@ -1797,16 +1799,85 @@ function drawEdgeArrow(){
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flakes=Array.from({length:55},(_,i)=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.4,s:.02+Math.random()*.04,w:Math.random()*6}));
 
+/* ----- 소리 (파일 없이 브라우저에서 합성) -----
+   배경음: 단조로 바꾼 낡은 오르골 '고요한 밤'(1818, 저작권 만료) + 저음 드론 + 복도 바람
+   효과음: 발소리, 다음 장소 근처 심장박동, 형광등 지지직, 정답/오답, 계단, 탈출 */
+const SND={ac:null,on:localStorage.getItem('biome-sound')!=='0',lastStep:0,foot:0,beatC:-1,buzzAt:0,mt:0,mi:0,drone:false};
+function sndInit(){
+  if(SND.ac){if(SND.ac.state==='suspended'&&!document.hidden)SND.ac.resume().catch(()=>{});return SND.ac}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  let ac;try{ac=new AC()}catch(e){return null}SND.ac=ac;
+  SND.master=ac.createGain();SND.master.gain.value=SND.on?.9:0;SND.master.connect(ac.destination);
+  const len=Math.floor(ac.sampleRate*2.4),ir=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)}
+  SND.rev=ac.createConvolver();SND.rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.5;SND.rev.connect(rg);rg.connect(SND.master);
+  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;SND.noise=nb;
+  SND.bgm=ac.createGain();SND.bgm.gain.value=0;SND.bgm.connect(SND.master);
+  SND.send=ac.createGain();SND.send.gain.value=.6;SND.bgm.connect(SND.send);SND.send.connect(SND.rev);
+  SND.sfx=ac.createGain();SND.sfx.gain.value=1;SND.sfx.connect(SND.master);
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  return ac}
+const env=(g,t,a,peak,dec)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+dec)};
+function osc(type,f,t,dur,peak,dec,dest,a){const ac=SND.ac,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);env(g,t,a||.005,peak,dec);o.connect(g);g.connect(dest||SND.sfx);o.start(t);o.stop(t+dur);return o}
+function noiseHit(t,peak,dec,ft,ff,q,dest,off){const ac=SND.ac,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=SND.noise;f.type=ft;f.frequency.value=ff;f.Q.value=q||.7;env(g,t,.004,peak,dec);n.connect(f);f.connect(g);g.connect(dest||SND.sfx);n.start(t,off!=null?off:Math.random()*1.5,dec+.1);return g}
+function droneStart(){
+  if(SND.drone)return;SND.drone=true;const ac=SND.ac,t=ac.currentTime;
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.Q.value=5;
+  const dg=ac.createGain();dg.gain.value=.13;lp.connect(dg);dg.connect(SND.bgm);
+  [[55,'sawtooth',1],[55.45,'sawtooth',.9],[77.8,'triangle',.5],[110.3,'sine',.25]].forEach(([f,ty,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(lp);o.start(t)});
+  const l1=ac.createOscillator(),l1g=ac.createGain();l1.frequency.value=.06;l1g.gain.value=150;l1.connect(l1g);l1g.connect(lp.frequency);l1.start(t);
+  const w=ac.createBufferSource(),wf=ac.createBiquadFilter(),wg=ac.createGain();w.buffer=SND.noise;w.loop=true;wf.type='bandpass';wf.frequency.value=420;wf.Q.value=1.2;wg.gain.value=.05;
+  w.connect(wf);wf.connect(wg);wg.connect(SND.bgm);w.start(t);
+  const l2=ac.createOscillator(),l2g=ac.createGain();l2.frequency.value=.11;l2g.gain.value=260;l2.connect(l2g);l2g.connect(wf.frequency);l2.start(t);
+  const l3=ac.createOscillator(),l3g=ac.createGain();l3.frequency.value=.045;l3g.gain.value=.035;l3.connect(l3g);l3g.connect(wg.gain);l3.start(t)}
+/* 고요한 밤 (C단조로 변형) [MIDI, 8분음표 개수] */
+const MEL=[[67,3],[68,1],[67,2],[63,6],[67,3],[68,1],[67,2],[63,6],[74,4],[74,2],[70,6],[72,4],[72,2],[67,6],
+  [68,4],[68,2],[72,3],[70,1],[68,2],[67,3],[68,1],[67,2],[63,6],[68,4],[68,2],[72,3],[70,1],[68,2],[67,3],[68,1],[67,2],[63,6],
+  [74,4],[74,2],[77,3],[74,1],[70,2],[72,6],[75,6],[72,3],[67,3],[63,3],[67,2],[65,1],[62,3],[60,12],[0,10]];
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function boxNote(m,t){const ac=SND.ac,f=mf(m),broken=Math.random()<.12;
+  [[1,.11],[2.01,.035],[3.98,.012]].forEach(([h,v])=>{const o=osc('sine',f*h,t,2.6,v,2.2,SND.bgm,.004);o.detune.setValueAtTime((Math.random()-.5)*22,t);if(broken)o.detune.linearRampToValueAtTime(-55,t+1.8)})}
+function bgmTick(){
+  const ac=SND.ac;if(!ac||ac.state!=='running')return;
+  const want=SND.on&&st.phase==='play'&&!document.hidden;
+  SND.bgm.gain.setTargetAtTime(want?.55:0,ac.currentTime,.6);
+  if(!want)return;droneStart();
+  if(SND.mt<ac.currentTime)SND.mt=ac.currentTime+.15;
+  while(SND.mt<ac.currentTime+.7){const [m,d]=MEL[SND.mi];if(m)boxNote(m,SND.mt);SND.mt+=d*.31*(.93+Math.random()*.14);SND.mi=(SND.mi+1)%MEL.length}}
+function sndStep(){const ac=SND.ac,t=ac.currentTime+.01,alt=SND.foot^=1,out=FLOORS[st.f]&&(FLOORS[st.f].out||[]).some(([a,b,w,h])=>st.x>=a-10&&st.x<=a+w+10&&st.y>=b-10&&st.y<=b+h+10);
+  const g=noiseHit(t,out?.18:.26,.09,'lowpass',alt?650:820,.9);const e=SND.ac.createGain();e.gain.value=.35;g.connect(e);e.connect(SND.rev);
+  const o=osc('sine',alt?105:95,t,.14,.22,.09);o.frequency.exponentialRampToValueAtTime(48,t+.08)}
+function sndBeat(v){const ac=SND.ac,t0=ac.currentTime;[[.09,1],[.31,.7]].forEach(([d,k])=>{const t=t0+d,o=osc('sine',62,t,.35,.55*v*k,.22,SND.sfx,.012);o.frequency.exponentialRampToValueAtTime(36,t+.16);noiseHit(t,.12*v*k,.08,'lowpass',180)})}
+function sndBuzz(){const ac=SND.ac,t=ac.currentTime,g=ac.createGain(),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=2;f.connect(g);g.connect(SND.sfx);
+  [[100,'sawtooth'],[120,'square']].forEach(([fr,ty])=>{const o=ac.createOscillator();o.type=ty;o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+.36)});
+  g.gain.setValueAtTime(0,t);[[0,.08],[.16,.21],[.30,.33]].forEach(([a,b])=>{g.gain.setValueAtTime(.09,t+a);g.gain.setValueAtTime(0,t+b)})}
+function sndWrong(){if(!SND.ac||!SND.on)return;const t=SND.ac.currentTime;[110,116.5,77.8].forEach(f=>{const o=osc('sawtooth',f,t,.9,.09,.7);o.frequency.linearRampToValueAtTime(f*.94,t+.6)});noiseHit(t,.3,.25,'lowpass',400)}
+function sndRight(){if(!SND.ac||!SND.on)return;const t=SND.ac.currentTime;[72,75,79,84,87].forEach((m,i)=>{osc('sine',mf(m),t+i*.11,2,.13,1.6);osc('sine',mf(m)*2.01,t+i*.11,1.2,.04,.9)})}
+function sndStairs(){if(!SND.ac||!SND.on)return;for(let i=0;i<5;i++)setTimeout(()=>SND.ac&&sndStep(),i*170)}
+function sndClear(){if(!SND.ac)return;const ac=SND.ac,t=ac.currentTime;SND.bgm.gain.setTargetAtTime(0,t,.3);if(!SND.on)return;
+  [[60,0],[64,.18],[67,.36],[72,.54],[76,.72],[79,.9]].forEach(([m,d])=>{osc('sine',mf(m),t+d,3.5,.12,3);osc('triangle',mf(m)/2,t+d,2.5,.04,2)})}
+function sndFrame(now,I){
+  const ac=SND.ac;if(!ac||!SND.on||ac.state!=='running'||st.phase!=='play')return;
+  if(st.moving&&!document.querySelector('#sheet:not([hidden])')&&now-SND.lastStep>300){SND.lastStep=now;sndStep()}
+  const c=Math.floor(now/1150);if(c!==SND.beatC){SND.beatC=c;if(I>.05)sndBeat(I)}}
+function sndToggle(){SND.on=!SND.on;try{localStorage.setItem('biome-sound',SND.on?'1':'0')}catch(e){}
+  const b=$('sndb');if(b){b.textContent=SND.on?'🔊':'🔇';b.setAttribute('aria-pressed',SND.on);b.setAttribute('aria-label',SND.on?'소리 끄기':'소리 켜기')}
+  sndInit();if(SND.master)SND.master.gain.setTargetAtTime(SND.on?.9:0,SND.ac.currentTime,.05);bgmTick()}
+['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,()=>sndInit(),{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!SND.ac)return;if(document.hidden)SND.ac.suspend().catch(()=>{});else if(SND.on)SND.ac.resume().catch(()=>{})});
+setInterval(bgmTick,200);
 /* 다음 장소에 가까워지면 화면 가장자리가 붉게 맥박치고, 가끔 형광등이 깜빡인다 */
 let flkAt=performance.now()+6000;
 function horrorFX(now){
   const T=navTarget();let I=0;
   if(T&&T.f===st.f){const d=Math.hypot(T.x-st.x,T.y-st.y);I=Math.max(0,Math.min(1,(250-d)/190))}
+  sndFrame(now,I);
   if(I>0){const t=(now%1150)/1150,beat=RM?.5:Math.exp(-((t-.08)**2)/.0018)+.65*Math.exp(-((t-.27)**2)/.0018);
     const al=I*(.2+.25*beat),gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.hypot(W,H)*.55);
     gr.addColorStop(0,'rgba(110,0,10,0)');gr.addColorStop(1,`rgba(110,0,10,${al.toFixed(3)})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
   if(!RM){const k=now-flkAt;
-    if(k>0&&k<420){if(k<80||(k>160&&k<210)||(k>300&&k<330)){ctx.fillStyle='rgba(8,12,24,.38)';ctx.fillRect(0,0,W,H)}}
+    if(k>0&&k<420){if(SND.buzzAt!==flkAt&&SND.ac&&SND.on&&SND.ac.state==='running'){SND.buzzAt=flkAt;sndBuzz()}if(k<80||(k>160&&k<210)||(k>300&&k<330)){ctx.fillStyle='rgba(8,12,24,.38)';ctx.fillRect(0,0,W,H)}}
     else if(k>=420)flkAt=now+8000+Math.random()*12000}
 }
 function draw(now){
@@ -1897,7 +1968,7 @@ joy.addEventListener('pointermove',e=>{if(e.pointerId===jp)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId!==jp)return;jp=null;joyV.x=joyV.y=0;knob.style.transform=''};
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 let npcReady=0;
-function interact(){if(!near)return;if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
+function interact(){if(!near)return;if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
 $('act').onclick=interact;
 
 /* ===== 시작 ===== */
@@ -1910,6 +1981,7 @@ function render(){
 function start(data){
   st=Object.assign(blank(),(data&&data.st)||load()||{});
   if(st.phase==='play'&&!canStand(FLOORS[st.f],st.x,st.y)){st.f=2;st.x=1005;st.y=250}
+  if(!SND.on){const b=$('sndb');b.textContent='🔇';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','소리 켜기')}
   render();requestAnimationFrame(loop);
   pullOV().then(ok=>{if(ok&&st.phase==='intro'&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))render()});
   document.fonts?.ready?.then(()=>{layerF=-1});
