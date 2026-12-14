@@ -196,7 +196,7 @@ const C={
   siteBonus:60,          // 현장 코드 1개당 단축(초)
   onsite:true,           // false면 현장 코드 없이 출입카드 자동 발급(테스트용)
   code:'GRACE',           // 범인 (주형 가닥 → mRNA → 아미노산 기호)
-  tiers:{basic:[[360,'골드'],[480,'실버'],[660,'브론즈']],adv:[[480,'골드'],[660,'실버'],[900,'브론즈']]},  // 초 이내 → 인증 (넘으면 '수료')
+  tiers:{basic:[[360,'골드'],[480,'실버'],[660,'브론즈']],adv:[[600,'골드'],[840,'실버'],[1140,'브론즈']]},  // 초 이내 → 인증 (넘으면 '수료')
   last:'수료',
   site:{lib:'3150',arts:'2580',health:'8264',meal:'5091',phys:'4417',club1:'6628',dig:'1593',card:'7351'},  // 실제 장소에 붙일 4자리 코드
   key:'biome-escape-v4'
@@ -560,11 +560,31 @@ adv:{
 }};
 /* 난이도 조정: BASIC은 운동장·사건 현장만 ㄱㄴㄷ 추론형, 나머지는 개념 단답형.
    BASIC에 있던 추론형 문제는 ADVANCED의 같은 장소로 옮겨서 함께 무작위 출제 */
+const EASY_MC=[];
 for(const id of ['phys','club1','health']){
   const mc=QS.basic[id].filter(q=>q.type==='mc');
   QS.basic[id]=QS.basic[id].filter(q=>q.type!=='mc');
-  QS.adv[id]=[...QS.adv[id],...mc];
+  EASY_MC.push(...mc);
 }
+/* 난이도 재조정: BASIC 마지막 두 곳을 쉽게.
+   · 사건 현장(최종) = 위에서 뺀 비교적 쉬운 ㄱㄴㄷ 문제 6개 중 무작위
+   · 운동장 중세국어 = 보기 ㄱㄴㄷ 3개짜리 쉬운 문제
+   · 원래 BASIC의 어려운 사건 현장·운동장 문제는 ADVANCED로 */
+QS.adv.door=[...QS.adv.door,...QS.basic.door];
+QS.adv.dig=[...QS.adv.dig,...QS.basic.dig];
+QS.basic.door=EASY_MC.map(q=>({...q,tag:'최종 추론 문제'}));
+const DIGQ='상자 속 종이에 적힌 글이다. <b>오른쪽 줄부터 위에서 아래로</b> 읽는다.'+docImg('doc')+'<p class="tag">낱말 풀이</p>'+docImg('glb');
+const OPT3=['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'];
+QS.basic.dig=[
+ {t:'국어 융합: 마지막 글월',type:'mc',tag:'국어 융합',q:DIGQ+
+  B(['ㄱ. "ᄆᆞᄌᆞ막 글월"은 오늘날 말로 "마지막 글(편지)"이라는 뜻이다.','ㄴ. 글쓴이는 조각 다섯 개를 다 모으면 A는 U로, T는 A로, G는 C로, C는 G로 바꾸어 쓰라고 했다.','ㄷ. 글쓴이는 마지막에 범인의 얼굴이 드러날 것이라고 말한다.'])+'옳은 것만을 있는 대로 고른 것은?',
+  opts:OPT3,ans:'ㄱ, ㄴ',hint:'낱말 풀이에서 "일훔"의 뜻을 찾아보자. 마지막 줄에서 드러나는 것은 얼굴이 아니다.'},
+ {t:'국어 융합: 불에 달이면',type:'mc',tag:'국어 융합',q:DIGQ+
+  B(['ㄱ. "블에 달히면"은 오늘날 말로 "불에 달이면(끓이면)"이라는 뜻이다.','ㄴ. 글에 따르면 이 독은 단백질이어서, 끓이면 모습(구조)이 무너져 다시 독하지 못하다.','ㄷ. "다시 毒ᄒᆞ디 몯ᄒᆞᄂᆞ니라"는 끓인 독도 식으면 다시 독해진다는 뜻이다.'])+'옳은 것만을 있는 대로 고른 것은?',
+  opts:OPT3,ans:'ㄱ, ㄴ',hint:'"몯ᄒᆞ다"는 "못하다"다. 열을 받아 구조가 무너지는 것이 단백질의 변성이다.'},
+ {t:'국어 융합: 이름을 찾는 법',type:'mc',tag:'국어 융합',q:DIGQ+
+  B(['ㄱ. "니ᅀᅳ면"은 오늘날 "이으면"으로, 얻은 글자들을 차례로 이으라는 뜻이다.','ㄴ. "일훔"은 오늘날의 "얼굴"이라는 뜻이다.','ㄷ. "A는 U로 … 바꾸어 쓰는" 일은 DNA의 정보를 mRNA로 옮겨 적는 전사와 비슷하다.'])+'옳은 것만을 있는 대로 고른 것은?',
+  opts:OPT3,ans:'ㄱ, ㄷ',hint:'낱말 풀이에서 "니ᅀᅳ다"와 "일훔"을 찾아보자. mRNA에는 T 대신 U가 들어간다.'}];
 /* 예체능 융합: 3층 미술실 (BASIC·ADVANCED 모두 음악 문제 고정) */
 const ART_INTRO='미술실 이젤에 닥터 K의 마지막 작품이 걸려 있다. 그림이 아니라 악보다. 뒷면 메모: <b>"범인의 DNA와 관련된 단서. 연주할 줄 아는 사람만 알아볼 것."</b>';
 const SH6=['circ','tri','sq','star','dia','pent'];
@@ -1268,7 +1288,7 @@ function finalDoor(s){
     const q=curQ('door'),used=st.used.door;
     openSheet(`<p class="tag">최종 단계 · ${s.room}</p><h2>마지막 질문</h2>
     <p class="mute">출입카드를 대자 닥터 K의 컴퓨터가 켜졌다. 화면에 남은 마지막 파일이 암호로 잠겨 있다. "이 질문에 답할 수 있는 사람만 내 메시지를 읽을 수 있다."</p>
-    <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · <span style="color:var(--gold)">최종 융합 문제</span></p><p>${qText(q)}</p>
+    <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · <span style="color:var(--gold)">${q.tag||'최종 융합 문제'}</span></p><p>${qText(q)}</p>
     ${isPick(q)?pickHTML(q):`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`}
     <div class="msg" id="m"></div>
     ${used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}`);
