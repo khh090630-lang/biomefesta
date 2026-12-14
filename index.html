@@ -131,6 +131,8 @@ th{color:var(--mute);font-weight:600}
 #scare{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;touch-action:none}
 #scare.glass{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(30,0,0,.55))}
 #scare svg.face{width:100%;height:100%;display:block}
+#scare .pop{animation:pop .09s ease-out both,jit .06s linear .09s 18}
+@keyframes pop{0%{transform:scale(1.75)}100%{transform:scale(1.22)}}
 #scare .lunge{animation:lunge .42s cubic-bezier(.2,1.5,.4,1) both,jit .07s linear .42s 14}
 @keyframes lunge{0%{transform:scale(.12);opacity:0}35%{opacity:1}100%{transform:scale(1.28)}}
 #scare .rise{animation:rise .4s cubic-bezier(.2,1.4,.4,1) both,jit .07s linear .4s 12}
@@ -146,7 +148,7 @@ th{color:var(--mute);font-weight:600}
 #drip{position:fixed;left:0;right:0;top:0;height:70vh;z-index:998;pointer-events:none}
 #drip svg{width:100%;height:100%}#drip .d{transform-origin:top;animation:dgrow 1.7s cubic-bezier(.5,0,.8,.6) both}
 @keyframes dgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}#drip.out{transition:opacity .8s;opacity:0}
-@media (prefers-reduced-motion: reduce){#scare .lunge,#scare .rise,#scare .slam{animation:calm .3s ease both}#scare.flash{animation:none}#drip .d{animation:none}}
+@media (prefers-reduced-motion: reduce){#scare .pop{animation:none;transform:scale(1.2)}#scare .lunge,#scare .rise,#scare .slam{animation:calm .3s ease both}#scare.flash{animation:none}#drip .d{animation:none}}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .opts{display:grid;gap:8px;margin-top:12px}
@@ -1219,7 +1221,7 @@ function bindSite(s,after){
     else{$('sm').textContent='코드가 맞지 않는다. 실제 장소의 포스터를 확인하자.';$('sm').className='msg bad';shakeBox()}
   };
 }
-function solvedView(s,fresh){if(fresh){sndRight();if(s.id==='health')scareLater('ghost',1700);if(s.id==='arts')scareLater('portrait',1500)}
+function solvedView(s,fresh){if(fresh){sndRight();if(s.id==='health')scareLater('ghost',450);if(s.id==='arts')scareLater('portrait',450)}
   const nx=nextStep();
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':s.art?'악보를 해독했다':'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
   ${s.frag?`<div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">${s.frag}</span></div>
@@ -1929,10 +1931,12 @@ const FACE={
  portrait:`<svg class="face" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="sPf" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#e7c9a6"/><stop offset="1" stop-color="#8d6a4c"/></radialGradient></defs>
   <rect width="400" height="600" fill="#000"/><rect x="40" y="60" width="320" height="440" fill="#b8902e"/><rect x="56" y="76" width="288" height="408" fill="#8a6a1e"/><rect x="66" y="86" width="268" height="388" fill="#2a1d14"/>
   <path d="M110 474C110 400 150 380 200 380S290 400 290 474Z" fill="#1c2430"/><ellipse cx="200" cy="270" rx="70" ry="94" fill="url(#sPf)"/><path d="M128 250C130 170 170 160 200 160S270 170 272 250C262 200 236 190 200 190S138 200 128 250Z" fill="#3a2414"/>
-  <g id="pEyes"><ellipse cx="174" cy="262" rx="13" ry="7" fill="#f3ead8"/><ellipse cx="226" cy="262" rx="13" ry="7" fill="#f3ead8"/><circle cx="174" cy="262" r="5" fill="#3a2a1a"/><circle cx="226" cy="262" r="5" fill="#3a2a1a"/></g>
-  <path d="M184 326Q200 334 216 326" stroke="#7a4a36" stroke-width="3" fill="none"/></svg>`,
+  <ellipse cx="174" cy="262" rx="15" ry="10" fill="#120000"/><ellipse cx="226" cy="262" rx="15" ry="10" fill="#120000"/><circle cx="174" cy="262" r="4.5" fill="#ff2020"/><circle cx="226" cy="262" r="4.5" fill="#ff2020"/>
+  <g stroke="#9b0a12" stroke-width="5" stroke-linecap="round" fill="none"><path d="M172 272C170 300 176 330 170 372"/><path d="M228 272C231 306 224 336 230 380"/><path d="M190 330C192 350 186 370 190 400"/></g>
+  <path d="M178 322Q200 352 222 322Q200 334 178 322Z" fill="#2a0505"/></svg>`,
  hand:`<svg viewBox="0 0 200 260"><g fill="#8e0a12" opacity=".9"><ellipse cx="100" cy="160" rx="56" ry="62"/><rect x="40" y="36" width="22" height="92" rx="11" transform="rotate(-14 51 82)"/><rect x="68" y="12" width="22" height="104" rx="11" transform="rotate(-4 79 64)"/><rect x="98" y="8" width="22" height="106" rx="11" transform="rotate(5 109 61)"/><rect x="126" y="26" width="21" height="92" rx="10" transform="rotate(14 136 72)"/><rect x="150" y="118" width="22" height="66" rx="11" transform="rotate(48 161 151)"/>
   <rect x="70" y="210" width="6" height="44" rx="3"/><circle cx="73" cy="254" r="5"/><rect x="104" y="214" width="5" height="30" rx="2.5"/><circle cx="106.5" cy="244" r="4"/><rect x="128" y="200" width="4" height="22" rx="2"/></g><g fill="#5a050a" opacity=".55"><ellipse cx="94" cy="166" rx="30" ry="30"/></g></svg>`};
+const FACE_N={};['final','ghost','portrait'].forEach(k=>{const d=document.createElement('div');d.innerHTML=FACE[k];FACE_N[k]=d.firstElementChild});
 function scareSound(kind){
   const ac=SND.ac;if(!ac||!SND.on||ac.state!=='running')return;const t=ac.currentTime;
   if(kind==='thud'){const o=osc('sine',75,t,.5,.9,.35);o.frequency.exponentialRampToValueAtTime(32,t+.25);noiseHit(t,.6,.22,'lowpass',320);noiseHit(t,.1,.3,'highpass',3200);return}
@@ -1951,14 +1955,9 @@ function scare(kind){
   if(kind==='hands'){el.classList.add('glass');
     [[8,18,-12,0],[46,34,10,330]].forEach(([l,tp,rot,d])=>setTimeout(()=>{const h=document.createElement('div');h.className='hand slam';h.style.left=l+'%';h.style.top=tp+'%';h.style.rotate=rot+'deg';h.innerHTML=FACE.hand;el.append(h);scareSound('thud');buzzV(90)},d));
     setTimeout(()=>el.querySelectorAll('.hand').forEach(h=>h.classList.add('slide')),1700);end(4200);return}
-  hush(kind==='portrait'?4200:3200);
-  if(kind==='final'){if(SND.ac&&SND.on&&SND.ac.state==='running')sndBuzz();
-    setTimeout(()=>{el.innerHTML=FACE.final;el.firstChild.classList.add('lunge');el.classList.add('flash');scareSound('scream');buzzV([60,30,260])},750);end(2300);return}
-  if(kind==='ghost'){setTimeout(()=>{el.innerHTML=FACE.ghost;el.firstChild.classList.add('rise');el.classList.add('flash');scareSound('ghost');buzzV([40,30,220])},900);end(2300);return}
-  if(kind==='portrait'){el.innerHTML=FACE.portrait;el.firstChild.classList.add('calm');
-    setTimeout(()=>{const sv=el.firstChild,e=sv.querySelector('#pEyes');e.innerHTML='<ellipse cx="174" cy="262" rx="14" ry="9" fill="#120000"/><ellipse cx="226" cy="262" rx="14" ry="9" fill="#120000"/><circle cx="174" cy="262" r="4" fill="#ff2020"/><circle cx="226" cy="262" r="4" fill="#ff2020"/>';
-      sv.insertAdjacentHTML('beforeend','<g class="tears" stroke="#9b0a12" stroke-width="5" stroke-linecap="round" fill="none"><path d="M172 272C170 300 176 330 170 372"/><path d="M228 272C231 306 224 336 230 380"/></g>');
-      sv.classList.remove('calm');void sv.getBoundingClientRect();sv.classList.add('lunge');el.classList.add('flash');scareSound('piano');setTimeout(()=>scareSound('scream'),120);buzzV([50,30,240])},1300);end(3300);return}
+  /* 얼굴은 기다림 없이 그 순간 바로 화면 가득 */
+  hush(2600);el.append(FACE_N[kind].cloneNode(true));el.firstChild.classList.add('pop');el.classList.add('flash');
+  scareSound(kind==='ghost'?'ghost':'scream');if(kind==='portrait')scareSound('piano');buzzV([70,30,280]);end(1500);
 }
 /* 오답: 화면 위에서 피가 흘러내림 */
 function drips(){const el=$('drip');clearTimeout(drips.t);el.className='';const R=Math.random;let h='';
