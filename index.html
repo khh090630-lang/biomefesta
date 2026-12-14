@@ -156,6 +156,16 @@ th{color:var(--mute);font-weight:600}
 #drip svg{width:100%;height:100%}#drip .d{transform-origin:top;animation:dgrow 1.7s cubic-bezier(.5,0,.8,.6) both}
 @keyframes dgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}#drip.out{transition:opacity .8s;opacity:0}
 @media (prefers-reduced-motion: reduce){#scare .pop{animation:none;transform:scale(1.2)}#scare .lunge,#scare .rise,#scare .slam{animation:calm .3s ease both}#scare.flash{animation:none}#drip .d{animation:none}}
+.rotc{margin:8px auto 0;width:max-content;max-width:100%;padding:6px 14px;border-radius:999px;border:1px dashed var(--gold);color:var(--gold);font-weight:800;font-size:15px}
+.rotc b{font-size:17px}
+.eng{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
+.eng svg{width:min(250px,70vw);height:auto;display:block}
+.eng .rg{transition:transform .22s ease}
+.eslots{display:flex;gap:6px;justify-content:center}
+.eslots button{width:46px;min-height:54px;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:800 22px ui-monospace,monospace;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.eslots button small{font-size:10px;color:var(--mute);font-family:"Gothic A1",sans-serif}
+.eslots button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,209,102,.35)}
+.ebtn{display:flex;gap:8px;width:100%}.ebtn button{flex:1;margin-top:0;min-height:48px;font-size:16px}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .opts{display:grid;gap:8px;margin-top:12px}
@@ -196,7 +206,7 @@ const C={
   siteBonus:60,          // 현장 코드 1개당 단축(초)
   onsite:true,           // false면 현장 코드 없이 출입카드 자동 발급(테스트용)
   code:'GRACE',           // 범인 (주형 가닥 → mRNA → 아미노산 기호)
-  tiers:{basic:[[360,'골드'],[480,'실버'],[660,'브론즈']],adv:[[600,'골드'],[840,'실버'],[1140,'브론즈']]},  // 초 이내 → 인증 (넘으면 '수료')
+  tiers:{basic:[[420,'골드'],[540,'실버'],[720,'브론즈']],adv:[[660,'골드'],[900,'실버'],[1200,'브론즈']]},  // 초 이내 → 인증 (넘으면 '수료')
   last:'수료',
   site:{lib:'3150',arts:'2580',health:'8264',meal:'5091',phys:'4417',club1:'6628',dig:'1593',card:'7351'},  // 실제 장소에 붙일 4자리 코드
   key:'biome-escape-v4'
@@ -271,44 +281,46 @@ const STEPS=SPOTS.filter(s=>s.n),FRAGS=STEPS.filter(s=>s.frag);
 /* ===== 스토리 4종 (스태프 메뉴에서 전환, 시트에 저장되면 모든 참가자 폰에 적용) =====
    지도·문제·순서는 같고, 도입 글·용의자·장면 글·노트 조각·범인 이름·결말만 바뀐다.
    노트 조각 = 범인 이름 글자의 코돈(mRNA)을 주형 가닥(3′→5′)으로 바꾼 것 */
-const BASE_SPOT=Object.fromEntries(SPOTS.map(s=>[s.id,{frag:s.frag,scene:s.scene,next:s.next}]));
+const BASE_SPOT=Object.fromEntries(SPOTS.map(s=>[s.id,{frag:s.frag,scene:s.scene,next:s.next,rot:s.rot}]));
 const STORIES={
  grace:{name:'① 연구소의 마지막 찻잔 (원래 이야기)',title:'바이옴 연구소 살인 사건',code:'GRACE',
   lead:'12월 24일 밤, 바이옴 연구소(3층 화학·생명과학실1)의 수석 연구원 <b>닥터 K</b>가 숨진 채 발견됐다. 사인은 리보솜을 멈추게 하는 <b>단백질 독소 R-7</b>. 학교는 봉쇄됐고 용의자는 네 명이다.',
-  sus:SUSPECTS.map(p=>({...p})),spots:{},
+  sus:SUSPECTS.map(p=>({...p})),spots:{lib:{frag:'ACA',rot:4},meal:{frag:'ATA',rot:-7},phys:{frag:'TGA',rot:7},club1:{frag:'CGA',rot:2},health:{frag:'ATA',rot:6}},
   reveal:{h:'범인은 실험 조교 그레이스!',p:'독소 시료 냉동고의 열쇠를 가진 사람은 그레이스뿐이었다. 닥터 K가 그레이스의 실험 데이터 조작을 밝혀내려 하자, 그녀는 저녁 찻잔에 단백질 독소 R-7을 넣었다. 헨리의 말다툼, 단테의 순찰, 클라라의 방문은 모두 우연이었다. 닥터 K가 DNA 속에 남긴 이름이 진실을 밝혔다.'}},
  dylan:{name:'② 마지막 크리스마스 파티',title:'바이옴 연구소 파티 살인 사건',code:'DYLAN',
   lead:'12월 24일 밤, 바이옴 연구소의 크리스마스 파티 도중 학교 전체가 정전됐다. 30초 뒤 불이 들어오자 수석 연구원 <b>닥터 K</b>가 쓰러져 있었다. 사인은 리보솜을 멈추게 하는 <b>단백질 독소 R-7</b>. 학교는 봉쇄됐고 용의자는 네 명이다.',
   sus:[{k:'DYLAN',ko:'딜런',role:'대학원생',why:'파티 음료와 찻잔을 혼자 준비했다'},{k:'NOAH',ko:'노아',role:'보안 요원',why:'정전 직전에 CCTV를 껐다'},{k:'EVE',ko:'이브',role:'공동 연구자',why:'연구비 문제로 닥터 K와 크게 다퉜다'},{k:'SANTA',ko:'산타 분장 손님',role:'정체불명',why:'초대 명단에 없는데 파티에 와 있었다'}],
-  spots:{lib:{frag:'CTA',next:'노트 뒷면: "설계도를 읽었다면 재료가 모이는 곳으로. 파티 전, 나는 거기서 마지막 차를 마셨다."'},
-   meal:{frag:'ATA',scene:'파티 음식이 차려진 배식대 위에 닥터 K의 찻잔이 그대로 남아 있다. 바닥에서 단백질 독소 R-7의 흔적이 나왔다. 급식실 직원의 증언: "이브 박사님이 연구비 얘기로 닥터 K한테 소리를 지르고 나갔어요."'},
-   phys:{frag:'GAA',scene:'정전 때 멈춘 시계가 21시 10분을 가리킨다. 켜진 채 방치된 가열 장치 옆에 닥터 K의 실험 기록이 펼쳐져 있다. 보안실 기록: 21시 9분, 보안 요원 노아가 이 층의 CCTV를 끔.'},
-   club1:{frag:'CGA',scene:'동아리실 구석에 벗어 던진 산타 옷과 하얀 수염이 있다. 옷 안쪽에서 "C 연구소" 출입증이 나왔다. 초대받지 않은 손님은 경쟁 연구소 사람이었다.'},
-   health:{frag:'TTA',scene:'보건 일지: "20시, 닥터 K 복통 호소." R-7은 몇 시간에 걸쳐 리보솜을 멈추게 한다. 정전 때 쓰러진 것은 독이 이미 퍼진 뒤였다. 독은 파티 전 저녁 찻잔에 들어 있었다. 그날 찻잔을 준비한 사람은 단 한 명뿐이었다.'}},
+  spots:{lib:{frag:'ATA',rot:5,next:'노트 뒷면: "설계도를 읽었다면 재료가 모이는 곳으로. 파티 전, 나는 거기서 마지막 차를 마셨다."'},
+   meal:{frag:'ACA',rot:-4,scene:'파티 음식이 차려진 배식대 위에 닥터 K의 찻잔이 그대로 남아 있다. 바닥에서 단백질 독소 R-7의 흔적이 나왔다. 급식실 직원의 증언: "이브 박사님이 연구비 얘기로 닥터 K한테 소리를 지르고 나갔어요."'},
+   phys:{frag:'CCA',rot:5,scene:'정전 때 멈춘 시계가 21시 10분을 가리킨다. 켜진 채 방치된 가열 장치 옆에 닥터 K의 실험 기록이 펼쳐져 있다. 보안실 기록: 21시 9분, 보안 요원 노아가 이 층의 CCTV를 끔.'},
+   club1:{frag:'ACA',rot:-2,scene:'동아리실 구석에 벗어 던진 산타 옷과 하얀 수염이 있다. 옷 안쪽에서 "C 연구소" 출입증이 나왔다. 초대받지 않은 손님은 경쟁 연구소 사람이었다.'},
+   health:{frag:'GAA',rot:2,scene:'보건 일지: "20시, 닥터 K 복통 호소." R-7은 몇 시간에 걸쳐 리보솜을 멈추게 한다. 정전 때 쓰러진 것은 독이 이미 퍼진 뒤였다. 독은 파티 전 저녁 찻잔에 들어 있었다. 그날 찻잔을 준비한 사람은 단 한 명뿐이었다.'}},
   reveal:{h:'범인은 대학원생 딜런!',p:'파티 음료와 찻잔을 준비한 사람은 딜런뿐이었다. 닥터 K가 딜런의 연구 성과를 자기 이름으로 발표하려 하자, 딜런은 파티 전 저녁 찻잔에 R-7을 넣었다. 정전은 우연이었고, 노아가 CCTV를 끈 것은 정전 점검 때문이었다. 이브의 말다툼과 산타 분장을 한 C 연구소 손님도 범행과는 상관없었다. 닥터 K가 DNA 속에 남긴 이름이 진실을 밝혔다.'}},
  helen:{name:'③ 10년 전 그 실험실',title:'바이옴 실험실 괴담 살인 사건',code:'HELEN',
   lead:'10년 전 크리스마스이브, 바이옴 실험실에 불이 나 동아리 부원 <b>헬렌</b>이 사라졌다. 그리고 오늘 밤, 같은 실험실(3층 화학·생명과학실1)에서 지도 교사 <b>닥터 K</b>가 숨진 채 발견됐다. 사인은 리보솜을 멈추게 하는 <b>단백질 독소 R-7</b>. 복도에서 검은 그림자를 봤다는 증언이 이어진다. 학교는 봉쇄됐고 용의자는 네 명이다.',
   sus:[{k:'HELEN',ko:'헬렌',role:'10년 전 실종된 부원',why:'오늘 밤 복도에서 그림자를 봤다는 목격담만 있다'},{k:'LEO',ko:'레오',role:'야간 경비원',why:'10년 전 화재 날에도 당직이었다'},{k:'SAM',ko:'사무엘',role:'그때의 동아리 부장',why:'화재 보고서에 서명했고, 지금은 이 학교 교사다'},{k:'HANNA',ko:'한나',role:'보건 교사',why:'닥터 K의 마지막 진료 기록을 갖고 있다'}],
-  spots:{lib:{frag:'GTA',scene:'분자생물학 서가에 닥터 K의 연구 노트 첫 장이 꽂혀 있다. 그 옆에 10년 전 동아리 단체 사진이 끼워져 있는데, 한 사람의 얼굴만 검게 긁혀 있다. 여백에 떨리는 글씨: "범인의 이름은 설계도에 새겨 두었다. 단백질이 만들어지는 길을 따라가."'},
-   meal:{frag:'CTT',scene:'배식대 위에 닥터 K의 찻잔이 그대로 남아 있다. 바닥에서 단백질 독소 R-7의 흔적이 나왔다. 급식실 직원의 증언: "저녁 무렵 창밖에 젖은 머리의 여자애가 서 있었어요. 다시 보니 아무도 없더라고요."'},
-   phys:{frag:'GAA',scene:'켜진 채 방치된 가열 장치 옆에 닥터 K의 실험 기록이 펼쳐져 있다. 맨 아래에 10년 전 화재 보고서 사본이 붙어 있다. "원인: 학생 부주의. 보고자: 부장 사무엘." 누군가 "부주의" 위에 붉은 펜으로 "거짓말"이라고 써 놓았다.'},
-   club1:{frag:'CTT',scene:'동아리실 사물함 하나가 열려 있다. 10년 전 헬렌의 이름표가 붙은 사물함이다. 안에는 그을린 실험복과 오늘 날짜가 찍힌 독소 시료 반출 기록이 들어 있다. 순찰 일지: 21시, 경비원 레오가 이 앞을 지나감.'},
-   health:{frag:'TTA',scene:'보건 일지: "20시, 닥터 K 복통 호소." 기록한 사람은 보건 교사 한나다. R-7은 몇 시간에 걸쳐 리보솜을 멈추게 한다. 독은 저녁 찻잔에 들어 있었다. 독소 냉동고 열쇠는 올해 새로 온 실험 조교만 갖고 있었는데, 그 조교의 이력서에는 10년 전 이전의 기록이 하나도 없다.'}},
+  spots:{lib:{frag:'ACA',rot:5,scene:'분자생물학 서가에 닥터 K의 연구 노트 첫 장이 꽂혀 있다. 그 옆에 10년 전 동아리 단체 사진이 끼워져 있는데, 한 사람의 얼굴만 검게 긁혀 있다. 여백에 떨리는 글씨: "범인의 이름은 설계도에 새겨 두었다. 단백질이 만들어지는 길을 따라가."'},
+   meal:{frag:'ACA',rot:2,scene:'배식대 위에 닥터 K의 찻잔이 그대로 남아 있다. 바닥에서 단백질 독소 R-7의 흔적이 나왔다. 급식실 직원의 증언: "저녁 무렵 창밖에 젖은 머리의 여자애가 서 있었어요. 다시 보니 아무도 없더라고요."'},
+   phys:{frag:'AGA',rot:-7,scene:'켜진 채 방치된 가열 장치 옆에 닥터 K의 실험 기록이 펼쳐져 있다. 맨 아래에 10년 전 화재 보고서 사본이 붙어 있다. "원인: 학생 부주의. 보고자: 부장 사무엘." 누군가 "부주의" 위에 붉은 펜으로 "거짓말"이라고 써 놓았다.'},
+   club1:{frag:'ATA',rot:6,scene:'동아리실 사물함 하나가 열려 있다. 10년 전 헬렌의 이름표가 붙은 사물함이다. 안에는 그을린 실험복과 오늘 날짜가 찍힌 독소 시료 반출 기록이 들어 있다. 순찰 일지: 21시, 경비원 레오가 이 앞을 지나감.'},
+   health:{frag:'TGA',rot:-6,scene:'보건 일지: "20시, 닥터 K 복통 호소." 기록한 사람은 보건 교사 한나다. R-7은 몇 시간에 걸쳐 리보솜을 멈추게 한다. 독은 저녁 찻잔에 들어 있었다. 독소 냉동고 열쇠는 올해 새로 온 실험 조교만 갖고 있었는데, 그 조교의 이력서에는 10년 전 이전의 기록이 하나도 없다.'}},
   reveal:{h:'범인은 헬렌!',p:'헬렌은 죽지 않았다. 10년 전 화재는 닥터 K의 실수였지만, K와 부장 사무엘은 "학생 부주의"로 보고해 사건을 덮었다. 화상을 입고 사라졌던 헬렌은 이름을 바꿔 올해 실험 조교로 돌아왔고, 냉동고 열쇠로 꺼낸 R-7을 저녁 찻잔에 넣었다. 복도의 그림자는 유령이 아니었다. 레오, 사무엘, 한나는 범행과 상관없었다. 닥터 K가 DNA 속에 남긴 이름이 진실을 밝혔다.'}},
  teddy:{name:'④ 나쁜 아이 명단',title:'나쁜 아이 명단 살인 사건',code:'TEDDY',
   lead:'축제 전날 밤, 교무실 문에 <b>"나쁜 아이 명단"</b>이 붙었다. 빨간 글씨로 적힌 첫 번째 이름은 바이옴 연구소 수석 연구원 <b>닥터 K</b>. 그날 밤 닥터 K는 숨진 채 발견됐다. 사인은 리보솜을 멈추게 하는 <b>단백질 독소 R-7</b>. 명단에는 아직 이름이 더 남아 있다. 학교는 봉쇄됐고 용의자는 네 명이다.',
   sus:[{k:'TEDDY',ko:'테디',role:'축제 곰 마스코트',why:'탈 속의 얼굴을 본 사람이 아무도 없다'},{k:'NICK',ko:'닉',role:'산타 역 선생님',why:'명단이 붙기 직전 교무실에 혼자 있었다'},{k:'RYAN',ko:'라이언',role:'졸업생',why:'닥터 K에게 낙제점을 받아 졸업하지 못할 뻔했다'},{k:'MINA',ko:'미나',role:'학생회장',why:'명단을 처음 발견해 신고했다'}],
-  spots:{lib:{frag:'TGA',scene:'분자생물학 서가에 닥터 K의 연구 노트 첫 장이 꽂혀 있다. 그 사이에 "나쁜 아이 명단" 사본이 접혀 있고, K의 이름 위에 붉은 줄이 그어져 있다. 여백에 떨리는 글씨: "범인의 이름은 설계도에 새겨 두었다. 단백질이 만들어지는 길을 따라가."'},
-   meal:{frag:'CTT',scene:'배식대 위에 닥터 K의 찻잔이 그대로 남아 있다. 바닥에서 단백질 독소 R-7의 흔적이 나왔다. 급식실 직원의 증언: "졸업생 라이언이 와서 닥터 K한테 성적 얘기로 소리를 질렀어요."'},
-   phys:{frag:'CTA',scene:'켜진 채 방치된 가열 장치 옆에 닥터 K의 실험 기록이 펼쳐져 있다. 바닥에 갈색 털 뭉치가 떨어져 있고, 커다랗고 뭉툭한 발자국이 계단 쪽으로 이어진다. 순찰 기록: 21시 10분, 곰 마스코트가 이 층을 지나감.'},
-   club1:{frag:'CTA',scene:'포장된 시료 상자가 뜯겨 있다. 상자 옆에 빨간 산타 모자와 "나쁜 아이 명단" 초안이 떨어져 있다. 산타 역을 맡은 닉 선생님은 "모자는 오후에 잃어버렸다"고 했다. 그런데 초안의 글씨는 사람 손으로 쓴 것치고 지나치게 굵고 삐뚤다.'},
-   health:{frag:'ATA',scene:'보건 일지: "20시, 닥터 K 복통 호소." R-7은 몇 시간에 걸쳐 리보솜을 멈추게 한다. 독은 저녁 찻잔에 들어 있었다. 찻잔 손잡이에는 갈색 털 한 올과 함께, 손가락이 아닌 두툼한 장갑 자국이 찍혀 있다. 처음 신고한 학생회장 미나는 "명단을 보고 바로 달려왔다"고 했다.'}},
+  spots:{lib:{frag:'TAC',rot:7,scene:'분자생물학 서가에 닥터 K의 연구 노트 첫 장이 꽂혀 있다. 그 사이에 "나쁜 아이 명단" 사본이 접혀 있고, K의 이름 위에 붉은 줄이 그어져 있다. 여백에 떨리는 글씨: "범인의 이름은 설계도에 새겨 두었다. 단백질이 만들어지는 길을 따라가."'},
+   meal:{frag:'ATA',rot:6,scene:'배식대 위에 닥터 K의 찻잔이 그대로 남아 있다. 바닥에서 단백질 독소 R-7의 흔적이 나왔다. 급식실 직원의 증언: "졸업생 라이언이 와서 닥터 K한테 성적 얘기로 소리를 질렀어요."'},
+   phys:{frag:'CGA',rot:3,scene:'켜진 채 방치된 가열 장치 옆에 닥터 K의 실험 기록이 펼쳐져 있다. 바닥에 갈색 털 뭉치가 떨어져 있고, 커다랗고 뭉툭한 발자국이 계단 쪽으로 이어진다. 순찰 기록: 21시 10분, 곰 마스코트가 이 층을 지나감.'},
+   club1:{frag:'CCA',rot:-3,scene:'포장된 시료 상자가 뜯겨 있다. 상자 옆에 빨간 산타 모자와 "나쁜 아이 명단" 초안이 떨어져 있다. 산타 역을 맡은 닉 선생님은 "모자는 오후에 잃어버렸다"고 했다. 그런데 초안의 글씨는 사람 손으로 쓴 것치고 지나치게 굵고 삐뚤다.'},
+   health:{frag:'CGA',rot:-2,scene:'보건 일지: "20시, 닥터 K 복통 호소." R-7은 몇 시간에 걸쳐 리보솜을 멈추게 한다. 독은 저녁 찻잔에 들어 있었다. 찻잔 손잡이에는 갈색 털 한 올과 함께, 손가락이 아닌 두툼한 장갑 자국이 찍혀 있다. 처음 신고한 학생회장 미나는 "명단을 보고 바로 달려왔다"고 했다.'}},
   reveal:{h:'범인은 곰 마스코트 테디!',p:'찻잔 손잡이의 장갑 자국과 갈색 털, 굵고 삐뚤어진 명단 글씨는 모두 곰 탈의 두꺼운 장갑 때문이었다. 몇 년 전 닥터 K의 실험실에서 쫓겨난 연구원이 축제 아르바이트생으로 위장해 곰 탈을 쓰고 학교에 들어왔고, 명단을 붙인 뒤 저녁 찻잔에 R-7을 넣었다. 라이언의 말다툼, 닉의 잃어버린 모자, 미나의 신고는 모두 범행과 상관없었다. 그런데 곰 탈은 아직 돌려받지 못했다. 명단의 나머지 이름은 누구일까?'}}
 };
 let STORY=STORIES.grace;
 function applyStory(id){
   STORY=STORIES[id]||STORIES.grace;C.code=STORY.code;SUSPECTS.splice(0,SUSPECTS.length,...STORY.sus.map(p=>({...p})));
-  for(const sp of SPOTS){const b=BASE_SPOT[sp.id],o=STORY.spots[sp.id]||{};for(const k of ['frag','scene','next']){const v=o[k]!==undefined?o[k]:b[k];if(v!==undefined)sp[k]=v}}}
+  for(const sp of SPOTS){const b=BASE_SPOT[sp.id],o=STORY.spots[sp.id]||{};for(const k of ['frag','scene','next','rot']){const v=o[k]!==undefined?o[k]:b[k];if(v!==undefined)sp[k]=v}}}
+const rotTxt=n=>n>0?`앞으로 ${n}칸 ▶`:`◀ 뒤로 ${-n}칸`;
+const cipherOf=()=>storyMRNA().map(m=>(CODONS.find(c=>c[0]===m)||[0,0,'?'])[2]).join('');
 const storyMRNA=()=>FRAGS.map(s=>[...s.frag].map(c=>({A:'U',T:'A',G:'C',C:'G'})[c]).join(''));
 
 /* 해독용 코돈표 (함정 포함) */
@@ -777,7 +789,7 @@ function intro(){
    <li>문제를 풀 때마다 닥터 K의 노트 조각(알 수 없는 세 글자)과 사건 증거를 얻는다.</li>
    <li>실제로 그 교실 앞에 가면 붙어 있는 <b>현장 코드</b>로 기록을 ${C.siteBonus}초 줄일 수 있다.</li>
    <li>출입카드는 <b>실제 1층 중앙현관</b>에 가야만 받을 수 있다.</li>
-   <li>조각·문서·카드를 모두 모아 사건 현장으로 돌아와 마지막 문제를 풀고, 운동장 문서의 지시대로 해독해 범인을 지목하라.</li>
+   <li>조각·문서·카드를 모두 모아 사건 현장으로 돌아와 마지막 문제를 풀고, 운동장 문서의 지시대로 해독한 뒤 <b>조각 뒷면의 화살표만큼 에니그마 원판을 돌려</b> 범인을 지목하라.</li>
    <li>수사를 마치면 <b>수료증</b>이 발급된다. 부스 부원에게 보여 주고 경품을 받자.</li>
   </ol>
   </section>
@@ -966,7 +978,7 @@ function staffMenu(){
     $('info').innerHTML=`<section class="card"><p class="tag">현장 코드 (실제 장소에 붙일 것)</p><table><thead><tr><th>장소</th><th>코드</th><th>효과</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="mute">현장 코드 사용: ${C.onsite?'켜짐':'꺼짐 (출입카드 자동 발급)'}</p></section>
     <p class="mute" style="margin:0 4px 8px">장소마다 문제가 여러 개 있고, 참가자는 "보관"이 아닌 문제 중 하나를 무작위로 받아요. 번호는 편집 화면의 문제 번호와 같아요.</p><section class="card"><p class="tag">BASIC 정답</p><table><tbody>${ans('basic')}</tbody></table></section>
-    <section class="card"><p class="tag">ADVANCED 정답</p><table><tbody>${ans('adv')}</tbody></table><p class="mute">해독 (${STORY.name}): 3′-${FRAGS.map(s=>s.frag).join(' ')}-5′ → mRNA ${storyMRNA().join(' ')} → ${C.code} (${(SUSPECTS.find(p=>p.k===C.code)||{}).ko||''})</p></section>
+    <section class="card"><p class="tag">ADVANCED 정답</p><table><tbody>${ans('adv')}</tbody></table><p class="mute">해독 (${STORY.name}): 3′-${FRAGS.map(s=>s.frag).join(' ')}-5′ → mRNA ${storyMRNA().join(' ')} → 암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → ${C.code} (${(SUSPECTS.find(p=>p.k===C.code)||{}).ko||''})</p></section>
     <section class="card"><p class="tag">수료증 · 경품 지급 기록 (이 기기)</p><div id="lrec"></div></section>
     <section class="card"><p class="tag">이 기기 초기화</p><p class="mute">부스 공용 기기에서 다음 사람이 시작할 때 누르세요. 진행 상황만 지워지고, 수료증과 경품 지급 기록은 남아요.</p><button class="go" id="wipe">기기 초기화</button></section>`;
     $('wipe').onclick=()=>{st=blank();save();render()};
@@ -1016,7 +1028,7 @@ function missionList(){
     return `<div>${done?`<s>${s.n}. ${s.room}</s>`:`<span>${s.n}. ${cur?s.room:'???'}</span>`}<em>${done?(s.frag||(s.art?'악보 해독':'문서 획득')):cur?'지금 여기로':'잠김'}</em></div>`}).join('')}
   <div><span>출입카드 · 1층 중앙현관</span><em>${st.card?'발급 완료':'필요'}</em></div>
   <div><span>사건 현장 · 최종 해독</span><em>${!nx&&st.card?'지금 여기로':'대기'}</em></div></div>
-  <p class="mute">모은 조각: ${frags().join(' ')||'아직 없음'}</p>
+  <p class="mute">모은 조각: ${FRAGS.filter(s=>st.solved[s.id]).map(s=>s.frag+' ('+rotTxt(s.rot)+')').join(' · ')||'아직 없음'}</p>
   <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(복도에서 사상가를 만나 보자)</span></p>
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
   <button class="ghost" id="nsx" style="width:100%;margin-top:6px">${st.noScare?'깜놀(점프스퀘어) 다시 켜기':'깜놀(점프스퀘어) 끄기'}</button>
@@ -1312,7 +1324,8 @@ function solvedView(s,fresh){if(fresh){sndRight();if(s.id==='health')scareLater(
   const nx=nextStep();
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':s.art?'악보를 해독했다':'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
   ${s.frag?`<div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">${s.frag}</span></div>
-  <p class="mute">닥터 K의 글씨로 적힌, 뜻을 알 수 없는 세 글자다. 일단 챙겨 두자.</p>`:s.art?`<p class="mute">닥터 K의 마지막 작품을 확인했다. 범인의 DNA를 읽는 감각이 생겼다.</p>`:`<p class="mute">해독 지침 문서를 챙겼다. 사건 현장에서 다시 볼 수 있다.</p>`}
+  <div class="rotc">조각 뒷면의 화살표 <b>${rotTxt(s.rot)}</b></div>
+  <p class="mute">닥터 K의 글씨로 적힌, 뜻을 알 수 없는 세 글자다. 뒷면에는 원판을 돌리라는 화살표가 있다. 둘 다 챙겨 두자.</p>`:s.art?`<p class="mute">닥터 K의 마지막 작품을 확인했다. 범인의 DNA를 읽는 감각이 생겼다.</p>`:`<p class="mute">해독 지침 문서를 챙겼다. 사건 현장에서 다시 볼 수 있다.</p>`}
   <p>${s.next}</p>
   <div class="site" style="border-color:var(--mint);background:rgba(143,214,255,.08)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?`<b>${nx.room}</b>`:`<b>${st.card?'3층 화학·생명과학실1 (사건 현장)':'1층 중앙현관에서 출입카드를 받은 뒤 사건 현장으로'}</b>`}</p></div>
   ${siteBlock(s,`실제로 <b>${s.room}</b> 앞에 가면 바이옴 포스터에 4자리 코드가 있다. 입력하면 기록이 ${C.siteBonus}초 줄어든다.`)}`);
@@ -1363,15 +1376,32 @@ function finalDoor(s){
   <div id="mr">${st.mr?`<p class="tag">mRNA (5′→3′)</p><div class="seq" style="letter-spacing:.04em;font-size:clamp(14px,4.4vw,20px);white-space:nowrap;overflow-x:auto">${mrna.join(' ')}</div>`:`<button class="ghost" id="mb" style="width:100%">전사 도우미 ${helperFree?'(BASIC 무료)':'(+'+C.hintPen+'초)'}</button>`}</div>
   <p class="tag" style="margin-top:14px">코돈표</p>
   <table><thead><tr><th>코돈</th><th>아미노산</th><th>기호</th></tr></thead><tbody>${CODONS.map(([c,a,l])=>`<tr><td class="code">${c}</td><td>${a}</td><td><b>${l}</b></td></tr>`).join('')}</tbody></table>
-  <label for="dc" class="tag" style="display:block;margin-top:14px">해독한 이름 (알파벳 5글자)</label>
-  <input id="dc" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="?????">
+  <p class="tag" style="margin-top:14px">에니그마 원판</p>
+  <p class="mute" style="font-size:14px">닥터 K는 이름을 한 번 더 숨겼다. 코돈표로 얻은 다섯 글자는 아직 암호다. 칸을 고르고, 그 글자의 조각 뒷면 화살표만큼 원판을 돌려라. 앞으로는 A→B 방향, 뒤로는 B→A 방향이다.</p>
+  <table><thead><tr><th>칸</th><th>조각</th><th>화살표</th></tr></thead><tbody>${FRAGS.map((f,i)=>`<tr><td>${i+1}</td><td class="code">${st.solved[f.id]?f.frag:'···'}</td><td>${st.solved[f.id]?rotTxt(f.rot):'?'}</td></tr>`).join('')}</tbody></table>
+  <div class="eng"><div class="eslots" id="esl">${[0,1,2,3,4].map(i=>`<button data-i="${i}" aria-pressed="${i===0}"><span>A</span><small>${i+1}번</small></button>`).join('')}</div>
+  <svg viewBox="-110 -110 220 220" aria-label="에니그마 원판"><circle r="104" fill="#0b2038" stroke="#2d5b8a" stroke-width="3"/><circle r="70" fill="#163a60" stroke="#2d5b8a" stroke-width="2"/>
+  <g class="rg" id="erg">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((L,i)=>{const a=i*Math.PI*2/26;return `<text x="${(Math.sin(a)*87).toFixed(1)}" y="${(-Math.cos(a)*87+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="800" fill="#f3f8ff" font-family="ui-monospace,monospace" transform="rotate(${(i*360/26).toFixed(2)} ${(Math.sin(a)*87).toFixed(1)} ${(-Math.cos(a)*87).toFixed(1)})">${L}</text>`}).join('')}</g>
+  <path d="M0 -104 L-9 -122 L9 -122Z" fill="#ff5a5f"/><text id="ecur" y="14" text-anchor="middle" font-size="44" font-weight="900" fill="#ffd166" font-family="ui-monospace,monospace">A</text></svg>
+  <div class="ebtn"><button class="ghost" id="eb">◀ 뒤로 1칸</button><button class="ghost" id="ef">앞으로 1칸 ▶</button></div></div>
+  <label for="dc" class="tag" style="display:block;margin-top:14px">해독한 이름 (원판 다섯 칸)</label>
+  <input id="dc" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="?????" readonly>
   <p class="tag" style="margin-top:14px">범인 지목</p>
   <div class="opts">${SUSPECTS.map(p=>`<button class="opt" data-k="${p.k}"><b>${p.ko}</b> · ${p.role}</button>`).join('')}</div>
   <div class="msg" id="m"></div>`);
   if($('mb'))$('mb').onclick=()=>{if(!helperFree){st.hints++;addPen(C.hintPen)}st.mr=1;save();finalDoor(s)};
+  /* 에니그마 원판: 칸마다 글자 위치(0~25)를 기억, 원판 회전은 누적 각도로 */
+  const EN=st.en&&st.en.length===5?st.en:[0,0,0,0,0];let ei=0;const turn=EN.map(v=>v);
+  const drawE=()=>{$('erg').style.transform=`rotate(${-turn[ei]*360/26}deg)`;$('ecur').textContent=String.fromCharCode(65+((EN[ei]%26)+26)%26);
+    sbox.querySelectorAll('#esl button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===ei);b.firstChild.textContent=String.fromCharCode(65+((EN[i]%26)+26)%26)});
+    $('dc').value=EN.map(v=>String.fromCharCode(65+((v%26)+26)%26)).join('');st.en=EN.map(v=>((v%26)+26)%26);save()};
+  sbox.querySelectorAll('#esl button').forEach(b=>b.onclick=()=>{ei=+b.dataset.i;$('erg').style.transition='none';drawE();void $('erg').getBoundingClientRect();$('erg').style.transition=''});
+  $('ef').onclick=()=>{EN[ei]++;turn[ei]++;drawE();if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.25,.05,'highpass',2500)};
+  $('eb').onclick=()=>{EN[ei]--;turn[ei]--;drawE();if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.25,.05,'highpass',2000)};
+  drawE();
   const m=$('m');
   sbox.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
-    if(norm($('dc').value)!==C.code){addPen(C.wrongPen);m.textContent='해독한 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';return shakeBox()}
+    if(norm($('dc').value)!==C.code){addPen(C.wrongPen);m.textContent='원판으로 푼 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';return shakeBox()}
     if(b.dataset.k===C.code){sndClear();st.end=Date.now();st.phase='clear';save();closeSheet();return render()}
     addPen(C.wrongPen);m.textContent='엉뚱한 사람에게 누명을 씌웠다! (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()});
 }
@@ -1452,7 +1482,7 @@ function certView(c,fromBox){
   show('page');clearInterval(liveT);
   const key=c.sid+'|'+c.lvl,cl=REC.claims[key];
   app.innerHTML=`${certHTML(c)}${fromBox?'':`<section class="card"><p class="tag">사건 해결</p><h2>${STORY.reveal.h}</h2>
-  <p>${storyMRNA().join(' ')} → <b>${C.code.split('').join(' ')}</b></p>
+  <p>${storyMRNA().join(' ')} → ${cipherOf().split('').join(' ')} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → <b>${C.code.split('').join(' ')}</b></p>
   <p class="mute">${STORY.reveal.p}</p></section>`}
   <section class="card"><p class="tag">랭킹 · ${LV[c.lvl]}</p><div id="rk"><p class="mute">랭킹을 불러오는 중…</p></div><button class="ghost" id="rkall" style="width:100%;margin-top:8px">전체 랭킹 보기</button></section>
   <section class="card"><p class="tag">스태프 전용 · 경품 지급</p>
