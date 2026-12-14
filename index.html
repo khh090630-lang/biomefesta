@@ -971,9 +971,10 @@ const hintLabel=()=>st.cp>0?`힌트권 사용 (무료 · ${st.cp}장 남음)`:`�
 /* 자리 정하기: 복도 중 미션·계단과 떨어진 곳에 무작위로 (참가자마다 다르고, 새로고침해도 유지) */
 function placeNPCs(){
   const ok=p=>p&&FLOORS[p.f]&&canStand(FLOORS[p.f],p.x,p.y);
-  if(st.npc&&SOLO.every(o=>ok(st.npc[o.id]))&&TALKS.every(t=>ok(st.npc[t.id])))return;
+  if(st.npcV===2&&st.npc&&SOLO.every(o=>ok(st.npc[o.id]))&&TALKS.every(t=>ok(st.npc[t.id])))return;
   const pts=[];
-  FLOORS.forEach((F,f)=>{for(const [x0,y0,w,h] of F.walk)for(let y=y0+14;y<y0+h-10;y+=16)for(let x=x0+14;x<x0+w-10;x+=16){
+  FLOORS.forEach((F,f)=>{const open=[...F.walk,...F.inner.filter(([a,b,w,h])=>SPOTS.some(s=>s.f===f&&s.x>=a&&s.x<=a+w&&s.y>=b&&s.y<=b+h)||F.rooms.some(([rx,ry,rw,rh,l])=>/홈베이스/.test(l)&&Math.abs(rx-a)<30&&Math.abs(ry-b)<30))];
+    for(const [x0,y0,w,h] of open)for(let y=y0+14;y<y0+h-10;y+=16)for(let x=x0+14;x<x0+w-10;x+=16){
     if(!canStand(F,x,y))continue;
     if(SPOTS.some(s=>s.f===f&&Math.hypot(s.x-x,s.y-y)<80))continue;
     if(F.stairs.some(s=>Math.hypot(s.x-x,s.y-y)<70||(s.land&&Math.hypot(s.land[0]-x,s.land[1]-y)<60)))continue;
@@ -983,10 +984,19 @@ function placeNPCs(){
     if(room&&![[-16,0],[16,0],[0,-14],[0,14]].every(([dx,dy])=>canStand(FLOORS[p.f],p.x+dx,p.y+dy)))continue;
     used.push(p);return {...p}}return {...pts[0]}};
   st.npc={};
-  const fl=[0,1,2].sort(()=>Math.random()-.5);
-  TALKS.forEach((t,i)=>st.npc[t.id]=pick(fl[i],1));
-  SOLO.forEach((o,i)=>st.npc[o.id]=pick(i<3?fl[i]:null));
-  save();
+  /* 미션 장소마다 한 무리씩: 장소에서 조금 떨어진 복도 (그 장소에 서면 화면 안에 보이는 거리) */
+  const room3=p=>[[-16,0],[16,0],[0,-14],[0,14]].every(([dx,dy])=>canStand(FLOORS[p.f],p.x+dx,p.y+dy));
+  const targets=SPOTS.slice().sort(()=>Math.random()-.5);
+  const nearSpot=(sp,needRoom)=>{const c=pts.filter(p=>p.f===sp.f&&Math.hypot(p.x-sp.x,p.y-sp.y)>=80&&Math.abs(p.x-sp.x)<=105&&p.y-sp.y>=-90&&p.y-sp.y<=150&&sameArea(p.f,[p.x,p.y],[sp.x,sp.y])&&!used.some(u=>u.f===p.f&&Math.hypot(u.x-p.x,u.y-p.y)<150)&&(!needRoom||room3(p)));
+    if(!c.length)return null;const q=c[Math.floor(Math.random()*c.length)];used.push(q);return {...q,near:sp.id}};
+  for(let tries=0;tries<8;tries++){
+    used.length=0;st.npc={};targets.sort(()=>Math.random()-.5);
+    let ti=0,all=true;const place=(needRoom)=>{while(ti<targets.length){const q=nearSpot(targets[ti++],needRoom);if(q)return q}all=false;return pick(null,needRoom)};
+    TALKS.forEach(t=>st.npc[t.id]=place(1));
+    SOLO.forEach(o=>st.npc[o.id]=place(0));
+    if(all)break;
+  }
+  st.npcV=2;save();
 }
 const NPCR={};
 function stepNPCs(dt){
@@ -996,7 +1006,7 @@ function stepNPCs(dt){
     let r=NPCR[o.id];if(!r||r.f!==h.f)r=NPCR[o.id]={f:h.f,x:h.x,y:h.y,tx:h.x,ty:h.y,wait:Math.random()*2,face:1};
     if(r.wait>0){r.wait-=dt;continue}
     const dx=r.tx-r.x,dy=r.ty-r.y,d=Math.hypot(dx,dy);
-    if(d<2){r.wait=1.5+Math.random()*3;for(let k=0;k<8;k++){const a=Math.random()*Math.PI*2,R=30+Math.random()*90,tx=h.x+Math.cos(a)*R,ty=h.y+Math.sin(a)*R;
+    if(d<2){r.wait=1.5+Math.random()*3;for(let k=0;k<8;k++){const a=Math.random()*Math.PI*2,R=20+Math.random()*45,tx=h.x+Math.cos(a)*R,ty=h.y+Math.sin(a)*R;
       if(canStand(F,tx,ty)&&reachLine(F,r.x,r.y,tx,ty)&&!SPOTS.some(s=>s.f===h.f&&Math.hypot(s.x-tx,s.y-ty)<50)){r.tx=tx;r.ty=ty;break}}continue}
     const sp=Math.min(d,26*dt);r.x+=dx/d*sp;r.y+=dy/d*sp;r.face=dx<0?-1:1;r.t=(r.t||0)+dt;
   }
