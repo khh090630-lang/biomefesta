@@ -159,32 +159,56 @@ th{color:var(--mute);font-weight:600}
 .rotc{margin:8px auto 0;width:max-content;max-width:100%;padding:6px 14px;border-radius:999px;border:1px dashed var(--gold);color:var(--gold);font-weight:800;font-size:15px}
 .rotc b{font-size:17px}
 .eng{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
-.eng svg{width:min(250px,70vw);height:auto;display:block}
+.eng svg{width:min(250px,60vw,26vh);height:auto;display:block}
 .eng .rg{transition:transform .22s ease}
 .eslots{display:flex;gap:6px;justify-content:center}
 .eslots button{width:46px;min-height:54px;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:800 22px ui-monospace,monospace;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .eslots button small{font-size:10px;color:var(--mute);font-family:"Gothic A1",sans-serif}
 .eslots button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,209,102,.35)}
-.ebtn{display:flex;gap:8px;width:100%}.ebtn button{flex:1;margin-top:0;min-height:48px;font-size:16px}
-/* ----- 가로 화면 (조이스틱으로 눕혀서 할 때) ----- */
-@media (orientation:landscape) and (max-height:600px){
-  #sheet{align-items:center}
-  #sbox{max-width:min(94vw,900px);max-height:100%;border-radius:16px;padding:12px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
-  #sbox h2{font-size:20px;margin:2px 0 6px}
-  #sbox p{margin:6px 0}
-  #sbox.split{width:100%;max-width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;border-radius:0;border:0}
-  #sbox.split .qa{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;flex:1;min-height:0}
-  #sbox.split .qL,#sbox.split .qR{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding-bottom:6px}
-  #sbox.split .qR{border-left:1px solid var(--line);padding-left:14px}
-  #sbox.split .qR .go{margin-top:8px}
-  #sbox.split #sx{margin-top:8px;min-height:40px}
-  #sbox.split .lts{gap:6px;margin-top:4px}
-  #sbox.split .lt{width:46px;height:48px;font-size:20px}
-  .eng svg{width:min(170px,42vh)}
-  .eslots button{width:40px;min-height:46px;font-size:19px}
-  #scare .pop{animation:popL .09s ease-out both,jit .06s linear .09s 18}
-  #scare .hand{width:min(40%,50vh)}
-}
+.erow{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}.erow>button{margin-top:0;min-width:64px;min-height:64px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:4px}.erow>button small{font-size:11px;color:var(--mute)}
+.opts.sus{grid-template-columns:1fr 1fr}.opts.sus .opt{padding:10px 8px;font-size:15px}
+/* ----- 화면 맞춤: 가로로 넓으면 두 칸, 넘치면 .fit 을 화면에 맞게 축소 ----- */
+.fit{transform-origin:0 0;display:flow-root}
+#sbox .fitwrap{overflow-x:hidden}
+.land #sheet{align-items:center}
+.land #sbox{max-width:min(96vw,1100px);max-height:96%;border-radius:16px;padding:12px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+.land #sbox h2{font-size:20px;margin:2px 0 6px}
+.land #sbox p{margin:6px 0}
+.land #sbox.split{width:100%;max-width:100%;height:100%;max-height:100%;overflow:hidden;display:flex;flex-direction:column;border-radius:0;border:0;padding-top:10px;padding-bottom:10px}
+.land #sbox.split .qa{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;flex:1;min-height:0;height:100%}
+.land #sbox.split .qL,.land #sbox.split .qR{overflow-y:auto;overflow-x:hidden;min-height:0;overscroll-behavior:contain}
+.land #sbox.split .qR{border-left:1px solid var(--line);padding-left:16px}
+.land #sbox.split .qR .go{margin-top:8px}
+.land #sbox.split #sx{margin-top:8px;min-height:40px}
+.land #sbox.split .lts{gap:6px;margin-top:4px}
+.land #sbox.split .lt{width:46px;height:48px;font-size:20px}
+.land #sbox.split .bogi{margin-top:0}
+/* 가로 두 칸: 그림(옛 문서·낱말 풀이)은 나란히, 칸 높이를 넘지 않게 */
+/* 그림 두 장 이상은 나란히 (눌러서 크게 보기) */
+.imgrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.imgrow>div{flex:1 1 0;min-width:0}
+.imgrow img{width:100%!important;max-width:100%!important;margin:2px 0 0!important}
+.imgrow .tag{margin:0 0 2px}
+.land #sbox.split .imgrow{justify-content:center}.land #sbox.split .imgrow>div{flex:0 1 auto}
+.land #sbox.split .imgrow img{width:auto!important;max-height:calc(100vh - 128px)}
+#sbox img{cursor:zoom-in}
+#zoom{position:fixed;inset:0;z-index:60;background:rgba(3,10,20,.94);display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out}
+#zoom img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+#zoom p{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#cfe3ff;font-size:13px;margin:0}
+.ctab{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin-top:6px}
+.ctab div{display:flex;gap:8px;align-items:baseline;padding:4px 8px;border-radius:8px;background:var(--deep)}
+.ctab .code{font-family:ui-monospace,monospace;font-weight:800;color:var(--mint)}
+.ctab b{color:var(--gold);min-width:12px}.ctab small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtab{display:grid;grid-template-columns:auto repeat(5,1fr);gap:4px;margin-top:6px;text-align:center;font-size:14px}
+.rtab>*{padding:5px 2px;border-radius:6px;background:var(--deep)}.rtab .h{background:none;color:var(--mute);font-size:12px}
+.rtab .code{font-family:ui-monospace,monospace;font-weight:800;color:var(--mint)}
+.land .eng svg{width:min(250px,34vh)}
+.land .eng{gap:4px;margin-top:4px}
+.land .eslots button{width:40px;min-height:46px;font-size:19px}
+.land #scare .pop{animation:popL .09s ease-out both,jit .06s linear .09s 18}
+.land #scare .hand{width:min(40%,50vh)}
+#sbox{max-height:99%}
+#sbox.tight{padding-top:12px;padding-bottom:14px}
 @keyframes popL{0%{transform:scale(1.45)}100%{transform:scale(1.04)}}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -433,7 +457,7 @@ function melody(c){
 }
 /* 모양-코돈 표 (모의고사 형식) */
 function shapeTable(rows){
-  let h='<p class="tag" style="margin-top:6px">아미노산과 코돈</p><table><thead><tr><th>아미노산</th><th>코돈</th><th>아미노산</th><th>코돈</th></tr></thead><tbody>';
+  let h='<!--T--><p class="tag" style="margin-top:6px">아미노산과 코돈</p><table><thead><tr><th>아미노산</th><th>코돈</th><th>아미노산</th><th>코돈</th></tr></thead><tbody>';
   for(let i=0;i<rows.length;i+=2)h+=`<tr><td>${shp(rows[i][0])}</td><td>${rows[i][1]}</td><td>${rows[i+1]?shp(rows[i+1][0]):''}</td><td>${rows[i+1]?rows[i+1][1]:''}</td></tr>`;
   return h+'</tbody></table>';
 }
@@ -1026,11 +1050,52 @@ function staffMenu(){
 }
 
 /* ===== 시트(팝업) ===== */
+/* ----- 화면 맞춤 ----- */
+function layoutMode(){const L=innerWidth>=innerHeight*1.15&&innerWidth>=600;document.documentElement.classList.toggle('land',L);return L}
+function fitOne(box,avail,minZ){
+  const f=box.querySelector(':scope > .fit');if(!f)return;
+  f.style.transform='';f.style.width='';f.style.marginBottom='';
+  if(avail<=0)return;let z=1;
+  for(let k=0;k<14;k++){
+    f.style.width=z<1?(100/z)+'%':'';f.style.transform=z<1?`scale(${z})`:'';
+    if(f.offsetHeight*z<=avail||z<=minZ)break;
+    z=Math.max(minZ,Math.min(z-.03,z*Math.sqrt(avail/(f.offsetHeight*z))))}
+  f.style.marginBottom=z<1?(-f.offsetHeight*(1-z))+'px':''}
+function fitSheet(){
+  if(sheet.hidden)return;const land=layoutMode(),cs=getComputedStyle(sbox),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+  const minZ=land?.55:.6;
+  if(sbox.classList.contains('split')&&land){sbox.querySelectorAll('.qL,.qR').forEach(c=>fitOne(c,c.clientHeight,minZ))}
+  else if(sbox.classList.contains('split')){sbox.querySelectorAll('.qL,.qR').forEach(c=>{const f=c.querySelector(':scope > .fit');if(f){f.style.transform='';f.style.width='';f.style.marginBottom=''}});
+    const qa=sbox.querySelector('.qa');qa.classList.add('fit');qa.style.transform='';sbox.classList.add('tight');
+    const p1=parseFloat(getComputedStyle(sbox).paddingTop)+parseFloat(getComputedStyle(sbox).paddingBottom);fitOne(sbox,sheet.clientHeight*.99-p1,minZ)}
+  else{sbox.classList.remove('tight');const p0=parseFloat(getComputedStyle(sbox).paddingTop)+parseFloat(getComputedStyle(sbox).paddingBottom);
+    if(!land&&sbox.scrollHeight>sheet.clientHeight*.9)sbox.classList.add('tight');
+    const p1=parseFloat(getComputedStyle(sbox).paddingTop)+parseFloat(getComputedStyle(sbox).paddingBottom);fitOne(sbox,sheet.clientHeight*(land?.96:.99)-p1,minZ)}}
+let fitW=innerWidth,fitH=innerHeight;
+addEventListener('resize',()=>{const w=innerWidth,h=innerHeight;
+  /* 키보드가 올라와 높이만 줄어든 경우는 다시 맞추지 않음 */
+  if(w===fitW&&h<fitH){fitH=h;return}fitW=w;fitH=h;layoutMode();fitSheet()});
+layoutMode();
+/* 같은 칸의 그림 2장 이상 → 나란히. 그림을 누르면 크게 */
+function groupImgs(){
+  sbox.querySelectorAll('.fit').forEach(f=>{
+    if(f.closest('.qR')&&sbox.classList.contains('split')&&document.documentElement.classList.contains('land'))return;
+    const imgs=[...f.querySelectorAll('img')].filter(im=>!im.closest('.imgrow'));if(imgs.length<2)return;
+    const row=document.createElement('div');row.className='imgrow';imgs[0].before(row);
+    imgs.forEach(im=>{const cell=document.createElement('div');const lab=im.previousElementSibling;
+      if(lab&&lab.classList&&lab.classList.contains('tag')&&!lab.querySelector('img'))cell.append(lab);cell.append(im);row.append(cell)})});
+  sbox.querySelectorAll('img').forEach(im=>im.onclick=()=>{const z=document.createElement('div');z.id='zoom';z.innerHTML=`<img src="${im.src}" alt="${im.alt}"><p>아무 곳이나 누르면 닫혀요</p>`;z.onclick=()=>z.remove();document.body.append(z)});
+}
 function openSheet(html,onClose){
   const X=`<button class="ghost" id="sx" style="width:100%;margin-top:14px">닫기</button>`,sp=html.includes('<!--R-->');
-  if(sp){const i=html.indexOf('<!--R-->');sbox.innerHTML=`<div class="qa"><div class="qL">${html.slice(0,i)}</div><div class="qR">${html.slice(i+8)}${X}</div></div>`}
-  else sbox.innerHTML=html+X;
+  layoutMode();
+  if(sp){const i=html.indexOf('<!--R-->');let L=html.slice(0,i),Rt=html.slice(i+8);
+    /* ㄱㄴㄷ 보기 상자부터는 답 칸으로: 왼쪽엔 장면·그림, 오른쪽엔 보기·버튼 */
+    let bi=L.lastIndexOf('<div class="bogi">');if(bi<0)bi=L.indexOf('<!--T-->');if(bi>0){Rt=L.slice(bi)+Rt;L=L.slice(0,bi)}
+    sbox.innerHTML=`<div class="qa"><div class="qL"><div class="fit">${L}</div></div><div class="qR"><div class="fit">${Rt}${X}</div></div></div>`}
+  else sbox.innerHTML=`<div class="fit">${html}${X}</div>`;
   sbox.classList.toggle('split',sp);sbox.scrollTop=0;
+  groupImgs();fitSheet();sbox.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',fitSheet,{once:true})});
   sheet.hidden=false;keys.clear();joyV.x=joyV.y=0;
   $('sx').onclick=()=>{closeSheet();onClose&&onClose()};
 }
@@ -1394,23 +1459,23 @@ function finalDoor(s){
   openSheet(`<p class="tag">최종 단계 · 해독</p><h2>닥터 K의 마지막 메시지</h2>
   <p class="mute">화면에 한 줄이 떴다. "운동장에 묻어 둔 내 글월을 따르라."</p>
   <details style="margin-top:6px"><summary class="tag" style="cursor:pointer">땅속의 글월 다시 보기</summary>${docImg('doc')}</details>
-  <p class="tag" style="margin-top:14px">모은 조각 (주형 가닥)</p>
-  <div class="seq" style="letter-spacing:.04em;font-size:clamp(14px,4.4vw,20px);white-space:nowrap;overflow-x:auto">3′- ${got.join(' ')} -5′</div>
+  <p class="tag" style="margin-top:10px">모은 조각 (주형 가닥 3′→5′)과 뒷면 화살표</p>
+  <div class="rtab"><span class="h">칸</span>${FRAGS.map((f,i)=>`<span class="h">${i+1}</span>`).join('')}<span class="h">조각</span>${FRAGS.map(f=>`<span class="code">${st.solved[f.id]?f.frag:'···'}</span>`).join('')}<span class="h">화살표</span>${FRAGS.map(f=>`<span>${st.solved[f.id]?(f.rot>0?'▶ '+f.rot:'◀ '+(-f.rot)):'?'}</span>`).join('')}</div>
   <div id="mr">${st.mr?`<p class="tag">mRNA (5′→3′)</p><div class="seq" style="letter-spacing:.04em;font-size:clamp(14px,4.4vw,20px);white-space:nowrap;overflow-x:auto">${mrna.join(' ')}</div>`:`<button class="ghost" id="mb" style="width:100%">전사 도우미 ${helperFree?'(BASIC 무료)':'(+'+C.hintPen+'초)'}</button>`}</div>
   <p class="tag" style="margin-top:14px">코돈표</p>
-  <table><thead><tr><th>코돈</th><th>아미노산</th><th>기호</th></tr></thead><tbody>${CODONS.map(([c,a,l])=>`<tr><td class="code">${c}</td><td>${a}</td><td><b>${l}</b></td></tr>`).join('')}</tbody></table>
+  <div class="ctab">${CODONS.map(([c,a,l])=>`<div><span class="code">${c}</span><b>${l}</b><small>${a}</small></div>`).join('')}</div>
   <!--R--><p class="tag" style="margin-top:0">에니그마 원판</p>
-  <p class="mute" style="font-size:14px">닥터 K는 이름을 한 번 더 숨겼다. 코돈표로 얻은 다섯 글자는 아직 암호다. 칸을 고르고, 그 글자의 조각 뒷면 화살표만큼 원판을 돌려라. 앞으로는 A→B 방향, 뒤로는 B→A 방향이다.</p>
-  <table><thead><tr><th>칸</th><th>조각</th><th>화살표</th></tr></thead><tbody>${FRAGS.map((f,i)=>`<tr><td>${i+1}</td><td class="code">${st.solved[f.id]?f.frag:'···'}</td><td>${st.solved[f.id]?rotTxt(f.rot):'?'}</td></tr>`).join('')}</tbody></table>
+  <p class="mute" style="font-size:14px">코돈표로 얻은 다섯 글자는 아직 암호다. 칸을 고르고, 조각 뒷면 화살표만큼 원판을 돌려라. (앞으로 A→B, 뒤로 B→A)</p>
+
   <div class="eng"><div class="eslots" id="esl">${[0,1,2,3,4].map(i=>`<button data-i="${i}" aria-pressed="${i===0}"><span>A</span><small>${i+1}번</small></button>`).join('')}</div>
+  <div class="erow"><button class="ghost" id="eb" aria-label="뒤로 1칸">◀<small>뒤로</small></button>
   <svg viewBox="-110 -110 220 220" aria-label="에니그마 원판"><circle r="104" fill="#0b2038" stroke="#2d5b8a" stroke-width="3"/><circle r="70" fill="#163a60" stroke="#2d5b8a" stroke-width="2"/>
   <g class="rg" id="erg">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((L,i)=>{const a=i*Math.PI*2/26;return `<text x="${(Math.sin(a)*87).toFixed(1)}" y="${(-Math.cos(a)*87+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="800" fill="#f3f8ff" font-family="ui-monospace,monospace" transform="rotate(${(i*360/26).toFixed(2)} ${(Math.sin(a)*87).toFixed(1)} ${(-Math.cos(a)*87).toFixed(1)})">${L}</text>`}).join('')}</g>
   <path d="M0 -104 L-9 -122 L9 -122Z" fill="#ff5a5f"/><text id="ecur" y="14" text-anchor="middle" font-size="44" font-weight="900" fill="#ffd166" font-family="ui-monospace,monospace">A</text></svg>
-  <div class="ebtn"><button class="ghost" id="eb">◀ 뒤로 1칸</button><button class="ghost" id="ef">앞으로 1칸 ▶</button></div></div>
-  <label for="dc" class="tag" style="display:block;margin-top:14px">해독한 이름 (원판 다섯 칸)</label>
-  <input id="dc" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="?????" readonly>
-  <p class="tag" style="margin-top:14px">범인 지목</p>
-  <div class="opts">${SUSPECTS.map(p=>`<button class="opt" data-k="${p.k}"><b>${p.ko}</b> · ${p.role}</button>`).join('')}</div>
+  <button class="ghost" id="ef" aria-label="앞으로 1칸">▶<small>앞으로</small></button></div></div>
+  <input id="dc" type="hidden">
+  <p class="tag" style="margin-top:10px">범인 지목 · 원판 다섯 칸이 가리키는 사람</p>
+  <div class="opts sus">${SUSPECTS.map(p=>`<button class="opt" data-k="${p.k}"><b>${p.ko}</b> · ${p.role}</button>`).join('')}</div>
   <div class="msg" id="m"></div>`);
   if($('mb'))$('mb').onclick=()=>{if(!helperFree){st.hints++;addPen(C.hintPen)}st.mr=1;save();finalDoor(s)};
   /* 에니그마 원판: 칸마다 글자 위치(0~25)를 기억, 원판 회전은 누적 각도로 */
@@ -2134,7 +2199,7 @@ function scare(kind,preview){
     [[8,18,-12,0],[46,34,10,330]].forEach(([l,tp,rot,d])=>setTimeout(()=>{const h=document.createElement('div');h.className='hand slam';h.style.left=l+'%';h.style.top=tp+'%';h.style.rotate=rot+'deg';h.innerHTML=FACE.hand;el.append(h);scareSound('thud');buzzV(90)},d));
     end(1900);return}
   /* 얼굴은 기다림 없이 그 순간 바로 화면 가득 */
-  hush(2600);const fc=FACE_N[kind].cloneNode(true);fc.setAttribute('preserveAspectRatio',innerWidth>innerHeight?'xMidYMid meet':'xMidYMid slice');el.append(fc);el.firstChild.classList.add('pop');el.classList.add('flash');
+  hush(2600);const fc=FACE_N[kind].cloneNode(true);fc.setAttribute('preserveAspectRatio',layoutMode()||innerWidth>innerHeight?'xMidYMid meet':'xMidYMid slice');el.append(fc);el.firstChild.classList.add('pop');el.classList.add('flash');
   scareSound(kind==='ghost'?'ghost':'scream');if(kind==='portrait')scareSound('piano');buzzV([70,30,280]);end(1500);
 }
 /* 오답: 화면 위에서 피가 흘러내림 */
