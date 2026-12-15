@@ -1130,7 +1130,11 @@ const nextStep=()=>STEPS.find(s=>!st.solved[s.id]);
 const lvName=()=>st.lvl==='adv'?'ADVANCED':'BASIC';
 /* 학번 첫 자리 1 → BASIC, 2 → ADVANCED 먼저. 그 과정 수료증을 받으면 다른 과정도 열림 (그 밖의 학번은 자유) */
 const homeLvl=d=>/^1\d{3,4}$/.test(d||'')?'basic':/^2\d{3,4}$/.test(d||'')?'adv':null;
-const lvlLocked=(d,l)=>{const h=homeLvl(d);return !!h&&l!==h&&!REC.certs.some(c=>c.sid===d&&c.lvl===h)};
+/* 수료증은 구글 시트 기록으로 확인 (다른 기기에서 받은 수료증도 인정). 시트에 연결할 수 없을 때만 이 기기의 기록으로 판단 */
+const CERTOK={};
+const lvlLocked=(d,l)=>{const h=homeLvl(d);if(!h||l===h)return false;if(REC.certs.some(c=>c.sid===d&&c.lvl===h))return false;return CERTOK[d+'|'+h]!==true};
+async function checkCertRemote(d){const h=homeLvl(d);if(!h||!C.sheet)return;const k=d+'|'+h;if(CERTOK[k]===true||CERTOK[k]==='wait')return;
+  CERTOK[k]='wait';try{const r=await api({type:'rank',lvl:LV[h],sid:d});CERTOK[k]=!!(r&&r.ok&&r.me)}catch(e){CERTOK[k]=false}}
 
 function tick(){
   if(!st.start){clock.textContent='00:00';return}
@@ -1206,8 +1210,9 @@ function intro(){
   const mark=()=>{const d=sid.value.trim(),h=homeLvl(d);if(h&&lvlLocked(d,lvl))lvl=h;
     app.querySelectorAll('.lvl').forEach(b=>{const lk=lvlLocked(d,b.dataset.l);b.setAttribute('aria-pressed',b.dataset.l===lvl);b.classList.toggle('lk',lk);
       let t=b.querySelector('.lkt');if(lk&&!t){t=document.createElement('em');t.className='lkt';b.append(t)}if(t){t.hidden=!lk;t.textContent=`🔒 ${h==='basic'?'BASIC':'ADVANCED'} 수료증을 받으면 열려요`}})};
-  mark();sid.addEventListener('input',mark);
-  app.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{const d=sid.value.trim();if(lvlLocked(d,b.dataset.l)){const m=$('m');m.className='msg bad';m.textContent=`${d[0]}학년은 먼저 ${homeLvl(d)==='basic'?'BASIC':'ADVANCED'}에 도전해요. 수료증을 받으면 다른 과정도 열려요.`;return}lvl=b.dataset.l;$('m').textContent='';mark()});
+  let ckT=0;mark();sid.addEventListener('input',()=>{mark();clearTimeout(ckT);const d=sid.value.trim();if(/^\d{4,5}$/.test(d))ckT=setTimeout(()=>checkCertRemote(d).then(mark),350)});
+  if(/^\d{4,5}$/.test(sid.value.trim()))checkCertRemote(sid.value.trim()).then(mark);
+  app.querySelectorAll('.lvl').forEach(b=>b.onclick=async()=>{const d=sid.value.trim();if(lvlLocked(d,b.dataset.l)&&/^\d{4,5}$/.test(d)){$('m').className='msg';$('m').textContent='수료증 기록을 확인하는 중…';delete CERTOK[d+'|'+homeLvl(d)];await checkCertRemote(d);$('m').textContent=''}if(lvlLocked(d,b.dataset.l)){const m=$('m');m.className='msg bad';m.textContent=`${d[0]}학년은 먼저 ${homeLvl(d)==='basic'?'BASIC':'ADVANCED'}에 도전해요. 수료증을 받으면 다른 과정도 열려요.`;return}lvl=b.dataset.l;$('m').textContent='';mark()});
   $('go').onclick=()=>{
     const v=nm.value.trim(),d=sid.value.trim(),m=$('m');m.className='msg bad';
     if(!/^\d{4,5}$/.test(d)){m.textContent='학번을 숫자 4~5자리로 입력해 주세요. (예: 10203)';return sid.focus()}
@@ -3664,7 +3669,7 @@ function truthLock(c,tries){
   st.trq=st.trq!=null&&P[st.trq]?st.trq:Math.floor(Math.random()*P.length);save();const q=P[st.trq];
   openSheet(`<p class="tag">닥터 K의 서버 · 🔒 의뢰서 (잠김)</p><h2>마지막 실험 기록</h2>
   <p class="mute">화면에 경고창이 뜬다. <b>"이 파일은 나의 마지막 기록을 올바르게 읽어 낸 사람에게만 열린다. 남은 시도 ${2-tries}회. 실패하면 이 백업은 스스로 지워진다."</b></p>
-  <p class="tag" style="margin-top:12px">잠금 문제 · ${q.t}</p><div>${qText(q)}</div><!--R-->
+  <p class="tag" style="margin-top:12px">잠금 문제 · ${q.t}</p>${qText(q)}<!--R-->
   ${pickHTML(q)}<div class="msg" id="m"></div>`);
   bindPick(q,()=>{$('m').textContent='🔓 잠금 해제!';$('m').className='msg ok';tutDing();setTimeout(()=>{closeSheet();truthEnding(c)},700)},
     ()=>{sndWrong();shakeBox();if(tries+1>=2){st.trq=null;save();
