@@ -2633,7 +2633,7 @@ const SLOW=1.12; /* 전체 템포: 1보다 크면 느려짐 */
 const shufIdx=()=>SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);
 const mf=m=>440*Math.pow(2,(m-69)/12);
 /* 조율이 다 나간 낡은 피아노: 건반마다 음이 제멋대로 틀어져 있고, 줄끼리도 어긋나 웅웅 맥놀이가 생김 */
-const PTUNE={};const ptune=m=>{if(PTUNE[m])return PTUNE[m];const R=Math.random;return PTUNE[m]={c:(R()-.5)*160+(R()<.22?(R()<.5?-1:1)*(80+R()*60):0)+(m%3?-20:15),sp:18+R()*34,dead:R()<.14}};
+const PTUNE={};const ptune=m=>{if(PTUNE[m])return PTUNE[m];const R=Math.random;return PTUNE[m]={c:(R()-.5)*160+(R()<.22?(R()<.5?-1:1)*(80+R()*60):0)+(m%3?-20:15),sp:18+R()*34,dead:false}};
 function boxNote(m,t){
   const ac=SND.ac,T=ptune(m),f=mf(m)*Math.pow(2,T.c/1200),out=SND.bgm,v=T.dead?.35:1,dur=T.dead?.5:3.4;
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(T.dead?900:3200,t);lp.frequency.exponentialRampToValueAtTime(700,t+1.6);lp.connect(out);
