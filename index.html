@@ -2818,6 +2818,7 @@ function scare(kind,preview){
   scareSound(kind==='ghost'?'ghost':'scream');if(kind==='portrait')scareSound('piano');buzzV([70,30,280]);end(1500);
 }
 /* 오답: 화면 위에서 피가 흘러내림 */
+function dripsOff(){const el=$('drip');if(!el)return;clearTimeout(drips.t);el.hidden=true;el.className=''}
 function drips(){const el=$('drip');clearTimeout(drips.t);el.className='';const R=Math.random;let h='';
   for(let i=0;i<14;i++){const x=R()*400,w=4+R()*10,l=40+R()*260,dl=R()*.5;h+=`<g class="d" style="animation-delay:${dl.toFixed(2)}s"><rect x="${x}" y="0" width="${w}" height="${l}" rx="${w/2}" fill="#8e0a12"/><circle cx="${x+w/2}" cy="${l}" r="${w*.75}" fill="#8e0a12"/></g>`}
   el.innerHTML=`<svg viewBox="0 0 400 400" preserveAspectRatio="none"><rect width="400" height="10" fill="#8e0a12"/>${h}</svg>`;el.hidden=false;
@@ -3337,7 +3338,7 @@ let CUT=null;
 function cutScript(id){id=id||(OV&&OV.story)||Object.keys(STORIES).find(k=>STORIES[k]===STORY)||'grace';const S=STORIES[id]||STORIES.grace,c=CUTS[id]||CUTS.grace,who=(S.sus.find(p=>p.k===S.code)||{ko:'범인'}).ko,fr=FRAGS.map(f=>(S.spots[f.id]&&S.spots[f.id].frag)||f.frag);
   return [['key',c.key],['tea',c.tea],['clue',c.clue],['trace','그리고 오늘 밤, 한 수사관이 단백질이 만들어지는 길을 따라 그 이름에 닿았다.'],['turn',`${who}: "${c.line}"`],['stamp','사건 종결. 닥터 K가 DNA 속에 남긴 이름이 진실을 밝혔다.']].map(([k,t])=>({k,t,look:c.look,fr}))}
 function playCut(scenes,done,opt){
-  opt=opt||{};const el=$('cut'),cc=$('ccv'),tx=$('ctx');el.hidden=false;try{clearTimeout(drips.t);$('drip').className=''}catch(e){};el.classList.toggle('bad',!!opt.bad);$('cskip').hidden=!!opt.bad;$('chint').hidden=!!opt.bad;
+  opt=opt||{};const el=$('cut'),cc=$('ccv'),tx=$('ctx');el.hidden=false;dripsOff();el.classList.toggle('bad',!!opt.bad);$('cskip').hidden=!!opt.bad;$('chint').hidden=!!opt.bad;
   CUT={scenes,i:-1,done,t0:0,ch:0,bad:!!opt.bad,pause:!!opt.pause};hush(600000);$('ctl').textContent=opt.title||'';$('ctl').hidden=!opt.title;if(opt.pause&&st.start&&!st.end&&!st.pz0){st.pz0=Date.now();save()}
   const next=()=>{CUT.i++;if(CUT.i>=CUT.scenes.length)return endCut();CUT.t0=performance.now();CUT.ch=0;tx.textContent='';cutSound(CUT.scenes[CUT.i].k)};
   CUT.next=next;
@@ -3662,7 +3663,7 @@ function truthEnding(c,again){
    {k:'gold',t:'진실 규명. 닥터 K가 남긴 마지막 실험은, 그를 죽인 진짜 이유까지 밝혀냈다.',look}];
   playCut(sc,()=>{
     if(!again){st.truth=2;st.trq=null;award('truth');const r=REC.certs.find(x=>x.no===c.no);if(r){r.truth=1;r.bd=[...new Set([...(r.bd||[]),'truth'])];saveRec();c=r}save()}
-    try{clearTimeout(drips.t);$('drip').className=''}catch(e){}certView(c,false)},{title:'숨겨진 챕터 · 의뢰서'});
+    dripsOff();certView(c,false)},{title:'숨겨진 챕터 · 의뢰서'});
 }
 
 /* ===== 시작 ===== */
