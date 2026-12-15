@@ -2606,19 +2606,19 @@ const SLOW=1.12; /* 전체 템포: 1보다 크면 느려짐 */
 const shufIdx=()=>SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);
 const mf=m=>440*Math.pow(2,(m-69)/12);
 /* 조율이 다 나간 낡은 피아노: 건반마다 음이 제멋대로 틀어져 있고, 줄끼리도 어긋나 웅웅 맥놀이가 생김 */
-const PTUNE={};const ptune=m=>PTUNE[m]||(PTUNE[m]={c:(Math.random()-.5)*70+(m%3?-12:9),sp:6+Math.random()*16,dead:Math.random()<.09});
+const PTUNE={};const ptune=m=>{if(PTUNE[m])return PTUNE[m];const R=Math.random;return PTUNE[m]={c:(R()-.5)*160+(R()<.22?(R()<.5?-1:1)*(80+R()*60):0)+(m%3?-20:15),sp:18+R()*34,dead:R()<.14}};
 function boxNote(m,t){
   const ac=SND.ac,T=ptune(m),f=mf(m)*Math.pow(2,T.c/1200),out=SND.bgm,v=T.dead?.35:1,dur=T.dead?.5:3.4;
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(T.dead?900:3200,t);lp.frequency.exponentialRampToValueAtTime(700,t+1.6);lp.connect(out);
   if(SND.rev){const sg=ac.createGain();sg.gain.value=.35;lp.connect(sg);sg.connect(SND.rev)}
   /* 같은 음의 줄 두 가닥 (서로 어긋남) */
-  [-T.sp/2,T.sp/2].forEach(d=>{const o=osc('triangle',f,t,dur,.05*v,dur*.85,lp,.003);o.detune.setValueAtTime(d,t);if(Math.random()<.15)o.detune.linearRampToValueAtTime(d-35,t+2)});
+  [-T.sp/2,T.sp/2,T.sp*1.4].forEach((d,i)=>{const o=osc('triangle',f,t,dur,(i<2?.045:.022)*v,dur*.85,lp,.003);o.detune.setValueAtTime(d+(Math.random()-.5)*18,t);if(Math.random()<.35)o.detune.linearRampToValueAtTime(d-(40+Math.random()*70),t+1.8+Math.random())});
   /* 배음: 살짝 어긋난(비조화) 배음일수록 빨리 사라짐 */
   [[2,.022],[3,.012],[4.2,.006]].forEach(([h,a])=>osc('sine',f*h*Math.sqrt(1+.0006*h*h),t,dur*.55/h*2,a*v,dur*.4/h*2,lp,.002));
   /* 해머가 줄을 때리는 소리 */
   noiseHit(t,.035*v,.025,'bandpass',Math.min(4000,f*3),1.5,lp);
   /* 가끔 옆 건반이 같이 눌린 듯한 불협화음 */
-  if(Math.random()<.07){const o=osc('triangle',f*Math.pow(2,(Math.random()<.5?1:-1)/12),t+.02,1.6,.018,1.4,lp,.004);o.detune.setValueAtTime((Math.random()-.5)*40,t)}
+  if(Math.random()<.18){const o=osc('triangle',f*Math.pow(2,(Math.random()<.5?1:-1)/12),t+.02,1.8,.022,1.5,lp,.004);o.detune.setValueAtTime((Math.random()-.5)*60,t)}
 }
 function bgmTick(){
   const ac=SND.ac;if(!ac||ac.state!=='running')return;
