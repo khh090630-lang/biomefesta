@@ -117,6 +117,28 @@ th{color:var(--mute);font-weight:600}
 #fsb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:18px;padding:0 10px;margin-top:6px}
 #sndb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:17px;padding:0 10px;margin-top:6px}
 #mapb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:14px;padding:0 12px;margin-top:6px}
+#nbb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--gold);color:var(--gold);font-size:14px;padding:0 12px;margin-top:6px}
+#toast{position:absolute;left:50%;top:58px;transform:translate(-50%,-30px);opacity:0;display:flex;gap:10px;align-items:center;background:rgba(11,32,56,.96);border:2px solid var(--gold);border-radius:16px;padding:8px 14px;z-index:30;pointer-events:none;transition:transform .35s,opacity .35s;max-width:88vw}
+#toast.in{transform:translate(-50%,0);opacity:1}
+#toast>span{font-size:34px}#toast small{display:block;color:var(--gold);font-weight:800;font-size:12px}#toast b{display:block;font-size:16px}#toast em{display:block;font-style:normal;color:var(--mute);font-size:12px}
+.nbtab{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 10px}.nbtab button{flex:1 1 30%;min-height:36px;font-size:13px;padding:0 6px;background:transparent;border:1px solid var(--line);color:var(--mute)}
+.nbtab button.on{border-color:var(--gold);color:var(--gold);background:rgba(255,209,102,.1)}
+.nblog>div{border-left:3px solid var(--mint);padding:2px 0 2px 10px;margin:8px 0}.nblog>div p{margin:4px 0;font-size:14px;color:var(--mute)}.nblog .lk{border-color:var(--line);opacity:.6}
+.nbsus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nbs{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px;background:var(--deep);border:2px solid var(--line);border-radius:12px;min-height:120px;position:relative}
+.nbs i{position:absolute;right:8px;top:6px;font-style:normal;font-size:20px}.nbs b{font-size:17px}.nbs small{color:var(--mint);font-size:12px}.nbs span{font-size:12px;color:var(--mute);font-weight:600;line-height:1.35}.nbs em{font-style:normal;font-size:11px;color:var(--gold);margin-top:4px}
+.nbbd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nbbd>div{border:1px solid var(--line);border-radius:12px;padding:8px;opacity:.45;filter:grayscale(1)}
+.nbbd>div.on{opacity:1;filter:none;border-color:var(--gold)}.nbbd span{font-size:26px}.nbbd b{display:block;font-size:14px}.nbbd small{display:block;font-size:12px;color:var(--mute)}
+.nbart{font-size:13px}.nbart .bogi{display:none}
+.rtab.nb{grid-template-columns:auto repeat(5,1fr)}
+.rbd{color:var(--gold);font-weight:800}
+#cut{position:fixed;inset:0;z-index:1000;background:#000;cursor:pointer;-webkit-user-select:none;user-select:none}
+#ccv{position:absolute;inset:0;width:100%;height:100%}
+#ctx{position:absolute;left:6%;right:6%;bottom:13%;margin:0;color:#f3f8ff;font-size:clamp(16px,4.4vw,22px);font-weight:700;line-height:1.6;text-align:center;text-shadow:0 2px 6px #000;min-height:3.2em}
+#cut.bad #ctx{color:#ff9aa2}
+#chint{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:rgba(255,255,255,.4);font-size:12px}
+#cskip{position:absolute;right:14px;top:14px;min-height:38px;font-size:13px;background:rgba(255,255,255,.08);color:#cfe3ff;border:1px solid rgba(255,255,255,.25);padding:0 12px}
+.land #ctx{bottom:16%;font-size:18px}
 #joy{position:absolute;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(11,32,56,.35);border:2px solid rgba(255,255,255,.7);touch-action:none;pointer-events:none;opacity:.5;transition:opacity .2s}
 #joy.on{opacity:1;transition:none}
 /* 왼쪽 아래 어디를 눌러도 그 자리에 조이스틱이 생긴다 */
@@ -131,12 +153,13 @@ th{color:var(--mute);font-weight:600}
   <div id="joyzone" aria-hidden="true"></div>
   <div class="hud">
     <div><div class="pill" id="fl">1층</div><button id="mapb">미션 목록</button></div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end"><div class="pill" id="bag"></div><div style="display:flex;gap:6px"><button id="sndb" aria-pressed="true" aria-label="소리 끄기">🔊</button><button id="fsb" aria-label="전체화면" hidden>⛶</button></div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end"><div class="pill" id="bag"></div><div style="display:flex;gap:6px"><button id="nbb" aria-label="증거 수첩">📓 수첩</button><button id="sndb" aria-pressed="true" aria-label="소리 끄기">🔊</button><button id="fsb" aria-label="전체화면" hidden>⛶</button></div></div>
   </div>
   <button id="navb" aria-pressed="true">내비</button>
   <div id="tip" hidden></div>
   <div id="joy" aria-label="이동 조이스틱"><div id="knob"></div></div>
   <button id="act" hidden>조사하기</button>
+  <div id="toast" hidden role="status" aria-live="polite"></div>
   <button id="tskip" hidden>훈련 건너뛰기</button>
   <div id="coach" hidden></div>
   <div id="tfinger" hidden aria-hidden="true">👆</div>
@@ -895,7 +918,7 @@ QS.adv.arts.push(
 const $=id=>document.getElementById(id);
 const app=$('app'),page=$('page'),stageEl=$('stage'),cv=$('cv'),ctx=cv.getContext('2d'),clock=$('clock'),sheet=$('sheet'),sbox=$('sbox');
 let st={};
-const blank=()=>({phase:'intro',sid:'',certNo:'',name:'',lvl:'basic',start:0,end:0,pen:0,hints:0,used:{},solved:{},site:{},card:0,f:2,x:1005,y:250,fin:[],fl:null,claimed:0,lastOk:0,mr:0,qv:{},cp:0,met:{},talk:{},npc:null});
+const blank=()=>({wr:0,ws:{},bd:{},mark:{},phase:'intro',sid:'',certNo:'',name:'',lvl:'basic',start:0,end:0,pen:0,hints:0,used:{},solved:{},site:{},card:0,f:2,x:1005,y:250,fin:[],fl:null,claimed:0,lastOk:0,mr:0,qv:{},cp:0,met:{},talk:{},npc:null});
 /* 수료증·지급 기록: 진행 상황과 따로 저장 (개인 초기화로 지워지지 않음) */
 const RK='biome-records-v1';let REC={certs:[],claims:{}};
 try{REC=Object.assign({certs:[],claims:{}},JSON.parse(localStorage.getItem(RK))||{})}catch(e){}
@@ -937,7 +960,7 @@ async function api(payload){
 }
 function syncCert(c){
   if(!C.sheet||c.synced)return;
-  api({type:'cert',no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],secs:c.secs,time:mmss(c.secs),tier:c.tier,hints:c.hints,site:c.site,at:new Date(c.at).toLocaleString('ko-KR')})
+  api({type:'cert',no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],secs:c.secs,time:mmss(c.secs),tier:c.tier,hints:c.hints,site:c.site,at:new Date(c.at).toLocaleString('ko-KR'),bd:(c.bd||[]).length,bdl:(c.bd||[]).map(i=>BDG[i]?BDG[i].ic:'').join('')})
    .then(r=>{if(r&&r.ok){c.synced=1;saveRec()}}).catch(()=>{});
 }
 const save=()=>{try{localStorage.setItem(C.key,JSON.stringify(st))}catch(e){}};
@@ -1029,7 +1052,7 @@ function intro(){
     const v=nm.value.trim(),d=sid.value.trim(),m=$('m');m.className='msg bad';
     if(!/^\d{4,5}$/.test(d)){m.textContent='학번을 숫자 4~5자리로 입력해 주세요. (예: 10203)';return sid.focus()}
     if(v.length<2){m.textContent='이름을 입력해 주세요.';return nm.focus()}
-    const ns=$('ns').checked;sndInit();goFS();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.noScare=ns;st.start=Date.now();st.phase='play';save();render();
+    const ns=$('ns').checked;sndInit();goFS();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.noScare=ns;st.ns1=ns?1:0;st.start=Date.now();st.phase='play';save();render();
     tutBegin();
   };
   $('staff').onclick=staffMenu;$('box').onclick=()=>certBox(sid.value.trim());$('rank').onclick=rankingView;
@@ -1247,7 +1270,7 @@ layoutMode();
 function groupImgs(){
   sbox.querySelectorAll('.fit').forEach(f=>{
     if(f.closest('.qR')&&sbox.classList.contains('split')&&document.documentElement.classList.contains('land'))return;
-    const imgs=[...f.querySelectorAll('img')].filter(im=>!im.closest('.imgrow'));if(imgs.length<2)return;
+    const imgs=[...f.querySelectorAll('img')].filter(im=>!im.closest('.imgrow')&&!im.closest('details'));if(imgs.length<2)return;
     const row=document.createElement('div');row.className='imgrow';const l0=imgs[0].previousElementSibling;(l0&&l0.classList.contains('tag')&&!l0.querySelector('img')?l0:imgs[0]).before(row);
     imgs.forEach(im=>{const cell=document.createElement('div');const lab=im.previousElementSibling;
       if(lab&&lab.classList&&lab.classList.contains('tag')&&!lab.querySelector('img'))cell.append(lab);cell.append(im);row.append(cell)})});
@@ -1290,7 +1313,7 @@ function missionList(){
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
   <button class="ghost" id="nsx" style="width:100%;margin-top:6px">${st.noScare?'깜놀(점프스케어) 다시 켜기':'깜놀(점프스케어) 끄기'}</button>
   <button class="ghost" id="rsx" style="width:100%;margin-top:6px;border-color:var(--coral);color:var(--coral)">진행 초기화</button>`);
-  $('rsx').onclick=resetAsk;$('nsx').onclick=()=>{st.noScare=!st.noScare;save();missionList()};
+  $('rsx').onclick=resetAsk;$('nsx').onclick=()=>{st.noScare=!st.noScare;if(st.noScare)st.ns1=1;save();missionList()};
 }
 function resetAsk(){
   openSheet(`<p class="tag">진행 초기화</p><h2>처음부터 다시 할까요?</h2>
@@ -1299,7 +1322,7 @@ function resetAsk(){
   <button class="go" id="rsy" style="background:var(--coral);color:#fff">초기화하기</button>`);
   $('rsy').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();render()};
 }
-$('mapb').onclick=missionList;
+$('mapb').onclick=missionList;$('nbb').onclick=()=>notebook();
 
 /* ===== 미션 장소 상호작용 ===== */
 /* ===== 사상가 NPC (과학 윤리) =====
@@ -1468,7 +1491,7 @@ function npcTalk(id){
     <div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${o.opts[i]}</button>`).join('')}</div><div class="msg" id="m"></div>
     <p class="mute" style="font-size:13px">맞히면 힌트권(벌점 없이 힌트 보기)을 받는다. 지니고 다닐 수 있는 힌트권은 ${CP_MAX}장까지.</p>`);
   sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-    const good=b.dataset.i==='0';st.met[id]=good?1:2;if(good)st.cp=Math.min(CP_MAX,(st.cp||0)+1);save();bag();
+    const good=b.dataset.i==='0';st.met[id]=good?1:2;if(good)st.cp=Math.min(CP_MAX,(st.cp||0)+1);save();bag();setTimeout(checkBadges,600);
     openSheet(`${head}<h2 style="color:${good?'var(--mint)':'var(--coral)'}">${good?'바로 그거라네!':'흠, 나는 그렇게 생각하지 않네.'}</h2>
       <div class="site"><b>${T.ko}의 생각</b><p style="margin:6px 0">${o.opts[0]}</p><p class="mute" style="margin:0">${o.why}</p></div>
       <p>${good?`<b>힌트권 1장</b>을 받았다. (지금 ${st.cp}장)`:'힌트권은 받지 못했다.'}</p><p class="mute">만난 사상가 ${thinkersMet()} / ${THINKER_TOTAL}명</p>`);
@@ -1514,7 +1537,7 @@ function joinTalk(id){
   };
   const finish=()=>{
     const ok=res.filter(Boolean).length,all=ok===t.lines.length;
-    st.talk[id]={ok,res};if(all)st.cp=Math.min(CP_MAX,(st.cp||0)+1);save();bag();
+    st.talk[id]={ok,res};if(all)st.cp=Math.min(CP_MAX,(st.cp||0)+1);save();bag();setTimeout(checkBadges,600);
     openSheet(`${head}<h2 style="color:${all?'var(--mint)':'var(--gold)'}">${all?'완벽하게 대화를 따라갔다!':`${ok} / ${t.lines.length} 맞힘`}</h2>
       ${venn(t,res)}<p>${all?`<b>힌트권 1장</b>을 받았다. (지금 ${st.cp}장)`:'모두 맞혀야 힌트권을 받는다. 대화는 한 번만 끼어들 수 있다.'}</p><p class="mute">만난 사상가 ${thinkersMet()} / ${THINKER_TOTAL}명</p>`);
   };
@@ -1553,7 +1576,7 @@ function openSpot(s){
   <div class="msg" id="m"></div>
   ${used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}`);
   const m=$('m');
-  const wrong=()=>{addPen(C.wrongPen);m.textContent='틀렸다! 노트 글씨가 더 번졌다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()};
+  const wrong=()=>{addWrong(s.id);m.textContent='틀렸다! 노트 글씨가 더 번졌다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()};
   const right=()=>{st.solved[s.id]=1;save();bag();solvedView(s,true)};
   if($('hb'))$('hb').onclick=()=>{st.used[s.id]=1;st.hints++;payHint();openSpot(s)};
   if(isPick(q))bindPick(q,right,wrong,t=>{m.textContent=t;m.className='msg'});
@@ -1573,11 +1596,11 @@ function siteBlock(s,label){
 function bindSite(s,after){
   const b=$('sb');if(!b)return;
   b.onclick=()=>{
-    if(norm($('sc').value)===C.site[s.id]){st.site[s.id]=1;if(s.kind!=='card')addPen(-C.siteBonus);save();after()}
+    if(norm($('sc').value)===C.site[s.id]){st.site[s.id]=1;if(s.kind!=='card')addPen(-C.siteBonus);save();after();setTimeout(checkBadges,400)}
     else{$('sm').textContent='코드가 맞지 않는다. 실제 장소의 포스터를 확인하자.';$('sm').className='msg bad';shakeBox()}
   };
 }
-function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(fresh){sndRight();if(s.id==='health')scareLater('ghost',450);if(s.id==='arts')scareLater('portrait',450)}
+function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(fresh){setTimeout(checkBadges,1500);sndRight();if(s.id==='health')scareLater('ghost',450);if(s.id==='arts')scareLater('portrait',450)}
   const nx=nextStep();
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':s.art?(pd?'엽서의 비밀을 읽었다':'악보를 해독했다'):'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
   ${s.frag?`<div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">${s.frag}</span></div>
@@ -1617,7 +1640,7 @@ function finalDoor(s){
     <div class="msg" id="m"></div>
     ${used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}`);
     if($('hb'))$('hb').onclick=()=>{st.used.door=1;st.hints++;payHint();finalDoor(s)};
-    const ok=()=>{st.lastOk=1;save();finalDoor(s)},bad=()=>{addPen(C.wrongPen);$('m').textContent='틀렸다! (+'+C.wrongPen+'초)';$('m').className='msg bad';shakeBox()};
+    const ok=()=>{st.lastOk=1;save();finalDoor(s)},bad=()=>{addWrong('door');$('m').textContent='틀렸다! (+'+C.wrongPen+'초)';$('m').className='msg bad';shakeBox()};
     if(isPick(q))bindPick(q,ok,bad,t=>{$('m').textContent=t;$('m').className='msg'});
     else sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.o===q.ans?ok():bad());
     return;
@@ -1658,9 +1681,10 @@ function finalDoor(s){
   drawE();
   const m=$('m');
   sbox.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
-    if(norm($('dc').value)!==C.code){addPen(C.wrongPen);m.textContent='원판으로 푼 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';return shakeBox()}
-    if(b.dataset.k===C.code){sndClear();st.end=Date.now();st.phase='clear';save();closeSheet();return render()}
-    addPen(C.wrongPen);m.textContent='엉뚱한 사람에게 누명을 씌웠다! (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()});
+    if(norm($('dc').value)!==C.code){addWrong('dc');m.textContent='원판으로 푼 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';return shakeBox()}
+    if(b.dataset.k===C.code){st.end=Date.now();checkBadges(true);save();closeSheet();
+      return playCut(cutScript(),()=>{sndClear();st.phase='clear';save();render()})}
+    addWrong('sus');save();badEnding(()=>{m.textContent='엉뚱한 사람에게 누명을 씌웠다! 진범은 아직 이 학교에 있다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()})});
 }
 
 function stairsMenu(cur){
@@ -1678,7 +1702,7 @@ let liveT=0;
 function issueCert(){
   if(st.certNo)return REC.certs.find(c=>c.no===st.certNo);
   const n=secs(),at=Date.now();let h=7;for(const ch of `${st.sid}|${st.lvl}|${n}|${at}|${st.name}`)h=Math.imul(31,h)+ch.charCodeAt(0)|0;
-  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tier(n),hints:st.hints,site:Object.keys(st.site).filter(k=>k!=='card').length,eth:thinkersMet(),lim:(C.tiers[st.lvl].find(t=>n<=t[0])||[])[0]||0,at};
+  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tier(n),hints:st.hints,site:Object.keys(st.site).filter(k=>k!=='card').length,eth:thinkersMet(),bd:myBadges().map(b=>b.id),lim:(C.tiers[st.lvl].find(t=>n<=t[0])||[])[0]||0,at};
   REC.certs.push(c);saveRec();st.certNo=c.no;save();syncCert(c);return c;
 }
 /* ===== 인증 메달 · 랭킹 ===== */
@@ -1691,12 +1715,12 @@ function medalSVG(tierName,lim){
   <text x="45" y="64" text-anchor="middle" font-size="15" font-weight="900" fill="${m[1]}">${tierName.replace(/등$/,'')}</text><text x="45" y="81" text-anchor="middle" font-size="10" font-weight="800" fill="${m[1]}">인증</text></svg>
   ${lim?`<small>${Math.round(lim/60)}분 이내 완주</small>`:''}</div>`;
 }
-function syncCertP(c){if(!C.sheet||c.synced)return Promise.resolve(true);return api({type:'cert',no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],secs:c.secs,time:mmss(c.secs),tier:c.tier,hints:c.hints,site:c.site,at:new Date(c.at).toLocaleString('ko-KR')}).then(r=>{if(r&&r.ok){c.synced=1;saveRec()}return true}).catch(()=>false)}
+function syncCertP(c){if(!C.sheet||c.synced)return Promise.resolve(true);return api({type:'cert',no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],secs:c.secs,time:mmss(c.secs),tier:c.tier,hints:c.hints,site:c.site,at:new Date(c.at).toLocaleString('ko-KR'),bd:(c.bd||[]).length,bdl:(c.bd||[]).map(i=>BDG[i]?BDG[i].ic:'').join('')}).then(r=>{if(r&&r.ok){c.synced=1;saveRec()}return true}).catch(()=>false)}
 function localRank(lvl,sid){
   const best={};for(const c of REC.certs)if(c.lvl===lvl&&(!best[c.sid]||c.secs<best[c.sid].secs))best[c.sid]=c;
   const all=Object.values(best).sort((a,b)=>a.secs-b.secs||a.at-b.at);
   const i=all.findIndex(c=>c.sid===sid);
-  return {top:all.slice(0,10).map(c=>({g:gradeOf(c.sid),name:c.name,secs:c.secs,tier:c.tier,me:c.sid===sid})),me:i>=0?{rank:i+1,secs:all[i].secs}:null,total:all.length,local:1};
+  return {top:all.slice(0,10).map(c=>({g:gradeOf(c.sid),name:c.name,secs:c.secs,tier:c.tier,bd:(c.bd||[]).length,me:c.sid===sid})),me:i>=0?{rank:i+1,secs:all[i].secs}:null,total:all.length,local:1};
 }
 async function getRank(lvl,sid){
   if(C.sheet){try{const r=await api({type:'rank',lvl:LV[lvl],sid});if(r&&r.ok)return {top:r.top.map(x=>({...x,me:false})),me:r.me,total:r.total}}catch(e){}}
@@ -1704,7 +1728,7 @@ async function getRank(lvl,sid){
 }
 function rankTable(r,lvl){
   if(!r.total)return '<p class="mute">아직 기록이 없어요.</p>';
-  const rows=r.top.map((x,i)=>`<tr class="${(r.me&&r.me.rank===i+1)||x.me?'meRow':''}"><td><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b></td><td>${esc(x.g)} ${esc(x.name)}</td><td>${mmss(x.secs)}</td><td>${MEDAL[x.tier]?esc(x.tier):'-'}</td></tr>`).join('');
+  const rows=r.top.map((x,i)=>`<tr class="${(r.me&&r.me.rank===i+1)||x.me?'meRow':''}"><td><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b></td><td>${esc(x.g)} ${esc(x.name)}${x.bd?` <small class="rbd">🏅${Number(x.bd)||0}</small>`:''}</td><td>${mmss(x.secs)}</td><td>${MEDAL[x.tier]?esc(x.tier):'-'}</td></tr>`).join('');
   return `<table class="rank"><thead><tr><th>순위</th><th>학년 · 이름</th><th>기록</th><th>인증</th></tr></thead><tbody>${rows}</tbody></table>
   <p class="mute" style="margin-top:8px">${r.me?`내 순위: <b>${r.me.rank}위</b> / ${r.total}명`:`참가자 ${r.total}명`}${r.local?' · 이 기기 기록만 모았어요':''}</p>`;
 }
@@ -1728,7 +1752,7 @@ function certHTML(c){
   <h2 class="ctitle">수 료 증</h2>
   <p class="csub">바이옴 연구소 살인 사건 수사 과정 · <b>${LV[c.lvl]}</b></p>
   ${medalSVG(c.tier,c.lim)}
-  <dl class="cdl"><dt>학번</dt><dd>${esc(c.sid)}</dd><dt>이름</dt><dd>${esc(c.name)}</dd><dt>수사 기록</dt><dd>${mmss(c.secs)} <span>(힌트 ${c.hints}회 · 현장 인증 ${c.site}곳)</span></dd><dt>인증</dt><dd>${MEDAL[c.tier]?`<b class="ctier">${c.tier} 인증</b>${c.lim?` <span>(${Math.round(c.lim/60)}분 이내)</span>`:''}`:'<b class="ctier">수료</b> <span>(완주 인증)</span>'}</dd>${c.eth!=null?`<dt>연구윤리</dt><dd>만난 사상가 ${c.eth} / ${THINKER_TOTAL}명${c.eth>=THINKER_TOTAL?' · <b class="ctier">연구윤리 수사관</b>':''}</dd>`:''}</dl>
+  <dl class="cdl"><dt>학번</dt><dd>${esc(c.sid)}</dd><dt>이름</dt><dd>${esc(c.name)}</dd><dt>수사 기록</dt><dd>${mmss(c.secs)} <span>(힌트 ${c.hints}회 · 현장 인증 ${c.site}곳)</span></dd><dt>인증</dt><dd>${MEDAL[c.tier]?`<b class="ctier">${c.tier} 인증</b>${c.lim?` <span>(${Math.round(c.lim/60)}분 이내)</span>`:''}`:'<b class="ctier">수료</b> <span>(완주 인증)</span>'}</dd>${c.bd&&c.bd.length?`<dt>배지</dt><dd>${badgeRow(c.bd,20)} <span>(${c.bd.length}개)</span></dd>`:''}${c.eth!=null?`<dt>연구윤리</dt><dd>만난 사상가 ${c.eth} / ${THINKER_TOTAL}명${c.eth>=THINKER_TOTAL?' · <b class="ctier">연구윤리 수사관</b>':''}</dd>`:''}</dl>
   <p class="cbody">위 사람은 단백질이 만들어지는 길을 따라 닥터 K가 남긴 단서를 모두 풀고, DNA 암호를 해독하여 범인을 정확히 지목하였으므로 바이옴 연구소 ${LV[c.lvl]} 수사 과정을 수료하였음을 증명합니다.</p>
   <p class="cdate">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</p>
   <div class="csign"><span>생명과학 동아리 바이옴</span><svg viewBox="0 0 70 70" class="seal" aria-label="바이옴 직인"><rect x="4" y="4" width="62" height="62" rx="6" fill="none" stroke="#c8363b" stroke-width="4"/><rect x="10" y="10" width="50" height="50" rx="3" fill="none" stroke="#c8363b" stroke-width="1.5"/><text x="35" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">바이옴</text><text x="35" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">之印</text></svg></div>
@@ -1768,8 +1792,9 @@ async function certImage(c){
   /* 기록 */
   g.fillStyle='#ffd166';g.font=F(900,150);g.fillText(mmss(c.secs),W/2,1330);
   g.fillStyle='#9db8d6';g.font=F(700,36);g.fillText(`수사 기록 · 힌트 ${c.hints}회 · 현장 인증 ${c.site}곳${c.eth?` · 사상가 ${c.eth}명`:''}`,W/2,1390);
-  const gr=gradeOf?gradeOf(c.sid):'';g.fillStyle='#ffffff';g.font=F(900,64);g.fillText(`${gr?gr+' ':''}${c.name}`,W/2,1500);
-  g.fillStyle='#7f9bbb';g.font=F(600,32);const d=new Date(c.at);g.fillText(`제 ${c.no} 호 · ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,W/2,1560);
+  const gr=gradeOf?gradeOf(c.sid):'';g.fillStyle='#ffffff';g.font=F(900,64);g.fillText(`${gr?gr+' ':''}${c.name}`,W/2,1478);
+  g.fillStyle='#7f9bbb';g.font=F(600,30);const d=new Date(c.at);g.fillText(`제 ${c.no} 호 · ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,W/2,1530);
+  if(c.bd&&c.bd.length){g.font=F(400,52);g.fillText(c.bd.map(i=>BDG[i]?BDG[i].ic:'').join(' '),W/2,1606)}
   /* 아래 안내 */
   g.fillStyle='rgba(255,255,255,.08)';rrect(150,1640,W-300,150,30);g.fill();
   g.fillStyle='#ffffff';g.font=F(800,40);g.fillText('너도 범인을 찾을 수 있을까?',W/2,1702);
@@ -1879,9 +1904,9 @@ function step(dt){
   if(vx){const nx=st.x+vx*sp;if(canStand(F,nx,st.y))st.x=nx}
   if(vy){const ny=st.y+vy*sp;if(canStand(F,st.x,ny))st.y=ny}
   st.face=vx<-.1?-1:vx>.1?1:(st.face||1);st.moving=len>.1;
-  if(!npcReady){placeNPCs();npcReady=1}
+  if(!npcReady){placeNPCs();placeEgg();npcReady=1}
   if(st.tut===1&&st.f===TUTF&&TG.mode==='walk'&&Math.hypot(TSPOTS[0].x-st.x,TSPOTS[0].y-st.y)<32){tutNext(2)}
-  const cands=[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...npcCands(st.f)];
+  const cands=[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...npcCands(st.f),...(st.egg&&st.egg.f===st.f&&!(st.bd&&st.bd.xmas)&&!st.tut?[{t:'egg',x:st.egg.x,y:st.egg.y,room:'피 묻은 무언가'}]:[])];
   near=null;let best=46;
   for(const c of cands){const d=Math.hypot(c.x-st.x,c.y-st.y);if(d<best&&reachLine(F,st.x,st.y,c.x,c.y)){best=d;near=c}}
   const act=$('act'),tip=$('tip');
@@ -2603,7 +2628,7 @@ function draw(now){
       ctx.fillText(s.kind==='card'?'K':done?'✓':String(s.n),s.x,s.y+1);
     }
   }
-  drawNPCs(now);drawShadow(now);
+  drawNPCs(now);drawEgg(now);drawShadow(now);
   const SP=DEPART?departFX(now,'under'):spawnFX(now,'under');if(SP.hide){ctx.restore();horrorFX(now);spawnScreen(now);drawEdgeArrow();return}
   ctx.save();if(SP.t){ctx.globalAlpha=SP.a;ctx.translate(st.x,st.y+13);ctx.scale(SP.sx,SP.sy);ctx.translate(-st.x,-(st.y+13)+SP.dy)}
   const bob=st.moving?Math.sin(now/90)*2:0,px=st.x,py=st.y+bob,f=st.face||1;
@@ -2694,6 +2719,7 @@ const TUTS=[null,
  [['say','실제 학교 장소 앞에도 이런 <b>바이옴 포스터</b>가 붙어 있어요.'],
   ['say','포스터의 4자리 코드를 넣으면 기록이 <b>{B}초</b> 줄어요. 못 찾아도 진행엔 문제없어요!'],
   ['show','#mapb','여기 <b>미션 목록</b>에선 다음 목적지, 진행 상황, <b>깜놀 끄기</b>를 볼 수 있어요.'],
+  ['show','#nbb','<b>📓 증거 수첩</b>엔 모은 단서·사건 일지·용의자 카드가 쌓여요. 용의자를 눌러 의심 표시도 하고, <b>배지</b>도 확인해요.'],
   ['walk','훈련 끝! 오른쪽 <b>이송 장치</b>로 가 보세요. 출발하면 그때부터 <b>시간이 흘러요</b>.']]];
 const TSHEET={
  text:[['input','#a','여기에 <b>아무 글자나</b> 입력해 보세요.'],['click','#ck','이제 <b>제출</b>을 눌러요!']],
@@ -2910,8 +2936,220 @@ jz.addEventListener('pointermove',e=>{if(e.pointerId===jp)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId!==jp)return;jp=null;jc=null;joyV.x=joyV.y=0;knob.style.transform='';joy.classList.remove('on');joy.style.left='';joy.style.top='';joy.style.bottom=''};
 jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);jz.addEventListener('lostpointercapture',joyEnd);
 let npcReady=0;
-function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
+function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='egg')return eggView();if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
 $('act').onclick=interact;
+
+/* ===== 도전과제 (배지) ===== */
+const BADGES=[
+ {id:'perfect',ic:'🎯',n:'완벽한 수사',d:'오답 0회로 완주'},
+ {id:'nohint',ic:'🧠',n:'맨손 수사',d:'힌트를 한 번도 쓰지 않고 완주'},
+ {id:'brave',ic:'👻',n:'강심장',d:'깜놀을 한 번도 끄지 않고 완주'},
+ {id:'philo',ic:'📜',n:'철학자의 친구',d:'사상가를 모두 만남'},
+ {id:'speed',ic:'⚡',n:'번개 수사관',d:'브론즈 기준 시간의 절반 안에 완주'},
+ {id:'site',ic:'🗺️',n:'현장 탐방가',d:'현장 인증 코드를 모두 입력'},
+ {id:'curator',ic:'🎨',n:'큐레이터',d:'미술실 작품을 한 번에 해독'},
+ {id:'detect',ic:'🔍',n:'명탐정',d:'이름 해독과 범인 지목을 한 번에 성공'},
+ {id:'record',ic:'📓',n:'기록광',d:'증거 수첩의 모든 칸을 채움'},
+ {id:'xmas',ic:'🎄',n:'나쁜 아이의 선물',d:'학교 어딘가의 피 묻은 산타 모자를 찾음',hid:1}
+];
+const BDG=Object.fromEntries(BADGES.map(b=>[b.id,b]));
+const myBadges=()=>BADGES.filter(b=>st.bd&&st.bd[b.id]);
+function addWrong(id){st.wr=(st.wr||0)+1;st.ws=st.ws||{};if(id)st.ws[id]=1;addPen(C.wrongPen)}
+const toastQ=[];let toastOn=0;
+function toast(b){toastQ.push(b);if(!toastOn)nextToast()}
+function nextToast(){const b=toastQ.shift();const el=$('toast');if(!b){toastOn=0;el.hidden=true;return}toastOn=1;
+  el.innerHTML=`<span>${b.ic}</span><div><small>배지 획득!</small><b>${b.n}</b><em>${b.d}</em></div>`;el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');sndBadge();
+  setTimeout(()=>{el.classList.remove('in');setTimeout(nextToast,350)},2600)}
+function sndBadge(){if(!SND.ac||!SND.on||SND.ac.state!=='running')return;const t=SND.ac.currentTime+.02;[72,76,79,84].forEach((m,i)=>osc('triangle',440*Math.pow(2,(m-69)/12),t+i*.09,.5,.16,.4))}
+function award(id){if(st.tut||st.phase==='intro')return;st.bd=st.bd||{};if(st.bd[id]||!BDG[id])return;st.bd[id]=Date.now();save();toast(BDG[id])}
+function recordFull(){return STEPS.every(s=>st.solved[s.id])&&st.card&&thinkersMet()>=THINKER_TOTAL&&SUSPECTS.every(p=>st.mark&&st.mark[p.k])}
+function checkBadges(final){
+  if(thinkersMet()>=THINKER_TOTAL)award('philo');
+  if(C.onsite&&Object.keys(C.site).every(k=>st.site[k]))award('site');
+  if(st.solved.arts&&!(st.ws&&st.ws.arts))award('curator');
+  if(final){const n=secs(),br=(C.tiers[st.lvl][C.tiers[st.lvl].length-1]||[0])[0];
+    if(!st.wr)award('perfect');if(!st.hints)award('nohint');if(!st.noScare&&!st.ns1)award('brave');
+    if(br&&n<=br/2)award('speed');if(!(st.ws&&(st.ws.sus||st.ws.dc)))award('detect')}
+  if(recordFull())award('record');
+}
+const badgeRow=(ids,sz)=>ids.map(id=>BDG[id]).filter(Boolean).map(b=>`<span class="bdg" title="${b.n}" style="font-size:${sz||22}px">${b.ic}</span>`).join('');
+
+/* ===== 증거 수첩 ===== */
+const MARKS=[['','표시 없음','var(--line)'],['❓','의심','var(--gold)'],['⚠️','유력','var(--coral)'],['❌','제외','var(--mute)']];
+function notebook(tab){
+  tab=tab||notebook.tab||'clue';notebook.tab=tab;
+  const T=[['clue','단서'],['doc','문서'],['log','사건 일지'],['sus','용의자'],['th','사상가'],['bd','배지']];
+  const solved=STEPS.filter(s=>st.solved[s.id]);
+  const sceneOf=s=>s.art&&st.solved[s.id]&&curQ(s.id).scene?curQ(s.id).scene:s.scene;
+  let body='';
+  if(tab==='clue'){const nx=nextStep();
+    body=`<div class="rtab nb"><span class="h">칸</span>${FRAGS.map((f,i)=>`<span class="h">${i+1}</span>`).join('')}<span class="h">조각</span>${FRAGS.map(f=>`<span class="code">${st.solved[f.id]?f.frag:'???'}</span>`).join('')}<span class="h">화살표</span>${FRAGS.map(f=>`<span>${st.solved[f.id]?(f.rot>0?'▶ '+f.rot:'◀ '+(-f.rot)):'?'}</span>`).join('')}<span class="h">장소</span>${FRAGS.map(f=>`<span style="font-size:11px">${st.solved[f.id]?f.room.replace(/^\d층 /,''):'???'}</span>`).join('')}</div>
+    <div class="list" style="margin-top:8px"><div><span>해독 지침 문서</span><em>${st.solved.dig?'있음':'???'}</em></div><div><span>미술실 작품</span><em>${st.solved.arts?'해독':'???'}</em></div><div><span>출입카드</span><em>${st.card?'있음':'필요'}</em></div><div><span>힌트권</span><em>${st.cp||0}장</em></div></div>
+    <div class="site" style="border-color:var(--mint)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?nx.room:st.card?'3층 화학·생명과학실1 (사건 현장)':'1층 중앙현관 → 사건 현장'}</p></div>`}
+  if(tab==='doc'){
+    body=`${st.solved.dig?`<details open><summary class="tag">땅속의 글월 (해독 지침)</summary>${docImg('doc')}</details>`:'<p class="mute">📄 땅속의 글월: ???</p>'}
+    ${st.solved.arts?`<details><summary class="tag">미술실 · 닥터 K의 마지막 작품</summary><div class="nbart">${qText(curQ('arts'))}</div></details>`:'<p class="mute">🖼 미술실 작품: ???</p>'}`}
+  if(tab==='log'){
+    body=`<div class="nblog">${STEPS.map(s=>st.solved[s.id]?`<div><b>${s.n}. ${s.room}</b><p>${sceneOf(s)}</p></div>`:`<div class="lk"><b>${s.n}. ???</b><p>아직 조사하지 않았다.</p></div>`).join('')}</div>`}
+  if(tab==='sus'){st.mark=st.mark||{};
+    body=`<p class="mute" style="margin-top:0">카드를 누를 때마다 표시가 바뀌어요: ❓ 의심 → ⚠️ 유력 → ❌ 제외</p><div class="nbsus">${SUSPECTS.map(p=>{const m=MARKS[st.mark[p.k]||0];
+      const rel=solved.filter(s=>sceneOf(s).includes(p.ko)).map(s=>s.room.replace(/^\d층 /,''));
+      return `<button class="nbs" data-k="${p.k}" style="border-color:${m[2]}"><i>${m[0]||'·'}</i><b>${p.ko}</b><small>${p.role}</small><span>${p.why}</span>${rel.length?`<em>관련 기록: ${rel.join(', ')}</em>`:''}</button>`}).join('')}</div>`}
+  if(tab==='th'){st.met=st.met||{};st.talk=st.talk||{};
+    body=`<p class="mute" style="margin-top:0">만난 사상가 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명</p><div class="list">${SOLO.map(o=>st.met[o.id]?`<div style="display:block"><b>${TH[o.id].ko}</b> ${st.met[o.id]===1?'✓':''}<br><small class="mute">${o.opts[0]}</small></div>`:'<div><span>??? (혼자 걷는 사상가)</span></div>').join('')}
+    ${TALKS.map(t=>st.talk[t.id]?`<div style="display:block"><b>${t.who.map(w=>TH[w].ko).join(' · ')}</b> ${st.talk[t.id].ok===t.lines.length?'✓':''}<br><small class="mute">"${t.topic}"</small></div>`:`<div><span>??? (사상가 ${t.who.length}명의 대화)</span></div>`).join('')}</div>`}
+  if(tab==='bd'){
+    body=`<p class="mute" style="margin-top:0">얻은 배지 <b>${myBadges().length} / ${BADGES.length}</b> · 얻은 배지는 수료증에 찍혀요</p><div class="nbbd">${BADGES.map(b=>{const on=st.bd&&st.bd[b.id];
+      return `<div class="${on?'on':''}"><span>${on||!b.hid?b.ic:'❔'}</span><b>${on||!b.hid?b.n:'???'}</b><small>${on||!b.hid?b.d:'숨겨진 배지'}</small></div>`}).join('')}</div>`}
+  openSheet(`<p class="tag">증거 수첩</p><h2>${esc(st.name||'수사관')}의 수첩</h2>
+  <div class="nbtab">${T.map(([k,l])=>`<button class="${k===tab?'on':''}" data-t="${k}">${l}</button>`).join('')}</div>${body}`);
+  sbox.querySelectorAll('.nbtab button').forEach(b=>b.onclick=()=>notebook(b.dataset.t));
+  sbox.querySelectorAll('.nbs').forEach(b=>b.onclick=()=>{st.mark[b.dataset.k]=((st.mark[b.dataset.k]||0)+1)%4;save();checkBadges();notebook('sus')});
+}
+
+/* ===== 크리스마스 이스터에그: 피 묻은 산타 모자 ===== */
+function placeEgg(){
+  const ok=p=>p&&FLOORS[p.f]&&canStand(FLOORS[p.f],p.x,p.y);if(ok(st.egg))return;
+  const pts=[];
+  FLOORS.forEach((F,f)=>{if(F.tut)return;for(const [x0,y0,w,h] of F.inner)for(let y=y0+14;y<y0+h-10;y+=14)for(let x=x0+14;x<x0+w-10;x+=14){
+    if(!canStand(F,x,y))continue;if(SPOTS.some(s=>s.f===f&&Math.hypot(s.x-x,s.y-y)<140))continue;
+    if(F.stairs.some(s=>Math.hypot(s.x-x,s.y-y)<90))continue;if(st.npc&&Object.values(st.npc).some(n=>n.f===f&&Math.hypot(n.x-x,n.y-y)<90))continue;pts.push({f,x,y})}});
+  st.egg=pts.length?pts[Math.floor(Math.random()*pts.length)]:null;save();
+}
+function drawEgg(now){
+  const e=st.egg;if(!e||e.f!==st.f||(st.bd&&st.bd.xmas)||st.tut)return;
+  const x=e.x,y=e.y,b=Math.sin(now/600)*.6;
+  ctx.fillStyle='#5a0a10';ctx.beginPath();ctx.ellipse(x+3,y+7,10,3.2,0,0,7);ctx.fill();
+  ctx.fillStyle='#a8141c';ctx.beginPath();ctx.moveTo(x-8,y+4);ctx.quadraticCurveTo(x-2,y-10+b,x+9,y-8+b);ctx.quadraticCurveTo(x+4,y-2,x+8,y+4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e9e4dc';rr(ctx,x-9,y+2,18,4.5,2);ctx.fill();ctx.beginPath();ctx.arc(x+10,y-8+b,2.6,0,7);ctx.fill();
+  ctx.fillStyle='#7d0d13';ctx.beginPath();ctx.arc(x-4,y+4,1.6,0,7);ctx.arc(x+3,y+5,1.2,0,7);ctx.fill();
+}
+function eggView(){
+  award('xmas');
+  openSheet(`<p class="tag">???</p><h2>피 묻은 산타 모자</h2><p class="mute">구석에 산타 모자 하나가 떨어져 있다. 하얀 털 장식이 검붉게 젖어 있다. 모자 안쪽에 접힌 쪽지가 끼워져 있다.</p>
+  <div class="site" style="border-color:var(--coral)"><b style="color:var(--coral)">쪽지</b><p style="margin:6px 0;font-size:17px">"착한 아이에게는 선물을. 나쁜 아이에게는…"</p><p class="mute" style="margin:0">뒷장은 찢겨 나갔다.</p></div>
+  <p>🎄 숨겨진 배지 <b>나쁜 아이의 선물</b>을 얻었다.</p>`);
+  if(SND.ac&&SND.on&&SND.ac.state==='running'){const t=SND.ac.currentTime;[84,83,79,76].forEach((m,i)=>osc('sine',440*Math.pow(2,(m-69)/12),t+i*.22,.9,.12,.8))}
+}
+
+/* ===== 엔딩 컷씬 ===== */
+const CUTS={
+ grace:{look:'bun',key:'20시 직전. 실험 조교 그레이스가 독소 시료 냉동고를 연다. 열쇠는 그녀에게만 있었다.',
+  tea:'닥터 K가 데이터 조작을 눈치챘다. 그레이스는 그의 저녁 찻잔에 R-7을 한 방울 떨어뜨렸다.',
+  clue:'몸이 굳어 가는 것을 느낀 닥터 K는 범인의 이름을 DNA 암호로 바꿔 학교 곳곳에 숨겼다.',
+  line:'조금만 더 시간이 있었으면… 데이터를 전부 지울 수 있었는데.'},
+ dylan:{look:'hood',key:'파티 준비가 한창이던 저녁. 대학원생 딜런은 음료와 찻잔을 혼자 맡겠다고 나섰다.',
+  tea:'닥터 K가 딜런의 연구를 자기 이름으로 발표하려 했다. 파티 전, 딜런은 K의 찻잔에 R-7을 넣었다.',
+  clue:'21시 10분, 정전. 어둠 속에서 쓰러지기 전, 닥터 K는 이미 범인의 이름을 DNA 암호로 숨겨 두었다.',
+  line:'그 연구는… 처음부터 내 것이었어요.'},
+ helen:{look:'long',key:'올해 새로 온 실험 조교. 10년 전 기록이 하나도 없는 그 사람이 냉동고 열쇠를 돌린다.',
+  tea:'화상 자국을 소매로 가린 채, 헬렌은 닥터 K의 저녁 찻잔에 R-7을 떨어뜨렸다.',
+  clue:'K는 그녀를 알아보았다. 너무 늦게. 그는 마지막 힘으로 그 이름을 DNA 속에 숨겼다.',
+  line:'10년 전 그 불, 기억나요? 이제… 다 끝났어요.'},
+ teddy:{look:'bear',key:'축제 전날 밤. 곰 탈을 쓴 아르바이트생이 교무실 문에 "나쁜 아이 명단"을 붙였다.',
+  tea:'두꺼운 장갑으로 찻잔을 쥔 곰 마스코트가 R-7을 붓는다. 손잡이에 갈색 털 한 올이 남았다.',
+  clue:'닥터 K는 범인의 얼굴을 보지 못했다. 대신 범인의 이름을 DNA 암호로 바꿔 학교 곳곳에 숨겼다.',
+  line:'명단에는… 아직 이름이 남아 있어.'}
+};
+let CUT=null;
+function cutScript(){const id=(OV&&OV.story)||Object.keys(STORIES).find(k=>STORIES[k]===STORY)||'grace',c=CUTS[id]||CUTS.grace,who=(SUSPECTS.find(p=>p.k===C.code)||{ko:'범인'}).ko;
+  return [['key',c.key],['tea',c.tea],['clue',c.clue],['trace','그리고 오늘 밤, 한 수사관이 단백질이 만들어지는 길을 따라 그 이름에 닿았다.'],['turn',`${who}: "${c.line}"`],['stamp','사건 종결. 닥터 K가 DNA 속에 남긴 이름이 진실을 밝혔다.']].map(([k,t])=>({k,t,look:c.look}))}
+function playCut(scenes,done,opt){
+  opt=opt||{};const el=$('cut'),cc=$('ccv'),tx=$('ctx');el.hidden=false;try{clearTimeout(drips.t);$('drip').className=''}catch(e){};el.classList.toggle('bad',!!opt.bad);$('cskip').hidden=!!opt.bad;$('chint').hidden=!!opt.bad;
+  CUT={scenes,i:-1,done,t0:0,ch:0,bad:!!opt.bad};hush(600000);
+  const next=()=>{CUT.i++;if(CUT.i>=CUT.scenes.length)return endCut();CUT.t0=performance.now();CUT.ch=0;tx.textContent='';cutSound(CUT.scenes[CUT.i].k)};
+  CUT.next=next;
+  el.onclick=e=>{if(e.target.id==='cskip')return;if(CUT.bad)return;const sc=CUT.scenes[CUT.i];if(CUT.ch<sc.t.length){CUT.ch=sc.t.length;tx.textContent=sc.t}else next()};
+  $('cskip').onclick=e=>{e.stopPropagation();endCut()};
+  next();
+  if(opt.bad)setTimeout(()=>{if(CUT&&CUT.bad)endCut()},3400);
+  const loopC=now=>{if(!CUT)return;const r=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(cc.width!==Math.round(W*r)){cc.width=Math.round(W*r);cc.height=Math.round(H*r)}
+    const g=cc.getContext('2d');g.setTransform(r,0,0,r,0,0);const sc=CUT.scenes[CUT.i];if(!sc)return;const t=(now-CUT.t0)/1000;
+    const want=Math.min(sc.t.length,Math.floor(t*34));if(want>CUT.ch){CUT.ch=want;tx.textContent=sc.t.slice(0,want)}
+    drawCut(g,W,H,sc,t);requestAnimationFrame(loopC)};
+  requestAnimationFrame(loopC);
+}
+function endCut(){const d=CUT&&CUT.done;$('cut').hidden=true;CUT=null;SND.hush=0;if(d)d()}
+function sil(g,x,y,s,look,eyes){
+  g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#050608';
+  g.beginPath();g.moveTo(-34,90);g.quadraticCurveTo(-36,10,-22,-2);g.quadraticCurveTo(0,-12,22,-2);g.quadraticCurveTo(36,10,34,90);g.closePath();g.fill();
+  if(look==='bun'){g.beginPath();g.moveTo(-38,90);g.lineTo(-28,20);g.lineTo(-22,90);g.fill();g.beginPath();g.moveTo(38,90);g.lineTo(28,20);g.lineTo(22,90);g.fill()}
+  const hr=look==='bear'?24:17;g.beginPath();g.arc(0,-26,hr,0,7);g.fill();
+  if(look==='bun'){g.beginPath();g.arc(0,-46,9,0,7);g.fill()}
+  if(look==='hood'){g.beginPath();g.moveTo(-22,-14);g.quadraticCurveTo(-24,-56,0,-52);g.quadraticCurveTo(24,-56,22,-14);g.fill()}
+  if(look==='long'){g.beginPath();g.moveTo(-18,-34);g.quadraticCurveTo(-30,0,-24,24);g.lineTo(24,24);g.quadraticCurveTo(30,0,18,-34);g.fill()}
+  if(look==='bear'){g.beginPath();g.arc(-19,-46,9,0,7);g.arc(19,-46,9,0,7);g.fill()}
+  if(eyes>0){g.globalAlpha=Math.min(1,eyes);g.shadowColor='#ff2030';g.shadowBlur=18;g.fillStyle='#ff3040';g.beginPath();g.ellipse(-7,-27,3.4,1.8,0,0,7);g.ellipse(7,-27,3.4,1.8,0,0,7);g.fill()}
+  g.restore();
+}
+function drawCut(g,W,H,sc,t){
+  const k=sc.k,s=Math.min(W/340,H*.62/300),cx=W/2,cy=H*.37;
+  g.fillStyle='#030407';g.fillRect(0,0,W,H);
+  const vg=g.createRadialGradient(cx,cy,10,cx,cy,Math.max(W,H)*.6);
+  const tint={key:'rgba(60,120,190,.30)',tea:'rgba(90,160,90,.22)',clue:'rgba(255,210,140,.22)',trace:'rgba(143,214,255,.18)',turn:'rgba(170,20,30,.35)',stamp:'rgba(0,0,0,0)',bad:'rgba(170,20,30,.30)'}[k]||'rgba(0,0,0,0)';
+  vg.addColorStop(0,tint);vg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+  g.save();g.translate(cx,cy);g.scale(s,s);
+  const fl=Math.random()<.04?.5:1;g.globalAlpha=fl;
+  if(k==='key'){
+    g.fillStyle='#1d2c3d';g.fillRect(40,-90,110,170);g.strokeStyle='#5d86b3';g.lineWidth=3;g.strokeRect(40,-90,110,170);
+    const op=Math.min(1,Math.max(0,(t-1)/1.6));g.save();g.translate(40,-90);g.transform(1-op*.7,0,-op*.15,1,0,0);g.fillStyle='#2a4157';g.fillRect(0,0,110,170);g.fillStyle='#cfe3ff';g.font='bold 15px sans-serif';g.fillText('☣ R-7',30,40);g.restore();
+    for(let i=0;i<26;i++){const a=(i*97+t*40)%100/100;g.fillStyle=`rgba(220,240,255,${(1-a)*.5*op})`;g.beginPath();g.arc(95+Math.sin(i*3.1+t)*45*a,-10+a*-70+(i%5)*20,2+3*a,0,7);g.fill()}
+    sil(g,-80,-10,1,sc.look,0);g.strokeStyle='#050608';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-60,10);g.lineTo(-10+Math.min(1,t/1)*40,-2);g.stroke();
+    if(t>.8&&t<1.6){g.fillStyle='#fff6c8';g.save();g.translate(32,-2);g.rotate(t*3);g.fillRect(-1,-9,2,18);g.fillRect(-9,-1,18,2);g.restore()}
+  }
+  if(k==='tea'){
+    g.fillStyle='#2a1d14';g.fillRect(-190,60,380,90);
+    g.fillStyle='#f1efe9';g.beginPath();g.moveTo(-40,10);g.lineTo(40,10);g.quadraticCurveTo(38,60,0,62);g.quadraticCurveTo(-38,60,-40,10);g.fill();g.strokeStyle='#f1efe9';g.lineWidth=6;g.beginPath();g.arc(48,30,13,-1.2,1.3);g.stroke();
+    g.fillStyle='#e6e2da';g.beginPath();g.ellipse(0,64,62,8,0,0,7);g.fill();
+    const hit=t>1.7,gl=hit?Math.max(0,1-(t-1.7)/1.2):0;g.fillStyle=hit?`rgb(${120-gl*40},${70+gl*150},${40})`:'#6b4426';g.beginPath();g.ellipse(0,12,38,6,0,0,7);g.fill();
+    if(hit){g.strokeStyle=`rgba(140,255,140,${gl})`;g.lineWidth=2;g.beginPath();g.ellipse(0,12,(t-1.7)*40%38+4,(t-1.7)*6%6+1,0,0,7);g.stroke()}
+    for(let i=0;i<3;i++){g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=3;g.beginPath();const ox=-14+i*14;g.moveTo(ox,4);g.bezierCurveTo(ox-10,-20+Math.sin(t*2+i)*4,ox+12,-40,ox,-62);g.stroke()}
+    const dy=-150+Math.min(1,t/1.1)*70;g.fillStyle='#050608';g.fillRect(-6,dy-90,12,80);g.fillStyle='#8fe08f';g.beginPath();g.moveTo(-4,dy-10);g.lineTo(4,dy-10);g.lineTo(2,dy+6);g.lineTo(-2,dy+6);g.fill();
+    if(t>1.1&&!hit){const fy=dy+10+(t-1.1)*(t-1.1)*260;g.fillStyle='#5dff7a';g.shadowColor='#5dff7a';g.shadowBlur=10;g.beginPath();g.arc(0,Math.min(fy,12),3.5,0,7);g.fill();g.shadowBlur=0}
+  }
+  if(k==='clue'){
+    g.fillStyle='rgba(255,220,150,.10)';g.beginPath();g.moveTo(-40,-120);g.lineTo(-150,80);g.lineTo(80,80);g.fill();
+    g.fillStyle='#3a2a1c';g.fillRect(-170,40,260,14);
+    g.fillStyle='#e9eef2';g.beginPath();g.moveTo(-110,40);g.quadraticCurveTo(-112,-10,-80,-14);g.quadraticCurveTo(-46,-12,-40,40);g.fill();
+    g.fillStyle='#f0c6a0';g.beginPath();g.arc(-62+Math.sin(t*.8)*2,-30+Math.min(14,t*4),15,0,7);g.fill();
+    g.strokeStyle='#1d1d22';g.lineWidth=1.5;g.beginPath();g.arc(-56,-30+Math.min(14,t*4),4,0,7);g.stroke();
+    const fr=FRAGS.map(f=>f.frag).concat(['글월','작품']);
+    fr.forEach((w,i)=>{const p=Math.min(1,Math.max(0,(t-.4-i*.35)/1.3));if(!p)return;const a=-2.6+i*.62,R=60+p*110;
+      const x=-40+Math.cos(a)*R*p*1.4+40*p,y=20+Math.sin(a)*R*p*.8-p*40;g.globalAlpha=fl*Math.min(1,p*2);
+      g.fillStyle='rgba(15,40,70,.85)';g.strokeStyle='#ffd166';g.lineWidth=1.5;rr(g,x-24,y-13,48,26,6);g.fill();g.stroke();g.fillStyle='#ffd166';g.font='bold 14px ui-monospace,monospace';g.textAlign='center';g.fillText(w,x,y+5)});
+    g.textAlign='left';
+  }
+  if(k==='trace'){
+    const P=[[-160,60],[-110,-40],[-50,40],[0,-60],[50,30],[100,-50],[150,40],[170,-80]];
+    g.strokeStyle='rgba(143,214,255,.25)';g.lineWidth=2;g.setLineDash([4,6]);g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.setLineDash([]);
+    const prog=t*2.2;P.forEach(([x,y],i)=>{const on=prog>i;g.fillStyle=on?(i===P.length-1?'#ff4d5a':'#8fd6ff'):'#22344a';g.shadowColor=g.fillStyle;g.shadowBlur=on?14:0;g.beginPath();g.arc(x,y,i===P.length-1?10:7,0,7);g.fill()});g.shadowBlur=0;
+    const i=Math.min(P.length-1.001,prog),a=Math.floor(i),f=i-a,[x0,y0]=P[a],[x1,y1]=P[Math.min(P.length-1,a+1)],px=x0+(x1-x0)*f,py=y0+(y1-y0)*f;
+    g.fillStyle='#8fd6ff';g.beginPath();g.arc(px,py-14,7,0,7);g.fill();g.fillRect(px-6,py-8,12,14);
+  }
+  if(k==='turn'||k==='bad'){
+    const e=k==='bad'?1:Math.min(1,Math.max(0,(t-1)/.5)),sh=e>=1&&!RM?(Math.random()-.5)*3:0;
+    g.fillStyle='rgba(150,10,20,.25)';g.beginPath();g.arc(0,-10,150,0,7);g.fill();
+    sil(g,sh,-10,1.9,sc.look,e);
+    if(k==='bad'){g.fillStyle='#ff3040';g.globalAlpha=.85;g.beginPath();g.moveTo(-16,-28);g.quadraticCurveTo(0,-14+Math.sin(t*20)*2,16,-28);g.quadraticCurveTo(0,-20,-16,-28);g.fill()}
+  }
+  g.globalAlpha=1;g.restore();
+  if(k==='stamp'){
+    const ph=Math.floor(t*3)%2;g.fillStyle=ph?'rgba(255,40,60,.22)':'rgba(40,110,255,.22)';g.fillRect(0,0,W,H);
+    const p=Math.min(1,t/.35),z=1+(1-p)*2.2;g.save();g.translate(cx,cy);g.scale(s*z,s*z);g.rotate(-.18);g.globalAlpha=p;
+    g.strokeStyle='#ff4d5a';g.lineWidth=7;rr(g,-130,-48,260,96,14);g.stroke();g.lineWidth=2;rr(g,-120,-38,240,76,10);g.stroke();
+    g.fillStyle='#ff4d5a';g.font='900 54px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('사건 종결',0,4);g.restore();
+  }
+}
+function cutSound(k){const ac=SND.ac;if(!ac||!SND.on||ac.state!=='running')return;const t=ac.currentTime+.02;
+  if(k==='key'){noiseHit(t+.8,.25,.08,'highpass',3000);osc('sine',1800,t+.85,.25,.06,.2);noiseHit(t+1.1,.18,1.4,'lowpass',900)}
+  if(k==='tea'){osc('sine',1200,t+1.75,.4,.12,.35);osc('sine',820,t+1.8,.6,.08,.5)}
+  if(k==='clue'){for(let i=0;i<7;i++)osc('triangle',660+i*60,t+.4+i*.35,.4,.05,.35)}
+  if(k==='trace'){for(let i=0;i<8;i++)noiseHit(t+i*.45,.12,.06,'lowpass',500)}
+  if(k==='turn'){stinger(t+1,36,.26);impact(t+1,1)}
+  if(k==='bad'){stinger(t,34,.22);screech(t+.2,.04,1.2)}
+  if(k==='stamp'){impact(t+.3,1.2);for(let i=0;i<6;i++){const o=osc('sawtooth',700,t+.5+i*.5,.5,.05,.45);try{o.frequency.setValueAtTime(700,t+.5+i*.5);o.frequency.linearRampToValueAtTime(980,t+.75+i*.5);o.frequency.linearRampToValueAtTime(700,t+1+i*.5)}catch(e){}}}
+}
+function badEnding(done){const c=CUTS[(OV&&OV.story)||'grace']||CUTS.grace;playCut([{k:'bad',t:'엉뚱한 사람에게 수갑이 채워졌다… 어둠 속에서 누군가 웃는다.',look:c.look}],done,{bad:1})}
 
 /* ===== 시작 ===== */
 function render(){
@@ -2933,5 +3171,6 @@ window.claude?.hot?.snapshot?.(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<div id="cut" hidden><canvas id="ccv"></canvas><p id="ctx"></p><small id="chint">화면을 누르면 다음 장면</small><button id="cskip">건너뛰기 ▶▶</button></div>
 </body>
 </html>
