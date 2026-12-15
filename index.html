@@ -117,6 +117,16 @@ th{color:var(--mute);font-weight:600}
 #fsb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:18px;padding:0 10px;margin-top:6px}
 #sndb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:17px;padding:0 10px;margin-top:6px}
 #mapb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:14px;padding:0 12px;margin-top:6px}
+#evc{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;width:min(86vw,420px);background:linear-gradient(160deg,#fff8e7,#f1e2bd);color:#2a1d10;border-radius:14px;padding:14px 16px;box-shadow:0 0 0 3px #8a6a2c,0 18px 40px rgba(0,0,0,.6);z-index:32;pointer-events:none;text-align:center}
+#evc.in{animation:evin .45s cubic-bezier(.2,1.4,.4,1) forwards}#evc.fly{transition:transform .6s ease-in,opacity .6s ease-in;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.08) rotate(-12deg);opacity:.2}
+@keyframes evin{to{transform:translate(-50%,-50%) scale(1) rotate(-1.5deg);opacity:1}}
+#evc small{display:block;font-weight:900;color:#b0262e;letter-spacing:.08em;font-size:13px}#evc b{display:block;font-size:clamp(17px,4.6vw,21px);line-height:1.4;margin:6px 0}#evc em{display:block;font-style:normal;font-size:13px;color:#6b5535;font-weight:700}
+#nbb.pop{animation:nbpop .5s}@keyframes nbpop{40%{transform:scale(1.25);box-shadow:0 0 0 4px rgba(255,209,102,.5)}}
+#ctl{position:absolute;left:16px;top:16px;margin:0;color:#ffd166;font-weight:900;font-size:14px;letter-spacing:.06em;text-shadow:0 2px 4px #000}
+.recbox{display:flex;gap:12px;align-items:center;background:#11161d;border:1px solid #3a4452;border-radius:12px;padding:12px;margin:10px 0}
+.recbox .reel{display:flex;gap:6px;flex:none}.recbox .reel i{width:26px;height:26px;border-radius:50%;border:5px solid #c9ced6;border-top-color:#555;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}.recbox p{margin:0;font-size:15px;line-height:1.55;color:#e8eef6;min-height:3em;font-style:italic}
+.evl{margin:8px 0}.evl>div{background:rgba(255,248,231,.07);border-left:3px solid var(--gold);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:14px}.evl small{color:var(--mute);display:block;font-size:12px}
 #nbb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--gold);color:var(--gold);font-size:14px;padding:0 12px;margin-top:6px}
 #toast{position:absolute;left:50%;top:58px;transform:translate(-50%,-30px);opacity:0;display:flex;gap:10px;align-items:center;background:rgba(11,32,56,.96);border:2px solid var(--gold);border-radius:16px;padding:8px 14px;z-index:30;pointer-events:none;transition:transform .35s,opacity .35s;max-width:88vw}
 #toast.in{transform:translate(-50%,0);opacity:1}
@@ -160,6 +170,7 @@ th{color:var(--mute);font-weight:600}
   <div id="joy" aria-label="이동 조이스틱"><div id="knob"></div></div>
   <button id="act" hidden>조사하기</button>
   <div id="toast" hidden role="status" aria-live="polite"></div>
+  <div id="evc" hidden role="status" aria-live="polite"></div>
   <button id="tskip" hidden>훈련 건너뛰기</button>
   <div id="coach" hidden></div>
   <div id="tfinger" hidden aria-hidden="true">👆</div>
@@ -985,7 +996,7 @@ QS.adv.arts.push(
 const $=id=>document.getElementById(id);
 const app=$('app'),page=$('page'),stageEl=$('stage'),cv=$('cv'),ctx=cv.getContext('2d'),clock=$('clock'),sheet=$('sheet'),sbox=$('sbox');
 let st={};
-const blank=()=>({wr:0,ws:{},bd:{},mark:{},phase:'intro',sid:'',certNo:'',name:'',lvl:'basic',start:0,end:0,pen:0,hints:0,used:{},solved:{},site:{},card:0,f:2,x:1005,y:250,fin:[],fl:null,claimed:0,lastOk:0,mr:0,qv:{},cp:0,met:{},talk:{},npc:null});
+const blank=()=>({iv:{},recGot:{},wr:0,ws:{},bd:{},mark:{},phase:'intro',sid:'',certNo:'',name:'',lvl:'basic',start:0,end:0,pen:0,hints:0,used:{},solved:{},site:{},card:0,f:2,x:1005,y:250,fin:[],fl:null,claimed:0,lastOk:0,mr:0,qv:{},cp:0,met:{},talk:{},npc:null});
 /* 수료증·지급 기록: 진행 상황과 따로 저장 (개인 초기화로 지워지지 않음) */
 const RK='biome-records-v1';let REC={certs:[],claims:{}};
 try{REC=Object.assign({certs:[],claims:{}},JSON.parse(localStorage.getItem(RK))||{})}catch(e){}
@@ -1034,7 +1045,7 @@ const save=()=>{try{localStorage.setItem(C.key,JSON.stringify(st))}catch(e){}};
 const load=()=>{try{return JSON.parse(localStorage.getItem(C.key))}catch(e){return null}};
 const norm=s=>String(s).toUpperCase().replace(/[^A-Z0-9가-힣]/g,'');
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-const secs=()=>Math.max(0,Math.floor(((st.end||Date.now())-st.start)/1000)+st.pen);
+const secs=()=>Math.max(0,Math.floor(((st.end||st.pz0||Date.now())-st.start)/1000)+st.pen);
 const mmss=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 const tier=n=>{for(const [lim,name] of C.tiers[st.lvl])if(n<=lim)return name;return C.last};
 const frags=()=>FRAGS.filter(s=>st.solved[s.id]).map(s=>s.frag);
@@ -1302,7 +1313,10 @@ function staffMenu(){
     sp.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const k=b.dataset.sc;if(k==='drip'){sndInit();sndWrong();drips()}else scare(k,true)});
     const cp=document.createElement('section');cp.className='card';const cur=(OV&&OV.story)||'grace';
     cp.innerHTML=`<p class="tag">엔딩 컷씬 미리보기</p><p class="mute">범인을 맞혔을 때 나오는 컷씬이에요. 참가자 기록에는 영향이 없어요. 지금 축제 스토리: <b>${STORIES[cur].name}</b></p>
-    <div class="row" style="flex-wrap:wrap;gap:8px">${Object.keys(STORIES).map(k=>`<button class="ghost" data-cut="${k}" style="flex:1 1 40%${k===cur?';border-color:var(--gold);color:var(--gold)':''}">${STORIES[k].code} 엔딩</button>`).join('')}<button class="ghost" data-cut="bad" style="flex:1 1 100%;border-color:var(--coral);color:var(--coral)">배드 엔딩 (범인을 틀렸을 때)</button></div>`;
+    <div class="row" style="flex-wrap:wrap;gap:8px">${Object.keys(STORIES).map(k=>`<button class="ghost" data-cut="${k}" style="flex:1 1 40%${k===cur?';border-color:var(--gold);color:var(--gold)':''}">${STORIES[k].code} 엔딩</button>`).join('')}<button class="ghost" data-cut="bad" style="flex:1 1 100%;border-color:var(--coral);color:var(--coral)">배드 엔딩 (범인을 틀렸을 때)</button></div>
+    <p class="tag" style="margin-top:12px">막간 컷씬 (지금 스토리)</p><p class="mute" style="margin-top:0">조각 2개 → 마지막 통화, 조각 5개 → 돌아온 발소리, 사건 현장 입장 → CCTV. 나오는 동안 타이머가 멈춰요.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${['call','back','cctv'].map(k=>`<button class="ghost" data-iv="${k}" style="flex:1 1 30%">${IVT[k].replace('막간 · ','')}</button>`).join('')}</div>`;
+    cp.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{sndInit();if(SND.ac&&SND.ac.state!=='running')SND.ac.resume();setTimeout(()=>interlude(b.dataset.iv,null,cur),80)});
     cp.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{sndInit();if(SND.ac&&SND.ac.state!=='running')SND.ac.resume();const k=b.dataset.cut;setTimeout(()=>k==='bad'?badEnding(()=>{},cur):playCut(cutScript(k),()=>{}),80)});
     $('info').prepend(sp);sp.after(cp);
     $('info').prepend(so);
@@ -1362,7 +1376,7 @@ function openSheet(html,onClose){
   sheet.hidden=false;keys.clear();joyV.x=joyV.y=0;
   $('sx').onclick=()=>{closeSheet();onClose&&onClose()};
 }
-function closeSheet(){sheet.hidden=true;bag()}
+function closeSheet(){sheet.hidden=true;bag();setTimeout(()=>{if(!CUT&&sheet.hidden)ivCheck()},300)}
 sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
 function shakeBox(){sndWrong();drips();sbox.classList.remove('shake');void sbox.offsetWidth;sbox.classList.add('shake')}
 
@@ -1671,7 +1685,7 @@ function bindSite(s,after){
     else{$('sm').textContent='코드가 맞지 않는다. 실제 장소의 포스터를 확인하자.';$('sm').className='msg bad';shakeBox()}
   };
 }
-function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(fresh){setTimeout(checkBadges,1500);sndRight();if(s.id==='health')scareLater('ghost',450);if(s.id==='arts')scareLater('portrait',450)}
+function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(fresh){setTimeout(checkBadges,1500);setTimeout(()=>evCard(s.id),350);sndRight();if(s.id==='health')scareLater('ghost',450);if(s.id==='arts')scareLater('portrait',450)}
   const nx=nextStep();
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':s.art?(pd?'엽서의 비밀을 읽었다':'악보를 해독했다'):'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
   ${s.frag?`<div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">${s.frag}</span></div>
@@ -1702,6 +1716,7 @@ function finalDoor(s){
     <p>노트 조각 <b>${got.length} / ${need}</b> · 해독 지침 문서 <b>${st.solved.dig?'있음':'없음'}</b> · 미술실 작품 <b>${st.solved.arts?'해독':'아직'}</b> · 출입카드 <b>${st.card?'있음':'없음'}</b></p>
     <p class="mute">모든 조각과 출입카드를 갖고 돌아오자. 위쪽 "미션 목록"에서 다음 목적지를 확인할 수 있다.</p>`);
   }
+  if(!(st.iv&&st.iv.cctv)&&!st.tut)return interlude('cctv',()=>finalDoor(s));
   if(!st.lastOk){
     const q=curQ('door'),used=st.used.door;
     openSheet(`<p class="tag">최종 단계 · ${s.room}</p><h2>마지막 질문</h2>
@@ -1975,9 +1990,9 @@ function step(dt){
   if(vx){const nx=st.x+vx*sp;if(canStand(F,nx,st.y))st.x=nx}
   if(vy){const ny=st.y+vy*sp;if(canStand(F,st.x,ny))st.y=ny}
   st.face=vx<-.1?-1:vx>.1?1:(st.face||1);st.moving=len>.1;
-  if(!npcReady){placeNPCs();placeEgg();npcReady=1}
+  if(!npcReady){placeNPCs();placeEgg();placeRecs();npcReady=1}
   if(st.tut===1&&st.f===TUTF&&TG.mode==='walk'&&Math.hypot(TSPOTS[0].x-st.x,TSPOTS[0].y-st.y)<32){tutNext(2)}
-  const cands=[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...npcCands(st.f),...(st.egg&&st.egg.f===st.f&&!(st.bd&&st.bd.xmas)&&!st.tut?[{t:'egg',x:st.egg.x,y:st.egg.y,room:'피 묻은 무언가'}]:[])];
+  const cands=[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...npcCands(st.f),...recCands(st.f),...(st.egg&&st.egg.f===st.f&&!(st.bd&&st.bd.xmas)&&!st.tut?[{t:'egg',x:st.egg.x,y:st.egg.y,room:'피 묻은 무언가'}]:[])];
   near=null;let best=46;
   for(const c of cands){const d=Math.hypot(c.x-st.x,c.y-st.y);if(d<best&&reachLine(F,st.x,st.y,c.x,c.y)){best=d;near=c}}
   const act=$('act'),tip=$('tip');
@@ -2699,7 +2714,7 @@ function draw(now){
       ctx.fillText(s.kind==='card'?'K':done?'✓':String(s.n),s.x,s.y+1);
     }
   }
-  drawNPCs(now);drawEgg(now);drawShadow(now);
+  drawNPCs(now);drawEgg(now);drawRecs(now);drawShadow(now);
   const SP=DEPART?departFX(now,'under'):spawnFX(now,'under');if(SP.hide){ctx.restore();horrorFX(now);spawnScreen(now);drawEdgeArrow();return}
   ctx.save();if(SP.t){ctx.globalAlpha=SP.a;ctx.translate(st.x,st.y+13);ctx.scale(SP.sx,SP.sy);ctx.translate(-st.x,-(st.y+13)+SP.dy)}
   const bob=st.moving?Math.sin(now/90)*2:0,px=st.x,py=st.y+bob,f=st.face||1;
@@ -3007,7 +3022,7 @@ jz.addEventListener('pointermove',e=>{if(e.pointerId===jp)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId!==jp)return;jp=null;jc=null;joyV.x=joyV.y=0;knob.style.transform='';joy.classList.remove('on');joy.style.left='';joy.style.top='';joy.style.bottom=''};
 jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);jz.addEventListener('lostpointercapture',joyEnd);
 let npcReady=0;
-function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='egg')return eggView();if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
+function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='egg')return eggView();if(near.t==='rec')return recView(near.i);if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
 $('act').onclick=interact;
 
 /* ===== 도전과제 (배지) ===== */
@@ -3021,6 +3036,7 @@ const BADGES=[
  {id:'curator',ic:'🎨',n:'큐레이터',d:'미술실 작품을 한 번에 해독'},
  {id:'detect',ic:'🔍',n:'명탐정',d:'이름 해독과 범인 지목을 한 번에 성공'},
  {id:'record',ic:'📓',n:'기록광',d:'증거 수첩의 모든 칸을 채움'},
+ {id:'voice',ic:'🎙️',n:'마지막 목소리',d:'숨겨진 녹음기 3대를 모두 찾음'},
  {id:'xmas',ic:'🎄',n:'나쁜 아이의 선물',d:'학교 어딘가의 피 묻은 산타 모자를 찾음',hid:1}
 ];
 const BDG=Object.fromEntries(BADGES.map(b=>[b.id,b]));
@@ -3056,16 +3072,18 @@ function notebook(tab){
   if(tab==='clue'){const nx=nextStep();
     body=`<div class="rtab nb"><span class="h">칸</span>${FRAGS.map((f,i)=>`<span class="h">${i+1}</span>`).join('')}<span class="h">조각</span>${FRAGS.map(f=>`<span class="code">${st.solved[f.id]?f.frag:'???'}</span>`).join('')}<span class="h">화살표</span>${FRAGS.map(f=>`<span>${st.solved[f.id]?(f.rot>0?'▶ '+f.rot:'◀ '+(-f.rot)):'?'}</span>`).join('')}<span class="h">장소</span>${FRAGS.map(f=>`<span style="font-size:11px">${st.solved[f.id]?f.room.replace(/^\d층 /,''):'???'}</span>`).join('')}</div>
     <div class="list" style="margin-top:8px"><div><span>해독 지침 문서</span><em>${st.solved.dig?'있음':'???'}</em></div><div><span>미술실 작품</span><em>${st.solved.arts?'해독':'???'}</em></div><div><span>출입카드</span><em>${st.card?'있음':'필요'}</em></div><div><span>힌트권</span><em>${st.cp||0}장</em></div></div>
+    <p class="tag" style="margin-top:12px">확보한 증거 ${evList().length} / ${STEPS.length}</p><div class="evl">${evList().map(e=>`<div>🔍 ${e.t}<small>${e.room}</small></div>`).join('')||'<p class="mute">아직 없음</p>'}</div>
     <div class="site" style="border-color:var(--mint)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?nx.room:st.card?'3층 화학·생명과학실1 (사건 현장)':'1층 중앙현관 → 사건 현장'}</p></div>`}
   if(tab==='doc'){
     body=`${st.solved.dig?`<details open><summary class="tag">땅속의 글월 (해독 지침)</summary>${docImg('doc')}</details>`:'<p class="mute">📄 땅속의 글월: ???</p>'}
+    <p class="tag" style="margin-top:10px">🎙️ 닥터 K의 음성 메모 ${Object.keys(st.recGot||{}).length} / 3</p>${[0,1,2].map(i=>st.recGot&&st.recGot[i]?`<div class="evl"><div>"${(RECS[storyId()]||RECS.grace)[i]}"</div></div>`:`<p class="mute" style="margin:4px 0">녹음 ${i+1}: ??? (학교 어딘가의 녹음기)</p>`).join('')}
     ${st.solved.arts?`<details><summary class="tag">미술실 · 닥터 K의 마지막 작품</summary><div class="nbart">${qText(curQ('arts'))}</div></details>`:'<p class="mute">🖼 미술실 작품: ???</p>'}`}
   if(tab==='log'){
     body=`<div class="nblog">${STEPS.map(s=>st.solved[s.id]?`<div><b>${s.n}. ${s.room}</b><p>${sceneOf(s)}</p></div>`:`<div class="lk"><b>${s.n}. ???</b><p>아직 조사하지 않았다.</p></div>`).join('')}</div>`}
   if(tab==='sus'){st.mark=st.mark||{};
     body=`<p class="mute" style="margin-top:0">카드를 누를 때마다 표시가 바뀌어요: ❓ 의심 → ⚠️ 유력 → ❌ 제외</p><div class="nbsus">${SUSPECTS.map(p=>{const m=MARKS[st.mark[p.k]||0];
-      const rel=solved.filter(s=>sceneOf(s).includes(p.ko)).map(s=>s.room.replace(/^\d층 /,''));
-      return `<button class="nbs" data-k="${p.k}" style="border-color:${m[2]}"><i>${m[0]||'·'}</i><b>${p.ko}</b><small>${p.role}</small><span>${p.why}</span>${rel.length?`<em>관련 기록: ${rel.join(', ')}</em>`:''}</button>`}).join('')}</div>`}
+      const ev=evList().filter(e=>e.k===p.k),rel=solved.filter(s=>sceneOf(s).includes(p.ko)&&!ev.some(e=>e.id===s.id)).map(s=>s.room.replace(/^\d층 /,''));
+      return `<button class="nbs" data-k="${p.k}" style="border-color:${m[2]}"><i>${m[0]||'·'}</i><b>${p.ko}</b><small>${p.role}</small><span>${p.why}</span>${ev.map(e=>`<em>🔍 ${e.t}</em>`).join('')}${rel.length?`<em>관련 기록: ${rel.join(', ')}</em>`:''}</button>`}).join('')}</div>`}
   if(tab==='th'){st.met=st.met||{};st.talk=st.talk||{};
     body=`<p class="mute" style="margin-top:0">만난 사상가 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명</p><div class="list">${SOLO.map(o=>st.met[o.id]?`<div style="display:block"><b>${TH[o.id].ko}</b> ${st.met[o.id]===1?'✓':''}<br><small class="mute">${o.opts[0]}</small></div>`:'<div><span>??? (혼자 걷는 사상가)</span></div>').join('')}
     ${TALKS.map(t=>st.talk[t.id]?`<div style="display:block"><b>${t.who.map(w=>TH[w].ko).join(' · ')}</b> ${st.talk[t.id].ok===t.lines.length?'✓':''}<br><small class="mute">"${t.topic}"</small></div>`:`<div><span>??? (사상가 ${t.who.length}명의 대화)</span></div>`).join('')}</div>`}
@@ -3127,7 +3145,7 @@ function cutScript(id){id=id||(OV&&OV.story)||Object.keys(STORIES).find(k=>STORI
   return [['key',c.key],['tea',c.tea],['clue',c.clue],['trace','그리고 오늘 밤, 한 수사관이 단백질이 만들어지는 길을 따라 그 이름에 닿았다.'],['turn',`${who}: "${c.line}"`],['stamp','사건 종결. 닥터 K가 DNA 속에 남긴 이름이 진실을 밝혔다.']].map(([k,t])=>({k,t,look:c.look,fr}))}
 function playCut(scenes,done,opt){
   opt=opt||{};const el=$('cut'),cc=$('ccv'),tx=$('ctx');el.hidden=false;try{clearTimeout(drips.t);$('drip').className=''}catch(e){};el.classList.toggle('bad',!!opt.bad);$('cskip').hidden=!!opt.bad;$('chint').hidden=!!opt.bad;
-  CUT={scenes,i:-1,done,t0:0,ch:0,bad:!!opt.bad};hush(600000);
+  CUT={scenes,i:-1,done,t0:0,ch:0,bad:!!opt.bad,pause:!!opt.pause};hush(600000);$('ctl').textContent=opt.title||'';$('ctl').hidden=!opt.title;if(opt.pause&&st.start&&!st.end&&!st.pz0){st.pz0=Date.now();save()}
   const next=()=>{CUT.i++;if(CUT.i>=CUT.scenes.length)return endCut();CUT.t0=performance.now();CUT.ch=0;tx.textContent='';cutSound(CUT.scenes[CUT.i].k)};
   CUT.next=next;
   el.onclick=e=>{if(e.target.id==='cskip')return;if(CUT.bad)return;const sc=CUT.scenes[CUT.i];if(CUT.ch<sc.t.length){CUT.ch=sc.t.length;tx.textContent=sc.t}else next()};
@@ -3140,7 +3158,7 @@ function playCut(scenes,done,opt){
     drawCut(g,W,H,sc,t);requestAnimationFrame(loopC)};
   requestAnimationFrame(loopC);
 }
-function endCut(){const d=CUT&&CUT.done;$('cut').hidden=true;CUT=null;SND.hush=0;if(d)d()}
+function endCut(){const d=CUT&&CUT.done;if(st.pz0){st.start+=Date.now()-st.pz0;delete st.pz0;save()}$('cut').hidden=true;CUT=null;SND.hush=0;if(d)d()}
 function sil(g,x,y,s,look,eyes){
   g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#050608';
   g.beginPath();g.moveTo(-34,90);g.quadraticCurveTo(-36,10,-22,-2);g.quadraticCurveTo(0,-12,22,-2);g.quadraticCurveTo(36,10,34,90);g.closePath();g.fill();
@@ -3197,6 +3215,37 @@ function drawCut(g,W,H,sc,t){
     const i=Math.min(P.length-1.001,prog),a=Math.floor(i),f=i-a,[x0,y0]=P[a],[x1,y1]=P[Math.min(P.length-1,a+1)],px=x0+(x1-x0)*f,py=y0+(y1-y0)*f;
     g.fillStyle='#8fd6ff';g.beginPath();g.arc(px,py-14,7,0,7);g.fill();g.fillRect(px-6,py-8,12,14);
   }
+  if(k==='call'){
+    g.fillStyle='rgba(255,220,150,.08)';g.beginPath();g.moveTo(30,-130);g.lineTo(-80,80);g.lineTo(150,80);g.fill();
+    g.fillStyle='#3a2a1c';g.fillRect(-170,50,340,14);
+    g.fillStyle='#e9eef2';g.beginPath();g.moveTo(-150,50);g.quadraticCurveTo(-152,0,-120,-4);g.quadraticCurveTo(-86,-2,-80,50);g.fill();g.fillStyle='#f0c6a0';g.beginPath();g.arc(-114,-22,15,0,7);g.fill();
+    g.strokeStyle='#111';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-104,-10);g.lineTo(-96,-30);g.stroke();
+    g.fillStyle='#111';rr(g,40,20,90,30,8);g.fill();rr(g,30,6,110,16,8);g.fill();g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.moveTo(40,30);g.bezierCurveTo(0,60,-60,40,-98,-26);g.stroke();
+    const ring=t<1.4&&Math.floor(t*8)%2;if(ring){g.strokeStyle='rgba(255,230,160,.7)';g.lineWidth=2;for(let i=1;i<4;i++){g.beginPath();g.arc(85,10,14+i*10,-2.6,-.5);g.stroke()}}
+    if(t>1.4){g.strokeStyle='#8fd6ff';g.lineWidth=2;g.beginPath();for(let x=-60;x<=60;x+=3){const a=Math.sin(x*.25+t*12)*Math.min(18,(t-1.4)*20)*Math.exp(-(x*x)/1800);x===-60?g.moveTo(x,-80+a):g.lineTo(x,-80+a)}g.stroke()}
+  }
+  if(k==='back'){
+    g.strokeStyle='rgba(143,214,255,.18)';g.lineWidth=2;[[-200,-140,-40,-30],[200,-140,40,-30],[-200,140,-40,30],[200,140,40,30]].forEach(([a,b,c,d])=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()});
+    g.strokeRect(-40,-30,80,60);
+    for(let i=0;i<8;i++){const p=Math.min(1,Math.max(0,t*2-i*.35));if(!p)continue;const z=1-i*.1;g.fillStyle=`rgba(150,20,30,${.7*p})`;g.beginPath();g.ellipse((i%2?14:-14)*z,120-i*18,7*z,11*z,0,0,7);g.fill()}
+    const sw=Math.sin(t*1.6)*.5;g.save();g.rotate(sw);const lg=g.createLinearGradient(0,-10,0,-200);lg.addColorStop(0,'rgba(255,250,210,.45)');lg.addColorStop(1,'rgba(255,250,210,0)');g.fillStyle=lg;g.beginPath();g.moveTo(-8,-10);g.lineTo(-70,-200);g.lineTo(70,-200);g.lineTo(8,-10);g.fill();g.restore();
+    g.globalAlpha=fl*.9;sil(g,-2,-8,.42,'none',0);
+  }
+  if(k==='cctv'){
+    g.restore();g.save();
+    const fx=(W-Math.min(W*.9,500))/2,fw=Math.min(W*.9,500),fh=fw*.62,fy=H*.36-fh/2;
+    g.fillStyle='#0d1510';g.fillRect(fx,fy,fw,fh);
+    g.save();g.beginPath();g.rect(fx,fy,fw,fh);g.clip();
+    g.strokeStyle='rgba(120,180,130,.25)';g.lineWidth=2;g.beginPath();g.moveTo(fx,fy+fh*.8);g.lineTo(fx+fw*.3,fy+fh*.5);g.lineTo(fx+fw*.7,fy+fh*.5);g.lineTo(fx+fw,fy+fh*.8);g.stroke();
+    const px=fx+fw*(.15+((t*.12)%1)*.7);g.globalAlpha=.55+Math.random()*.2;sil(g,px,fy+fh*.48,fh/360,'none',0);g.globalAlpha=1;
+    for(let y=fy;y<fy+fh;y+=3){g.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;g.fillRect(fx,y,fw,1)}
+    if(Math.random()<.12){g.fillStyle='rgba(200,255,210,.12)';g.fillRect(fx,fy+Math.random()*fh,fw,6+Math.random()*20)}
+    g.restore();
+    g.strokeStyle='#7fae86';g.lineWidth=2;g.strokeRect(fx,fy,fw,fh);
+    g.font='bold 14px ui-monospace,monospace';g.fillStyle='#c8ffd2';g.textAlign='left';g.fillText('CAM 03 · 3F 복도',fx+10,fy+20);
+    const sec=String(Math.floor(t)%60).padStart(2,'0');g.textAlign='right';g.fillText('12/24 20:57:'+sec,fx+fw-10,fy+20);
+    if(Math.floor(t*2)%2){g.fillStyle='#ff3040';g.beginPath();g.arc(fx+16,fy+fh-16,5,0,7);g.fill()}g.fillStyle='#c8ffd2';g.textAlign='left';g.fillText('REC',fx+26,fy+fh-11);
+  }
   if(k==='turn'||k==='bad'){
     const e=k==='bad'?1:Math.min(1,Math.max(0,(t-1)/.5)),sh=e>=1&&!RM?(Math.random()-.5)*3:0;
     g.fillStyle='rgba(150,10,20,.25)';g.beginPath();g.arc(0,-10,150,0,7);g.fill();
@@ -3218,9 +3267,109 @@ function cutSound(k){const ac=SND.ac;if(!ac||!SND.on||ac.state!=='running')retur
   if(k==='trace'){for(let i=0;i<8;i++)noiseHit(t+i*.45,.12,.06,'lowpass',500)}
   if(k==='turn'){stinger(t+1,36,.26);impact(t+1,1)}
   if(k==='bad'){stinger(t,34,.22);screech(t+.2,.04,1.2)}
+  if(k==='call'){for(let i=0;i<3;i++){osc('sine',440,t+i*.45,.35,.06,.3);osc('sine',480,t+i*.45,.35,.06,.3)}osc('square',90,t+1.4,.05,.1,.04)}
+  if(k==='back'){for(let i=0;i<8;i++)noiseHit(t+i*.32,.16,.07,'lowpass',380);osc('sawtooth',70,t+.2,1.8,.03,1.6)}
+  if(k==='cctv'){noiseHit(t,.12,2.4,'bandpass',3000);osc('square',1200,t+.1,.08,.04,.06)}
   if(k==='stamp'){impact(t+.3,1.2);for(let i=0;i<6;i++){const o=osc('sawtooth',700,t+.5+i*.5,.5,.05,.45);try{o.frequency.setValueAtTime(700,t+.5+i*.5);o.frequency.linearRampToValueAtTime(980,t+.75+i*.5);o.frequency.linearRampToValueAtTime(700,t+1+i*.5)}catch(e){}}}
 }
 function badEnding(done,id){const c=CUTS[id||(OV&&OV.story)||'grace']||CUTS.grace;playCut([{k:'bad',t:'엉뚱한 사람에게 수갑이 채워졌다… 어둠 속에서 누군가 웃는다.',look:c.look}],done,{bad:1})}
+
+/* ===== 스토리 강화: 증거 카드 · 막간 컷씬 · 녹음기 ===== */
+const storyId=()=>(OV&&OV.story)||Object.keys(STORIES).find(k=>STORIES[k]===STORY)||'grace';
+const EVI_COMMON={dig:{t:'옛말로 적힌 해독 지침 — 범인은 이 글을 읽지 못했다'},arts:{t:'닥터 K의 마지막 작품 — 이름을 풀 마지막 열쇠'}};
+const EVI={
+ grace:{lib:{t:'닥터 K의 유언 — "범인의 이름은 설계도에 새겨 두었다"'},meal:{t:'찻잔에서 독소 R-7 검출 — 헨리와 크게 다툰 직후',k:'HENRY'},
+  phys:{t:'21시 10분, 경비원 단테가 사건 층을 지나갔다',k:'DANTE'},club1:{t:'"C 연구소" 도장이 찍힌 시료 상자 — 클라라가 다녀갔다',k:'CLARA'},
+  health:{t:'독소 냉동고 열쇠는 실험 조교 단 한 사람만 갖고 있었다',k:'GRACE'}},
+ dylan:{lib:{t:'닥터 K의 유언 — "파티 전, 나는 마지막 차를 마셨다"'},meal:{t:'파티 찻잔에서 R-7 검출 — 이브가 연구비로 소리를 질렀다',k:'EVE'},
+  phys:{t:'21시 9분, 보안 요원 노아가 CCTV를 껐다',k:'NOAH'},club1:{t:'버려진 산타 옷 안에서 "C 연구소" 출입증',k:'SANTA'},
+  health:{t:'독은 파티 전 찻잔에 — 찻잔을 준비한 사람은 단 한 명',k:'DYLAN'}},
+ helen:{lib:{t:'얼굴 하나만 검게 긁힌 10년 전 동아리 사진',k:'HELEN'},meal:{t:'창밖에 서 있던 젖은 머리의 여자애 — 찻잔에서 R-7',k:'HELEN'},
+  phys:{t:'10년 전 화재 보고서 "학생 부주의" — 보고자 부장 사무엘',k:'SAM'},club1:{t:'헬렌의 사물함 속 오늘 날짜 독소 반출 기록 — 레오가 지나감',k:'LEO'},
+  health:{t:'한나의 보건 일지 — 10년 전 기록이 없는 새 실험 조교',k:'HANNA'}},
+ teddy:{lib:{t:'"나쁜 아이 명단" 사본 — 닥터 K의 이름에 붉은 줄'},meal:{t:'찻잔에서 R-7 검출 — 졸업생 라이언의 고함',k:'RYAN'},
+  phys:{t:'갈색 털 뭉치와 커다랗고 뭉툭한 발자국',k:'TEDDY'},club1:{t:'빨간 산타 모자 — 지나치게 굵고 삐뚤어진 명단 글씨',k:'NICK'},
+  health:{t:'찻잔 손잡이의 갈색 털과 두툼한 장갑 자국 — 미나의 신고',k:'MINA'}}
+};
+const evOf=id=>(EVI[storyId()]||EVI.grace)[id]||EVI_COMMON[id]||null;
+const evList=()=>STEPS.filter(s=>st.solved[s.id]&&evOf(s.id)).map(s=>({id:s.id,room:s.room,...evOf(s.id)}));
+function evCard(id){
+  const e=evOf(id);if(!e)return;const p=e.k&&SUSPECTS.find(x=>x.k===e.k),el=$('evc');
+  el.innerHTML=`<small>🔍 증거 확보</small><b>${e.t}</b>${p?`<em>용의자 카드에 추가: ${p.ko} (${p.role})</em>`:'<em>증거 수첩에 추가</em>'}`;
+  el.hidden=false;el.className='';void el.offsetWidth;el.className='in';sndEvi();
+  clearTimeout(evCard.t);clearTimeout(evCard.t2);
+  evCard.t=setTimeout(()=>{const b=$('nbb').getBoundingClientRect(),r=el.getBoundingClientRect();
+    el.style.setProperty('--dx',(b.left+b.width/2-(r.left+r.width/2))+'px');el.style.setProperty('--dy',(b.top+b.height/2-(r.top+r.height/2))+'px');el.className='fly';
+    evCard.t2=setTimeout(()=>{el.hidden=true;el.className='';const n=$('nbb');n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop')},650)},2300);
+}
+function sndEvi(){if(!SND.ac||!SND.on||SND.ac.state!=='running')return;const t=SND.ac.currentTime+.02;noiseHit(t,.18,.05,'highpass',2500);osc('square',220,t+.05,.12,.06,.1);osc('triangle',660,t+.12,.3,.08,.25)}
+
+/* 막간 컷씬: 마지막 통화(조각 2개) · 돌아온 발소리(조각 5개) · 사건 현장 CCTV(현장 입장) */
+const IV={
+ grace:{call:['20시 3분, 닥터 K의 마지막 통화. "…데이터가 이상해. 내일 아침까지 원본을 가져와. 이건 실수가 아니야."','통화가 끊긴 직후, 누군가 연구소의 불을 껐다.'],
+  back:['23시. 봉쇄된 학교에 발소리가 다시 들린다. 누군가 증거를 지우러 돌아왔다.','손전등 불빛이 보건실 앞에서 멈췄다가, 빈손으로 사라졌다.'],
+  cctv:['사건 현장 앞 복도 CCTV. 20시 57분, 화면에 실루엣 하나가 잡혔다.','얼굴은 보이지 않는다. 하지만 이제 이름을 풀 열쇠는 당신 손에 있다.']},
+ dylan:{call:['파티 30분 전, 닥터 K의 통화. "발표는 내 이름으로 나간다. 더 할 말 없어."','수화기 너머로 유리잔이 깨지는 소리가 들렸다.'],
+  back:['정전이 끝난 뒤, 누군가 파티장에서 찻잔 하나를 몰래 씻으려 했다.','하지만 R-7은 이미 흔적을 남겼다.'],
+  cctv:['CCTV가 꺼지기 직전, 21시 8분의 마지막 화면.','찻잔이 놓인 테이블 옆에 누군가 서 있다.']},
+ helen:{call:['20시, 닥터 K의 마지막 통화. "…그 아이가 살아 있을 리 없어. 사무엘, 10년 전 보고서 아직 갖고 있나?"','전화가 끊긴 순간, 복도 끝에서 젖은 발자국이 나타났다.'],
+  back:['자정 무렵, 동아리실 사물함 하나가 혼자 덜컹거렸다.','누군가 그을린 실험복을 가지러 왔다가, 수사관의 발소리에 사라졌다.'],
+  cctv:['사건 현장 앞 CCTV. 20시 57분, 화면이 잠시 지지직거린다.','노이즈 사이로, 10년 전 단체 사진 속 누군가와 닮은 실루엣이 지나간다.']},
+ teddy:{call:['20시, 닥터 K의 마지막 통화. "명단? 장난이겠지. 축제 끝나고 얘기하자."','수화기 너머로, 커다란 무언가가 숨을 쉬는 소리가 들렸다.'],
+  back:['자정, 교무실 문의 명단에 이름 하나가 새로 늘었다.','글씨는 여전히 굵고 삐뚤었다.'],
+  cctv:['사건 현장 앞 CCTV. 20시 57분, 화면 구석으로 무언가 거대한 것이 지나간다.','사람이라기엔… 너무 둥글다.']}
+};
+const IVT={call:'막간 · 마지막 통화',back:'막간 · 돌아온 발소리',cctv:'막간 · 사건 현장 CCTV'};
+function ivScenes(kind,id){const L=((IV[id||storyId()]||IV.grace)[kind])||[];return L.map(t=>({k:kind,t,look:'none'}))}
+function interlude(kind,done,preview){
+  if(!preview){st.iv=st.iv||{};if(st.iv[kind])return done&&done();st.iv[kind]=1;save()}
+  playCut(ivScenes(kind,preview),()=>{done&&done()},{pause:!preview,title:IVT[kind]});
+}
+function ivCheck(){ /* 시트를 닫을 때 확인 */
+  if(st.tut||st.phase!=='play')return;st.iv=st.iv||{};const n=frags().length;
+  if(n>=5&&!st.iv.back)return interlude('back');
+  if(n>=2&&!st.iv.call)return interlude('call');
+}
+
+/* 녹음기 3대: 학교 곳곳에 숨겨진 닥터 K의 음성 메모 (찾으면 −20초, 3개 모두 찾으면 배지 + 힌트권) */
+const REC_BONUS=20;
+const RECS={
+ grace:['…12월 20일. 그레이스의 세포 배양 데이터, 날짜가 맞지 않아. 사흘 동안 배양했다는데, 그날 배양기는 고장 나 있었어.','헨리가 또 저자 순서로 따지러 왔다. 화는 나지만, 그 애는 거짓말을 할 줄 모른다.','냉동고 열쇠를 돌려 달라고 했더니 그레이스가 웃었다. 그 웃음이… 자꾸 마음에 걸린다.'],
+ dylan:['딜런의 결과는 훌륭해. 그래서 더더욱 내 이름이 먼저 나가야 해. 연구비가 걸려 있으니까.','이브가 연구비 얘기로 또 소리를 질렀다. 시끄럽지만, 이브는 나를 해칠 사람이 아니야.','파티 음료는 딜런이 혼자 맡겠다고 했다. 요즘 따라 이상하게 친절하군.'],
+ helen:['10년 전 그날, 가열 장치를 켜 둔 건 나였다. 보고서엔 "학생 부주의"라고 적었다.','새 조교의 손목에 화상 자국이 있다. 설마… 아니겠지.','사무엘에게 말했다. 이제라도 진실을 밝히자고. 그는 대답하지 않았다.'],
+ teddy:['몇 년 전 실험실에서 내보낸 연구원이 있었다. 결과를 조작했으니까. 그 사람은 나를 "나쁜 어른"이라고 불렀지.','라이언이 또 성적 얘기로 찾아왔다. 다음 학기에 한 번 더 기회를 주기로 했다.','축제 곰 탈 아르바이트생은 장갑을 한 번도 벗지 않는다. 목소리가 어딘가 낯익은데.']
+};
+function placeRecs(){
+  const ok=p=>p&&FLOORS[p.f]&&canStand(FLOORS[p.f],p.x,p.y);if(Array.isArray(st.recs)&&st.recs.length===3&&st.recs.every(ok))return;
+  const pts=[];FLOORS.forEach((F,f)=>{if(F.tut)return;for(const [x0,y0,w,h] of F.inner)for(let y=y0+14;y<y0+h-10;y+=14)for(let x=x0+14;x<x0+w-10;x+=14){
+    if(!canStand(F,x,y))continue;if(SPOTS.some(s=>s.f===f&&Math.hypot(s.x-x,s.y-y)<120))continue;if(F.stairs.some(s=>Math.hypot(s.x-x,s.y-y)<80))continue;
+    if(st.egg&&st.egg.f===f&&Math.hypot(st.egg.x-x,st.egg.y-y)<150)continue;pts.push({f,x,y})}});
+  const out=[];for(let f=0;f<3;f++){const c=pts.filter(p=>p.f===f);if(c.length)out.push(c[Math.floor(Math.random()*c.length)])}
+  while(out.length<3&&pts.length)out.push(pts[Math.floor(Math.random()*pts.length)]);
+  st.recs=out.map((p,i)=>({...p,i}));st.recGot=st.recGot||{};save();
+}
+function drawRecs(now){
+  if(!Array.isArray(st.recs)||st.tut)return;st.recGot=st.recGot||{};
+  for(const r of st.recs){if(r.f!==st.f||st.recGot[r.i])continue;const x=r.x,y=r.y;
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+7,10,3,0,0,7);ctx.fill();
+    ctx.fillStyle='#262a31';rr(ctx,x-10,y-6,20,12,2.5);ctx.fill();ctx.strokeStyle='#5b6472';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='#c9ced6';ctx.beginPath();ctx.arc(x-4.5,y-.5,2.6,0,7);ctx.arc(x+4.5,y-.5,2.6,0,7);ctx.fill();
+    ctx.fillStyle='#262a31';ctx.beginPath();ctx.arc(x-4.5,y-.5,1,0,7);ctx.arc(x+4.5,y-.5,1,0,7);ctx.fill();
+    if(Math.floor(now/500)%2){ctx.fillStyle='#ff3040';ctx.shadowColor='#ff3040';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x+7,y-8,1.8,0,7);ctx.fill();ctx.shadowBlur=0}}
+}
+const recCands=f=>Array.isArray(st.recs)&&!st.tut?st.recs.filter(r=>r.f===f&&!(st.recGot&&st.recGot[r.i])).map(r=>({t:'rec',i:r.i,x:r.x,y:r.y,room:'낡은 녹음기'})):[];
+function recView(i){
+  st.recGot=st.recGot||{};const first=!st.recGot[i];const n=Object.keys(st.recGot).length+(first?1:0);const txt=(RECS[storyId()]||RECS.grace)[i]||'';
+  if(first){st.recGot[i]=1;addPen(-REC_BONUS);if(n>=3){st.cp=Math.min(CP_MAX,(st.cp||0)+1)}save();bag()}
+  openSheet(`<p class="tag">숨겨진 녹음기 ${n} / 3</p><h2>닥터 K의 음성 메모</h2><p class="mute">구석에 낡은 녹음기가 놓여 있다. 빨간 불이 깜빡인다. 재생 버튼을 눌렀다.</p>
+  <div class="recbox"><div class="reel"><i></i><i></i></div><p id="rect"></p></div>
+  ${first?`<p class="msg ok">기록 <b>−${REC_BONUS}초</b>${n>=3?' · 녹음기를 모두 찾아 <b>힌트권 +1</b>':''}</p>`:''}
+  <p class="mute" style="font-size:13px">찾은 녹음은 증거 수첩 '문서' 탭에서 다시 볼 수 있어요.</p>`);
+  const el=$('rect');let k=0;const full='"'+txt+'"';clearInterval(recView.t);recView.t=setInterval(()=>{k++;el.textContent=full.slice(0,k);if(k>=full.length)clearInterval(recView.t)},45);
+  sndTape(full.length*.045);if(n>=3)setTimeout(()=>award('voice'),900);
+}
+function sndTape(dur){const ac=SND.ac;if(!ac||!SND.on||ac.state!=='running')return;const t=ac.currentTime+.02;osc('square',180,t,.06,.08,.05);noiseHit(t+.08,.05,Math.min(6,dur),'bandpass',2200);
+  for(let i=0;i<Math.min(40,dur*5);i++)osc('sawtooth',110+Math.random()*40,t+.2+i*.2,.15,.012,.12)}
 
 /* ===== 시작 ===== */
 function render(){
@@ -3230,7 +3379,7 @@ function render(){
   intro();
 }
 function start(data){
-  st=Object.assign(blank(),(data&&data.st)||load()||{});
+  st=Object.assign(blank(),(data&&data.st)||load()||{});if(st.pz0){st.start+=Date.now()-st.pz0;delete st.pz0}
   if(st.phase==='play'&&!canStand(FLOORS[st.f],st.x,st.y)){st.f=2;st.x=1005;st.y=250}
   if(!SND.on){const b=$('sndb');b.textContent='🔇';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','소리 켜기')}
   render();requestAnimationFrame(loop);
@@ -3242,6 +3391,6 @@ window.claude?.hot?.snapshot?.(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="cut" hidden><canvas id="ccv"></canvas><p id="ctx"></p><small id="chint">화면을 누르면 다음 장면</small><button id="cskip">건너뛰기 ▶▶</button></div>
+<div id="cut" hidden><canvas id="ccv"></canvas><p id="ctl" hidden></p><p id="ctx"></p><small id="chint">화면을 누르면 다음 장면</small><button id="cskip">건너뛰기 ▶▶</button></div>
 </body>
 </html>
