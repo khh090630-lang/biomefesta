@@ -3078,7 +3078,7 @@ function playCut(scenes,done,opt){
   next();
   if(opt.bad)setTimeout(()=>{if(CUT&&CUT.bad)endCut()},3400);
   const loopC=now=>{if(!CUT)return;const r=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(cc.width!==Math.round(W*r)){cc.width=Math.round(W*r);cc.height=Math.round(H*r)}
-    const g=cc.getContext('2d');g.setTransform(r,0,0,r,0,0);const sc=CUT.scenes[CUT.i];if(!sc)return;const t=(now-CUT.t0)/1000;
+    const g=cc.getContext('2d');g.setTransform(r,0,0,r,0,0);const sc=CUT.scenes[CUT.i];if(!sc)return;const t=Math.max(0,(now-CUT.t0)/1000);
     const want=Math.min(sc.t.length,Math.floor(t*34));if(want>CUT.ch){CUT.ch=want;tx.textContent=sc.t.slice(0,want)}
     drawCut(g,W,H,sc,t);requestAnimationFrame(loopC)};
   requestAnimationFrame(loopC);
