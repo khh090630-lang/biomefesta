@@ -1132,9 +1132,12 @@ const lvName=()=>st.lvl==='adv'?'ADVANCED':'BASIC';
 const homeLvl=d=>/^1\d{3,4}$/.test(d||'')?'basic':/^2\d{3,4}$/.test(d||'')?'adv':null;
 /* 수료증은 구글 시트 기록으로 확인 (다른 기기에서 받은 수료증도 인정). 시트에 연결할 수 없을 때만 이 기기의 기록으로 판단 */
 const CERTOK={};
-const lvlLocked=(d,l)=>{const h=homeLvl(d);if(!h||l===h)return false;if(REC.certs.some(c=>c.sid===d&&c.lvl===h))return false;return CERTOK[d+'|'+h]!==true};
-async function checkCertRemote(d){const h=homeLvl(d);if(!h||!C.sheet)return;const k=d+'|'+h;if(CERTOK[k]===true||CERTOK[k]==='wait')return;
-  CERTOK[k]='wait';try{const r=await api({type:'rank',lvl:LV[h],sid:d});CERTOK[k]=!!(r&&r.ok&&r.me)}catch(e){CERTOK[k]=false}}
+const lvlLocked=(d,l)=>{const h=homeLvl(d);if(!h||l===h)return false;
+  const ok=CERTOK[d+'|'+h],loc=REC.certs.some(c=>c.sid===d&&c.lvl===h);
+  if(!C.sheet||ok==='err')return !loc;   /* 시트가 없거나 연결 실패일 때만 기기 기록 사용 */
+  return ok!==true};
+async function checkCertRemote(d){const h=homeLvl(d);if(!h||!C.sheet)return;const k=d+'|'+h;if(CERTOK[k]===true||CERTOK[k]===false||CERTOK[k]==='wait')return;
+  CERTOK[k]='wait';try{const r=await api({type:'rank',lvl:LV[h],sid:d});CERTOK[k]=r&&r.ok?!!r.me:'err'}catch(e){CERTOK[k]='err'}}
 
 function tick(){
   if(!st.start){clock.textContent='00:00';return}
