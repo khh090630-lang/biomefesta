@@ -1261,10 +1261,11 @@ function intro(){
 function twoTap(b,fn){b.onclick=()=>{if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');fn();return}
   const t=b.textContent;b.dataset.arm=1;b.textContent='한 번 더';b.classList.add('arm');
   setTimeout(()=>{if(b.isConnected&&b.dataset.arm){delete b.dataset.arm;b.textContent=t;b.classList.remove('arm')}},3000)}}
+const when=v=>{const t=new Date(v);if(!v||isNaN(t))return '';const k=new Date(t.getTime()+9*3600e3),z=n=>String(n).padStart(2,'0');return `${k.getUTCMonth()+1}/${k.getUTCDate()} ${z(k.getUTCHours())}:${z(k.getUTCMinutes())}`};  /* 한국 시간 월/일 시:분 */
 function localRec(){
   const box=$('lrec');if(!box)return;
   if(!REC.certs.length){box.innerHTML='<p class="mute">아직 발급된 수료증이 없어요.</p>';return}
-  box.innerHTML=`<table><thead><tr><th>참가자</th><th>경품</th><th></th></tr></thead><tbody>${REC.certs.map((c,i)=>[c,i]).reverse().map(([c,i])=>`<tr><td><b>${esc(c.sid)}</b> ${esc(c.name)}<br><span class="mute" style="font-size:12px">${LV[c.lvl]} · ${mmss(c.secs)} · ${c.tier}</span></td><td>${REC.claims[c.sid+'|'+c.lvl]?'<b style="color:var(--coral)">지급</b>':'-'}</td><td><button class="mini" data-i="${i}">삭제</button></td></tr>`).join('')}</tbody></table>
+  box.innerHTML=`<table><thead><tr><th>참가자</th><th>경품</th><th></th></tr></thead><tbody>${REC.certs.map((c,i)=>[c,i]).reverse().map(([c,i])=>`<tr><td><b>${esc(c.sid)}</b> ${esc(c.name)}<br><span class="mute" style="font-size:12px">${LV[c.lvl]} · ${mmss(c.secs)} · ${c.tier}</span>${when(c.at)?`<br><span style="font-size:12px;color:var(--ink)">🕒 수료 ${when(c.at)}</span>`:''}</td><td>${REC.claims[c.sid+'|'+c.lvl]?'<b style="color:var(--coral)">지급</b>':'-'}</td><td><button class="mini" data-i="${i}">삭제</button></td></tr>`).join('')}</tbody></table>
   <p class="mute">이 기기에 남은 기록만 지워져요.${C.sheet?' 시트 기록은 위 「구글 시트 전체 기록」에서 지우세요.':' 지우면 이 기기에서 그 학번에게 경품을 다시 줄 수 있게 돼요.'} 버튼은 두 번 눌러야 실행돼요.</p>`;
   box.querySelectorAll('[data-i]').forEach(b=>twoTap(b,()=>{
     const i=+b.dataset.i,c=REC.certs[i];if(!c)return;REC.certs.splice(i,1);
@@ -1285,8 +1286,8 @@ function sheetRec(){
     const ck=new Map(data.claims.map(x=>[x.sid+'|'+x.lvl,x]));
     const certs=data.certs.filter(hit),have=new Set(data.certs.map(x=>x.sid+'|'+x.lvl));
     const orphan=data.claims.filter(x=>!have.has(x.sid+'|'+x.lvl)&&hit(x));
-    const row=(x,paid,hasCert)=>`<tr><td><b>${esc(x.sid)}</b> ${esc(x.name)}<br><span class="mute" style="font-size:12px">${esc(x.lvl)} · ${hasCert?esc(x.time)+' · '+esc(x.tier):'수료 기록 없음'}</span></td>
-      <td>${paid?`<b style="color:var(--coral)">지급</b><br><button class="mini" data-a="unclaim" data-sid="${esc(x.sid)}" data-lvl="${esc(x.lvl)}">지급 취소</button>`:'-'}</td>
+    const row=(x,paid,hasCert)=>`<tr><td><b>${esc(x.sid)}</b> ${esc(x.name)}<br><span class="mute" style="font-size:12px">${esc(x.lvl)} · ${hasCert?esc(x.time)+' · '+esc(x.tier):'수료 기록 없음'}</span>${hasCert&&when(x.at)?`<br><span style="font-size:12px;color:var(--ink)">🕒 수료 ${when(x.at)}</span>`:''}</td>
+      <td>${paid?`<b style="color:var(--coral)">지급</b>${when((ck.get(x.sid+'|'+x.lvl)||x).at)?`<br><span class="mute" style="font-size:11px">${when((ck.get(x.sid+'|'+x.lvl)||x).at)}</span>`:''}<br><button class="mini" data-a="unclaim" data-sid="${esc(x.sid)}" data-lvl="${esc(x.lvl)}">지급 취소</button>`:'-'}</td>
       <td>${hasCert?`<button class="mini" data-a="del" data-no="${esc(x.no)}" data-sid="${esc(x.sid)}" data-lvl="${esc(x.lvl)}">삭제</button>`:''}</td></tr>`;
     $('sh').innerHTML=`<p class="mute">수료 ${data.certs.length}건 · 경품 지급 ${data.claims.length}건${q?` · 검색 결과 ${certs.length+orphan.length}건`:''}</p>
     <div style="overflow-x:auto"><table><thead><tr><th>참가자</th><th>경품</th><th></th></tr></thead><tbody>
