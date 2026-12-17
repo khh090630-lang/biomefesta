@@ -8,6 +8,13 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0b2038">
+<meta property="og:type" content="website">
+<meta property="og:title" content="바이옴 연구소 살인 사건">
+<meta property="og:description" content="생명과학 지식으로 범인을 찾는 모바일 방탈출 게임 · 생명과학 동아리 바이옴 크리스마스 축제">
+<meta property="og:image" content="https://khh090630-lang.github.io/biomefesta/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://khh090630-lang.github.io/biomefesta/">
+<meta name="description" content="생명과학 지식으로 범인을 찾는 모바일 방탈출 게임 · 생명과학 동아리 바이옴">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -2063,11 +2070,15 @@ async function shareCert(c){
     openSheet(`<p class="tag">수료증 공유</p><h2>인증샷 완성!</h2><img id="shareimg" src="${url}" alt="수료증 공유 이미지">
       <p class="mute" style="text-align:center">학번과 범인 이름은 넣지 않았어요. 이미지를 길게 눌러 저장할 수도 있어요.</p>
       <div class="shmsg" id="shm">${esc(msg).replace(/\n/g,'<br>')}</div>
-      ${canShare?'<button class="go" id="sh1">이미지 + 소개글 공유 (카톡·인스타 등)</button>':''}
-      <div class="row" style="margin-top:8px">${navigator.share?'<button class="ghost" id="sh3">링크·소개글만 공유</button>':''}<button class="ghost" id="sh4">소개글 복사</button></div>
+      ${navigator.share?'<button class="go" id="sh3">💬 카톡으로 공유 (소개글 + 링크 카드)</button>':''}
+      ${canShare?'<button class="go" id="sh1" style="margin-top:8px;background:var(--gold);color:#241a00">📸 수료증 이미지 공유 (인스타 등)</button>':''}
+      <p class="mute" id="shn" style="font-size:12px;text-align:center;margin:6px 0 0">카톡은 이미지와 글을 함께 보내면 글을 빼 버려요. 이미지를 보낼 땐 소개글이 자동으로 복사되니 입력창에 붙여 넣으세요.</p>
+      <button class="ghost" id="sh4" style="width:100%;margin-top:8px">소개글 복사</button>
       <a class="ghost" id="sh2" href="${url}" download="${file.name}" style="display:block;text-align:center;margin-top:8px;padding:12px;border-radius:12px;text-decoration:none">이미지 저장</a>`);
-    if($('sh1'))$('sh1').onclick=async()=>{try{await navigator.share({files:[file],title:'바이옴 연구소 수료증',text:msg})}catch(e){}};
-    if($('sh3'))$('sh3').onclick=async()=>{try{await navigator.share({title:'바이옴 연구소 살인 사건',text:msg.replace('\n'+link,''),url:link})}catch(e){}};
+    const copy=async()=>{try{await navigator.clipboard.writeText(msg);return true}catch(e){return false}};
+    if($('sh1'))$('sh1').onclick=async()=>{const ok=await copy();if(ok){$('shn').textContent='✓ 소개글을 복사했어요. 이미지를 보낸 뒤 입력창에 붙여 넣으세요.';$('shn').style.color='var(--mint)'}
+      try{await navigator.share({files:[file],title:'바이옴 연구소 수료증',text:msg})}catch(e){}};
+    if($('sh3'))$('sh3').onclick=async()=>{try{await navigator.share({title:'바이옴 연구소 살인 사건',text:msg})}catch(e){}};
     $('sh4').onclick=async()=>{const b4=$('sh4');try{await navigator.clipboard.writeText(msg);b4.textContent='복사했어요 ✓'}catch(e){const r=document.createRange();r.selectNodeContents($('shm'));const g=getSelection();g.removeAllRanges();g.addRange(r);b4.textContent='선택됨 · 길게 눌러 복사'}setTimeout(()=>{if(b4.isConnected)b4.textContent='소개글 복사'},2000)};
   }catch(e){alert('이미지를 만들지 못했어요. 화면을 캡처해 주세요.')}
   b.disabled=false;b.textContent='수료증 이미지로 공유·저장'}
