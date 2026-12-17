@@ -414,7 +414,7 @@ table.rank td,table.rank th{padding:7px 6px}table.rank tr.meRow td{background:rg
 /* ===== 운영 설정: 여기만 바꾸면 돼요 ===== */
 const C={
   sheet:'https://script.google.com/macros/s/AKfycbyIFrMfbWmvmEkCTB99r0XJBHahSdqi7rxvITYtXF1QATmEDaM-fLN_wOC8w3dTVZGhDA/exec',              // 구글 Apps Script 웹 앱 주소 (https://script.google.com/macros/s/.../exec). 비워 두면 각 폰에만 저장
-  pin:'1224',            // 스태프 PIN (스태프 메뉴용. 시트 연동 시 경품 지급 PIN은 Apps Script 쪽 STAFF_PIN으로 확인)
+  pin:'',                // 시트를 쓰지 않을 때만 쓰는 스태프 PIN. 시트 연동 중에는 비워 두세요 (PIN은 Apps Script의 STAFF_PIN으로만 확인해요. 이 파일은 공개라 여기 적으면 누구나 볼 수 있어요)
   hintPen:30,            // 힌트 감점(초)
   wrongPen:10,           // 오답 감점(초)
   siteBonus:60,          // 현장 코드 1개당 단축(초)
@@ -1440,13 +1440,20 @@ function editor(pin,lv,id,flash,vi){
 function staffMenu(){
   show('page');
   app.innerHTML=`<section class="card"><p class="tag">스태프 전용</p><h2>운영 정보</h2>
-  <label for="pin" class="mute">부원 PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" style="margin-top:6px">
+  <label for="pin" class="mute">부원 PIN</label><input id="pin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:6px">
   <div class="msg" id="pm"></div><button class="go" id="ok">열기</button></section>
   <div id="info"></div><button class="ghost" id="back" style="width:100%">처음으로</button>`;
   $('back').onclick=()=>{st.phase='intro';render()};
   $('ok').onclick=async()=>{
-    if($('pin').value===C.pin&&C.sheet){$('pm').textContent='최신 설정을 불러오는 중…';$('pm').className='msg';await pullOV();$('pm').textContent=''}
-    if($('pin').value!==C.pin){$('pm').textContent='PIN이 틀렸어요.';$('pm').className='msg bad';return}
+    const pv=$('pin').value,pm=$('pm'),okb=$('ok');if(!pv){pm.textContent='PIN을 입력해 주세요.';pm.className='msg bad';return}
+    if(C.sheet){  /* PIN은 서버(Apps Script)에서만 확인 */
+      pm.textContent='PIN을 확인하는 중…';pm.className='msg';okb.disabled=true;let r=null;
+      try{r=await api({type:'list',pin:pv})}catch(e){}
+      okb.disabled=false;
+      if(!r){pm.textContent='서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';pm.className='msg bad';return}
+      if(!r.ok){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
+      pm.textContent='최신 설정을 불러오는 중…';await pullOV();pm.textContent=''}
+    else if(!C.pin||pv!==C.pin){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
     const rows=SPOTS.filter(s=>C.site[s.id]).map(s=>`<tr><td>${s.room}</td><td class="code">${C.site[s.id]}</td><td>${s.kind==='card'?'출입카드 발급 (필수)':'기록 '+C.siteBonus+'초 단축'}</td></tr>`).join('');
     const ans=lv=>SPOTS.filter(s=>QS[lv][s.id]).map(s=>`<tr><td>${s.room}</td><td>${QS[lv][s.id].map((q,i)=>`<span style="${q.use===false?'opacity:.45':''}">${i+1}) ${q.type==='shape'?q.ans.map(x=>shp(x,16)).join(''):esc(q.type==='mc'?q.ans:q.ans[0])}${q.use===false?' (보관)':''}</span>`).join('<br>')}</td></tr>`).join('');
     $('info').innerHTML=`<section class="card" style="border-color:var(--gold)"><p class="tag" style="color:var(--gold)">🗺️ 맵 미리보기</p><p class="mute">참가자와 똑같은 학교 맵을 돌아다니며, 처음부터 모든 장소의 문제를 열어 볼 수 있어요. 정답과 힌트가 함께 보이고, 같은 장소의 다른 문제로 바꿔 볼 수도 있어요. 수료증·랭킹·시트 기록에는 남지 않아요.</p><div class="row"><button class="go" data-pv="basic">BASIC 미리보기</button><button class="go" data-pv="adv">ADVANCED 미리보기</button></div></section><section class="card"><p class="tag">현장 코드 (실제 장소에 붙일 것)</p><table><thead><tr><th>장소</th><th>코드</th><th>효과</th></tr></thead><tbody>${rows}</tbody></table>
@@ -2122,7 +2129,7 @@ function certView(c,fromBox){
   <section class="card"><p class="tag">랭킹 · ${LV[c.lvl]}</p><div id="rk"><p class="mute">랭킹을 불러오는 중…</p></div><button class="ghost" id="rkall" style="width:100%;margin-top:8px">전체 랭킹 보기</button></section>
   <section class="card"><p class="tag">스태프 전용 · 경품 지급</p>
   ${cl?`<p class="bad msg">이 학번은 ${LV[c.lvl]} 과정 경품을 이미 받았어요. (${new Date(cl.at).toLocaleString('ko-KR')})</p>`:`<p class="mute">수료증의 학번·이름을 학생증과 확인한 뒤 PIN을 입력하세요.</p>
-  <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="부원 PIN">
+  <input id="pin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="부원 PIN">
   <button class="go" id="cl">경품 지급 확인</button>`}<div class="msg" id="pm"></div></section>
   <div class="row"><button class="ghost" id="again">${fromBox?'보관함으로':'다른 과정 도전하기'}</button><button class="ghost" id="home">처음 화면</button></div>`;
   const live=()=>{const e=$('lt'),b=$('lb'),t=new Date().toLocaleTimeString('ko-KR');if(e)e.textContent='현재 시각 '+t;if(b)b.textContent=`★ 실시간 인증 · ${c.no} · ${LV[c.lvl]} · ${t} ★ 바이옴 연구소 ★ 캡처 화면은 인정되지 않아요 `.repeat(2)};live();liveT=setInterval(live,1000);
@@ -2141,7 +2148,7 @@ function certView(c,fromBox){
     const pm=$('pm'),pin=$('pin').value;
     if(REC.claims[key]){pm.textContent='이미 지급된 기록이에요.';pm.className='msg bad';return}
     if(!C.sheet){
-      if(pin!==C.pin){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
+      if(!C.pin||pin!==C.pin){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
       return done(Date.now(),c.no,'지급 처리했어요.','ok');
     }
     $('cl').disabled=true;pm.textContent='시트에서 확인하는 중…';pm.className='msg';
