@@ -2510,11 +2510,31 @@ function buildLayer(fi){
   const all=[...F.walk,...F.rooms];
   const inside=(x,y,p)=>all.some(([a,b,w,h])=>x>a-p&&x<a+w+p&&y>b-p&&y<b+h+p);
   for(let i=0;i<70;i++){const x=R()*WB[2],y=R()*WB[3];if(!inside(x,y,26))pine(g,x,y,18+R()*14,true)}
+  /* 2.5D: 건물 전체가 눈밭에 드리우는 그림자 (빛은 왼쪽 위에서) */
+  g.save();g.shadowColor='rgba(25,45,75,.42)';g.shadowBlur=16*LS;g.shadowOffsetX=9*LS;g.shadowOffsetY=13*LS;g.fillStyle='#3a5a7c';
+  for(const [x,y,w,h,l] of all)if(rtype(l||'x')!=='field')g.fillRect(x-5,y-5,w+10,h+10);g.restore();
   g.fillStyle='#3a5a7c';for(const [x,y,w,h,l] of all)if(rtype(l||'x')!=='field')g.fillRect(x-5,y-5,w+10,h+10);
   g.fillStyle='#dbe7f2';for(const [x,y,w,h] of F.inner)if(!F.rooms.some(([a,b,c,d])=>x>=a-1&&y>=b-1&&x+w<=a+c+1&&y+h<=b+d+1)&&!F.walk.some(([a,b,c,d])=>x>=a&&x+w<=a+c&&y>=b&&y+h<=b+d))g.fillRect(x,y,w,h);
   for(const [x,y,w,h] of F.walk){tiles(g,x,y,w,h,'#eef2f7','#d6dee8',22);g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<w*h/400;i++)g.fillRect(x+R()*w,y+R()*h,2,2)}
+  /* 2.5D: 벽에는 높이가 있다. 방의 아래쪽 벽 앞면(복도에서 보이는 면)을 띠로 그리고, 벽 그림자를 드리움.
+     길 찾기·충돌 좌표는 그대로이고, 사람이 걸어 다니는 곳에 걸치는 띠는 그리지 않음 */
+  const WAK=[...F.walk,...F.inner],FH=16;
+  const onWalk=(x,y,w,h)=>WAK.some(([a,b,c,d])=>x+1<a+c&&x+w-1>a&&y+1<b+d&&y+h-1>b);
+  const walled=l=>!['field','home','yard'].includes(rtype(l));
+  g.save();g.beginPath();for(const [x,y,w,h] of WAK)g.rect(x,y,w,h);g.clip();
+  for(const [x,y,w,h,l] of F.rooms){if(!walled(l))continue;
+    let gr=g.createLinearGradient(0,y+h,0,y+h+12);gr.addColorStop(0,'rgba(25,45,75,.26)');gr.addColorStop(1,'rgba(25,45,75,0)');g.fillStyle=gr;g.fillRect(x+3,y+h,w+6,12);
+    gr=g.createLinearGradient(x+w,0,x+w+9,0);gr.addColorStop(0,'rgba(25,45,75,.18)');gr.addColorStop(1,'rgba(25,45,75,0)');g.fillStyle=gr;g.fillRect(x+w,y+4,9,h+8)}
+  g.restore();
+  const wallBands=(x,y,w,h,l)=>{if(!walled(l))return;
+    g.fillStyle='rgba(25,45,75,.13)';g.fillRect(x,y,w,5);g.fillRect(x,y,4,h); /* 위·왼쪽 벽이 방 안에 드리우는 그림자 */
+    if(h>FH*3&&!onWalk(x,y+h-FH,w,FH)){ /* 아래쪽 벽 앞면: 복도 쪽 외벽 + 창문 줄 + 윗면 테두리 */
+      const y0=y+h-FH,gr=g.createLinearGradient(0,y0,0,y+h);gr.addColorStop(0,'#8fa6bf');gr.addColorStop(1,'#62809f');g.fillStyle=gr;g.fillRect(x,y0,w,FH);
+      g.fillStyle='#b8cadb';g.fillRect(x,y0,w,2);
+      if(!/계단|ELEV|창고|문서고|화장실|기계|전기실/.test(l||''))for(let i=x+8;i+16<x+w-6;i+=22){g.fillStyle='#41607f';g.fillRect(i-1,y0+3,18,9);g.fillStyle='#bfe3ff';g.fillRect(i,y0+4,16,7);g.fillStyle='#41607f';g.fillRect(i+7.5,y0+4,1,7);g.fillStyle='rgba(255,255,255,.8)';g.fillRect(i+2,y0+5,3,1.5)}
+      g.fillStyle='rgba(20,40,70,.35)';g.fillRect(x,y+h-2,w,2)}};
   for(const [x,y,w,h,l] of F.rooms){
-    g.save();g.beginPath();g.rect(x,y,w,h);g.clip();furnish(g,x,y,w,h,rtype(l),R);g.restore();
+    g.save();g.beginPath();g.rect(x,y,w,h);g.clip();furnish(g,x,y,w,h,rtype(l),R);wallBands(x,y,w,h,l);g.restore();
     if(rtype(l)!=='field'&&rtype(l)!=='home'){g.strokeStyle='#3a5a7c';g.lineWidth=4;g.strokeRect(x,y,w,h)}
     if(rtype(l)==='yard'){g.strokeStyle='#bfe0f7';g.lineWidth=3;g.strokeRect(x+1,y+1,w-2,h-2)}
   }
@@ -2524,6 +2544,7 @@ function buildLayer(fi){
     const s=sides.find(([,px,py])=>inWalk(F,px,py));if(!s)continue;
     const d=Math.min(24,(s[0]==='b'||s[0]==='t'?w:h)-10);if(d<10)continue;
     const hz=s[0]==='b'||s[0]==='t',dx0=hz?x+w/2-d/2:(s[0]==='r'?x+w:x)-3,dy0=hz?(s[0]==='b'?y+h:y)-3:y+h/2-d/2;
+    if(s[0]==='b'&&h>FH*3&&!onWalk(x,y+h-FH,w,FH)){g.fillStyle='#8a6136';g.fillRect(dx0-1,y+h-FH,d+2,FH);g.fillStyle='#c79a63';g.fillRect(dx0+1,y+h-FH+2,d/2-2,FH-2);g.fillRect(dx0+d/2+1,y+h-FH+2,d/2-2,FH-2);g.fillStyle='#ffd166';g.fillRect(dx0+d/2-3,y+h-FH/2,1.5,2);g.fillRect(dx0+d/2+1.5,y+h-FH/2,1.5,2)}
     g.fillStyle='#b98a55';g.fillRect(dx0,dy0,hz?d:6,hz?6:d);g.fillStyle='#8a6136';g.fillRect(dx0+(hz?d/2-.5:0),dy0+(hz?0:d/2-.5),hz?1:6,hz?6:1);
     g.fillStyle='#3a5a7c';g.fillRect(dx0-(hz?2:0),dy0-(hz?0:2),hz?2:6,hz?6:2);g.fillRect(dx0+(hz?d:0),dy0+(hz?0:d),hz?2:6,hz?6:2);
   }
@@ -3037,6 +3058,9 @@ function draw(now){
     const nx=nextStep(),locked=s.n&&!done&&nx&&nx.id!==s.id;
     const col=s.kind==='final'?'#ff5a5f':done?'#7bd389':s.kind==='card'?'#ffd166':locked?'#8a9bb0':'#ff5a5f';
     ctx.globalAlpha=done||locked?.18:.2+pulse*.3;ctx.fillStyle=col;ctx.beginPath();ctx.arc(s.x,s.y,20+pulse*8,0,7);ctx.fill();ctx.globalAlpha=1;
+    /* 2.5D: 표식이 바닥 위에 떠 있고, 바닥에 그림자 */
+    const lift=RM?5:5+Math.sin(now/420+s.x)*2.5;ctx.fillStyle='rgba(20,40,70,.25)';ctx.beginPath();ctx.ellipse(s.x,s.y+12,11-lift*.4,3.6,0,0,7);ctx.fill();
+    ctx.save();ctx.translate(0,-lift);
     if(s.kind==='final'){
       ctx.strokeStyle='#1f6b4a';ctx.lineWidth=7;ctx.beginPath();ctx.arc(s.x,s.y,13,0,7);ctx.stroke();
       ctx.fillStyle='#ff5a5f';for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.beginPath();ctx.arc(s.x+Math.cos(a)*13,s.y+Math.sin(a)*13,2.6,0,7);ctx.fill()}
@@ -3048,6 +3072,7 @@ function draw(now){
       ctx.fillStyle=s.kind==='card'&&!done?'#3a2a05':'#ffffff';ctx.font='800 14px "Gothic A1",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText(s.kind==='card'?'K':done?'✓':String(s.n),s.x,s.y+1);
     }
+    ctx.restore();
   }
   drawNPCs(now);drawEgg(now);drawRecs(now);drawShadow(now);
   const SP=DEPART?departFX(now,'under'):spawnFX(now,'under');if(SP.hide){ctx.restore();horrorFX(now);spawnScreen(now);drawEdgeArrow();return}
