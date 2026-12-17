@@ -140,6 +140,10 @@ button.goal{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6);anima
 .oh{display:inline-block;background-color:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .gbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gbtns button{flex:1 1 40%;min-height:42px;font-size:15px;margin:0}
 .trc{border:1px solid #e0b23c;box-shadow:0 0 0 2px rgba(224,178,60,.15),0 0 24px rgba(224,178,60,.18)}.trc .tag{color:#e0b23c}.trc.done{background:linear-gradient(160deg,rgba(224,178,60,.10),transparent)}
+.pvans{margin-top:12px;border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;background:rgba(255,209,102,.07)}.pvans b{color:var(--gold);font-size:13px}.pvans p{margin:4px 0 8px}
+.pvsw{display:flex;align-items:center;gap:8px;justify-content:space-between}.pvsw button{min-height:38px;padding:4px 14px;width:auto}.pvsw em{color:var(--coral);font-style:normal}
+#pvbar{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 8px);z-index:15;display:flex;gap:10px;align-items:center;background:rgba(40,30,5,.92);border:1px solid var(--gold);color:#ffe7a3;border-radius:999px;padding:3px 4px 3px 12px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:nowrap}
+#pvbar button{min-height:24px;padding:2px 12px;border-radius:999px;border:0;background:var(--gold);color:#241a00;font-weight:800;font-size:13px;width:auto}
 .phone{position:relative;margin:0 auto;width:min(300px,100%,calc((100dvh - 96px)*.5));aspect-ratio:9/18;background:#05070b;border:3px solid #2a3240;border-radius:38px;padding:9px;box-shadow:0 0 0 1px #000,0 18px 40px rgba(0,0,0,.6),inset 0 0 0 2px #10141b}
 .land .phone{aspect-ratio:2/1;width:min(680px,100%,calc((100dvh - 78px)*2));border-radius:32px}.land .ph-scr{border-radius:24px}
 .land .ph-top{padding:0 14px 4px 34px;font-size:15px}.land .ph-top div{flex-direction:row;gap:7px}.land .ph-top i{width:22px;height:22px;font-size:12px}.land .ph-top small{display:none}.land .ph-log{padding-left:34px!important}.land .ph-bar{padding-left:34px}.land .ph-go{padding:8px}
@@ -1134,7 +1138,7 @@ function pullOV(){
 function curQ(id){
   const a=QS[st.lvl][id],k=st.lvl+'.'+id;st.qv=st.qv||{};
   let on=a.map((q,i)=>i).filter(i=>a[i].use!==false);if(!on.length)on=a.map((q,i)=>i);
-  if(!on.includes(st.qv[k])){st.qv[k]=on[Math.floor(Math.random()*on.length)];save()}
+  if(!(PREV&&a[st.qv[k]])&&!on.includes(st.qv[k])){st.qv[k]=on[Math.floor(Math.random()*on.length)];save()}
   return a[st.qv[k]];
 }
 /* 구글 스프레드시트 연동 (C.sheet 주소가 있을 때만) */
@@ -1148,7 +1152,8 @@ function syncCert(c){
   api({type:'cert',no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],secs:c.secs,time:mmss(c.secs),tier:c.tier,hints:c.hints,site:c.site,at:new Date(c.at).toLocaleString('ko-KR'),bd:(c.bd||[]).length,bdl:(c.bd||[]).map(i=>BDG[i]?BDG[i].ic:'').join('')})
    .then(r=>{if(r&&r.ok){c.synced=1;saveRec()}}).catch(()=>{});
 }
-const save=()=>{try{localStorage.setItem(C.key,JSON.stringify(st))}catch(e){}};
+let PREV=0;   /* 스태프 맵 미리보기 중 (참가자 기록·수료증에 영향 없음) */
+const save=()=>{try{localStorage.setItem(PREV?C.key+'-pv':C.key,JSON.stringify(st))}catch(e){}};
 const load=()=>{try{return JSON.parse(localStorage.getItem(C.key))}catch(e){return null}};
 const norm=s=>String(s).toUpperCase().replace(/[^A-Z0-9가-힣]/g,'');
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
@@ -1409,7 +1414,7 @@ function staffMenu(){
     if($('pin').value!==C.pin){$('pm').textContent='PIN이 틀렸어요.';$('pm').className='msg bad';return}
     const rows=SPOTS.filter(s=>C.site[s.id]).map(s=>`<tr><td>${s.room}</td><td class="code">${C.site[s.id]}</td><td>${s.kind==='card'?'출입카드 발급 (필수)':'기록 '+C.siteBonus+'초 단축'}</td></tr>`).join('');
     const ans=lv=>SPOTS.filter(s=>QS[lv][s.id]).map(s=>`<tr><td>${s.room}</td><td>${QS[lv][s.id].map((q,i)=>`<span style="${q.use===false?'opacity:.45':''}">${i+1}) ${q.type==='shape'?q.ans.map(x=>shp(x,16)).join(''):esc(q.type==='mc'?q.ans:q.ans[0])}${q.use===false?' (보관)':''}</span>`).join('<br>')}</td></tr>`).join('');
-    $('info').innerHTML=`<section class="card"><p class="tag">현장 코드 (실제 장소에 붙일 것)</p><table><thead><tr><th>장소</th><th>코드</th><th>효과</th></tr></thead><tbody>${rows}</tbody></table>
+    $('info').innerHTML=`<section class="card" style="border-color:var(--gold)"><p class="tag" style="color:var(--gold)">🗺️ 맵 미리보기</p><p class="mute">참가자와 똑같은 학교 맵을 돌아다니며, 처음부터 모든 장소의 문제를 열어 볼 수 있어요. 정답과 힌트가 함께 보이고, 같은 장소의 다른 문제로 바꿔 볼 수도 있어요. 수료증·랭킹·시트 기록에는 남지 않아요.</p><div class="row"><button class="go" data-pv="basic">BASIC 미리보기</button><button class="go" data-pv="adv">ADVANCED 미리보기</button></div></section><section class="card"><p class="tag">현장 코드 (실제 장소에 붙일 것)</p><table><thead><tr><th>장소</th><th>코드</th><th>효과</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="mute">현장 코드 사용: ${C.onsite?'켜짐':'꺼짐 (출입카드 자동 발급)'}</p></section>
     <p class="mute" style="margin:0 4px 8px">장소마다 문제가 여러 개 있고, 참가자는 "보관"이 아닌 문제 중 하나를 무작위로 받아요. 번호는 편집 화면의 문제 번호와 같아요.</p><section class="card"><p class="tag">BASIC 정답</p><table><tbody>${ans('basic')}</tbody></table></section>
     <section class="card"><p class="tag">ADVANCED 정답</p><table><tbody>${ans('adv')}</tbody></table><p class="mute">해독 (${STORY.name}): ${FRAGS.map(s=>s.frag).join(' ')} → mRNA ${storyMRNA().join(' ')} → 암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → ${C.code} (${(SUSPECTS.find(p=>p.k===C.code)||{}).ko||''})</p></section>
@@ -1771,11 +1776,11 @@ function artChoose(s){
   $('apm').onclick=()=>pick('music',M);$('apa').onclick=()=>pick('art',A);return true}
 function openSpot(s){
   if(s.kind==='card')return cardReader(s);
-  if(s.id==='arts'&&!st.solved.arts&&!st.artPick&&!st.tut&&(()=>{const nx=nextStep();return !nx||nx.id===s.id})()&&artChoose(s))return;
+  if(s.id==='arts'&&!st.solved.arts&&!st.artPick&&!st.tut&&(PREV||(()=>{const nx=nextStep();return !nx||nx.id===s.id})())&&artChoose(s))return;
   if(s.kind==='final')return finalDoor(s);
-  if(st.solved[s.id])return solvedView(s);
+  if(st.solved[s.id]&&!PREV)return solvedView(s);
   const nx=nextStep();
-  if(nx&&nx.id!==s.id)return openSheet(`<p class="tag">${s.room}</p><h2>아직 아무것도 보이지 않는다</h2>
+  if(nx&&nx.id!==s.id&&!PREV)return openSheet(`<p class="tag">${s.room}</p><h2>아직 아무것도 보이지 않는다</h2>
     <p>닥터 K의 단서는 단백질이 만들어지는 순서대로만 이어진다.</p>
     <div class="site" style="border-color:var(--mint);background:rgba(143,214,255,.08)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0"><b>${nx.room}</b></p></div>`);
   const q=curQ(s.id);
@@ -1790,7 +1795,8 @@ function openSpot(s){
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${s.room}</h2><p class="mute">${q.scene||s.scene}</p>
   <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · ${q.tag?`<span style="color:var(--gold)">${q.tag}</span>`:s.doc?'<span style="color:var(--gold)">국어 융합 · 고난도</span>':q.type==='mc'?'<span style="color:var(--gold)">고난도</span>':'개념 확인'}</p><p>${qText(q)}</p><!--R-->${body}
   <div class="msg" id="m"></div>
-  ${used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}`);
+  ${PREV?pvPanel(s.id,q):used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}`);
+  if(PREV)pvBind(s.id,()=>openSpot(s));
   const m=$('m');
   const wrong=()=>{addWrong(s.id);m.textContent='틀렸다! 노트 글씨가 더 번졌다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()};
   const right=()=>{st.solved[s.id]=1;save();bag();solvedView(s,true)};
@@ -1830,8 +1836,8 @@ function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(f
 
 function cardReader(s){
   if(st.card)return openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급 완료</h2><p>이제 3층 화학·생명과학실1(사건 현장)으로 돌아가 닥터 K의 메시지를 해독하자.</p>`);
-  if(!C.onsite){
-    openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급기</h2><p>연구원 확인 완료. 카드를 받아 가세요.</p><button class="go" id="gc">카드 받기</button>`);
+  if(!C.onsite||PREV){
+    openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급기</h2>${PREV&&C.onsite&&C.site[s.id]?`<div class="pvans"><b>🔑 현장 코드</b><p>${C.site[s.id]}</p></div>`:''}<p>연구원 확인 완료. 카드를 받아 가세요.</p><button class="go" id="gc">카드 받기</button>`);
     $('gc').onclick=()=>{st.card=1;save();bag();cardReader(s);scareLater('hands',650)};return;
   }
   openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급기</h2>
@@ -1841,8 +1847,8 @@ function cardReader(s){
 }
 
 function finalDoor(s){
-  const got=frags(),need=FRAGS.length;
-  if(got.length<need||!st.card||!st.solved.dig||!st.solved.arts){
+  const got=PREV?FRAGS.map(f=>f.frag):frags(),need=FRAGS.length;
+  if(!PREV&&(got.length<need||!st.card||!st.solved.dig||!st.solved.arts)){
     return openSheet(`<p class="tag">${s.room}</p><h2>사건 현장이 봉쇄되어 있다</h2>
     <p>노트 조각 <b>${got.length} / ${need}</b> · 해독 지침 문서 <b>${st.solved.dig?'있음':'없음'}</b> · 미술실 작품 <b>${st.solved.arts?'해독':'아직'}</b> · 출입카드 <b>${st.card?'있음':'없음'}</b></p>
     <p class="mute">모든 조각과 출입카드를 갖고 돌아오자. 위쪽 "미션 목록"에서 다음 목적지를 확인할 수 있다.</p>`);
@@ -1855,7 +1861,8 @@ function finalDoor(s){
     <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · <span style="color:var(--gold)">${q.tag||'최종 융합 문제'}</span></p><p>${qText(q)}</p><!--R-->
     ${isPick(q)?pickHTML(q):`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`}
     <div class="msg" id="m"></div>
-    ${used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}`);
+    ${PREV?pvPanel('door',q)+'<button class="ghost" id="pvsk" style="width:100%;margin-top:8px">⏭ 해독 단계 바로 보기</button>':used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}`);
+    if(PREV){pvBind('door',()=>finalDoor(s));$('pvsk').onclick=()=>{st.lastOk=1;save();finalDoor(s)}}
     if($('hb'))$('hb').onclick=()=>{st.used.door=1;st.hints++;payHint();finalDoor(s)};
     const ok=()=>{st.lastOk=1;save();finalDoor(s)},bad=()=>{addWrong('door');$('m').textContent='틀렸다! (+'+C.wrongPen+'초)';$('m').className='msg bad';shakeBox()};
     if(isPick(q))bindPick(q,ok,bad,t=>{$('m').textContent=t;$('m').className='msg'});
@@ -1869,7 +1876,7 @@ function finalDoor(s){
   <p class="mute">화면에 한 줄이 떴다. "운동장에 묻어 둔 내 글월을 따르라."</p>
   <details style="margin-top:6px"><summary class="tag" style="cursor:pointer">땅속의 글월 다시 보기</summary>${docImg('doc')}</details>
   <p class="tag" style="margin-top:10px">모은 조각 (주형 가닥)과 뒷면 화살표</p>
-  <div class="rtab"><span class="h">칸</span>${FRAGS.map((f,i)=>`<span class="h">${i+1}</span>`).join('')}<span class="h">조각</span>${FRAGS.map(f=>`<span class="code">${st.solved[f.id]?f.frag:'···'}</span>`).join('')}<span class="h">화살표</span>${FRAGS.map(f=>`<span>${st.solved[f.id]?(f.rot>0?'▶ '+f.rot:'◀ '+(-f.rot)):'?'}</span>`).join('')}</div>
+  <div class="rtab"><span class="h">칸</span>${FRAGS.map((f,i)=>`<span class="h">${i+1}</span>`).join('')}<span class="h">조각</span>${FRAGS.map(f=>`<span class="code">${st.solved[f.id]||PREV?f.frag:'···'}</span>`).join('')}<span class="h">화살표</span>${FRAGS.map(f=>`<span>${st.solved[f.id]?(f.rot>0?'▶ '+f.rot:'◀ '+(-f.rot)):'?'}</span>`).join('')}</div>
   <div id="mr">${st.mr?`<p class="tag">mRNA</p><div class="seq" style="letter-spacing:.04em;font-size:clamp(14px,4.4vw,20px);white-space:nowrap;overflow-x:auto">${mrna.join(' ')}</div>`:`<button class="ghost" id="mb" style="width:100%">전사 도우미 ${helperFree?'(BASIC 무료)':'(+'+C.hintPen+'초)'}</button>`}</div>
   <p class="tag" style="margin-top:14px">코돈표</p>
   <div class="ctab">${CODONS.map(([c,a,l])=>`<div><span class="code">${c}</span><b>${l}</b><small>${a}</small></div>`).join('')}</div>
@@ -1885,7 +1892,8 @@ function finalDoor(s){
   <input id="dc" type="hidden">
   <p class="tag" style="margin-top:10px">범인 지목 · 원판 다섯 칸이 가리키는 사람</p>
   <div class="opts sus">${SUSPECTS.map(p=>`<button class="opt" data-k="${p.k}"><b>${p.ko}</b> · ${p.role}</button>`).join('')}</div>
-  <div class="msg" id="m"></div>`);
+  <div class="msg" id="m"></div>${PREV?`<div class="pvans"><b>🔑 정답</b><p>mRNA ${storyMRNA().join(' ')} → 암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → <b>${C.code}</b> · 범인 <b>${esc((SUSPECTS.find(p=>p.k===C.code)||{}).ko||'')}</b></p><button class="ghost" id="pvdq" style="width:100%">◀ 마지막 질문 다시 보기</button></div>`:''}`);
+  if($('pvdq'))$('pvdq').onclick=()=>{st.lastOk=0;save();finalDoor(s)};
   if($('mb'))$('mb').onclick=()=>{if(!helperFree){st.hints++;addPen(C.hintPen)}st.mr=1;save();finalDoor(s)};
   /* 에니그마 원판: 칸마다 글자 위치(0~25)를 기억, 원판 회전은 누적 각도로 */
   const EN=st.en&&st.en.length===5?st.en:[0,0,0,0,0];let ei=0;const turn=EN.map(v=>v);
@@ -1900,7 +1908,7 @@ function finalDoor(s){
   sbox.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
     if(norm($('dc').value)!==C.code){addWrong('dc');m.textContent='원판으로 푼 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';return shakeBox()}
     if(b.dataset.k===C.code){st.end=Date.now();checkBadges(true);save();closeSheet();
-      return playCut(cutScript(),()=>{sndClear();st.phase='clear';save();render()})}
+      return playCut(cutScript(),()=>{sndClear();if(PREV)return pvDone();st.phase='clear';save();render()})}
     addWrong('sus');save();badEnding(()=>{m.textContent='엉뚱한 사람에게 누명을 씌웠다! 진범은 아직 이 학교에 있다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()})});
 }
 
@@ -1916,6 +1924,28 @@ function stairsMenu(cur){
     st.f=nf;st.x=t.x;st.y=t.y;save();closeSheet();sndStairs();
   });
 }
+
+/* ===== 스태프 맵 미리보기 ===== */
+function pvAns(q){if(q.type==='shape')return q.ans.map(x=>shp(x,20)).join(' ');if(isPick(q)||q.type==='mc')return esc(q.ans);return q.ans.map(esc).join(' / ')}
+function pvPanel(id,q){const a=QS[st.lvl][id],k=st.lvl+'.'+id,i=st.qv[k];
+  return `<div class="pvans"><b>🔑 정답</b><p>${pvAns(q)}</p>${q.hint?`<b>💡 힌트</b><p>${q.hint}</p>`:''}
+  ${a.length>1?`<div class="pvsw"><button class="ghost" id="pvp" aria-label="이전 문제">◀</button><span>문제 ${i+1} / ${a.length}${q.use===false?' · <em>보관</em>':''}</span><button class="ghost" id="pvn" aria-label="다음 문제">▶</button></div>`:''}</div>`}
+function pvBind(id,again){const a=QS[st.lvl][id],k=st.lvl+'.'+id;
+  const mv=d=>{st.qv[k]=(st.qv[k]+d+a.length)%a.length;if(id==='arts')st.artPick=a[st.qv[k]].type==='shape'?'m':'t';delete st.solved[id];save();again()};
+  if($('pvp'))$('pvp').onclick=()=>mv(-1);if($('pvn'))$('pvn').onclick=()=>mv(1)}
+function pvBar(){let b=$('pvbar');if(!PREV){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='pvbar';b.innerHTML=`<span>🗺️ 스태프 미리보기 · <b id="pvl"></b></span><button id="pvx">나가기</button>`;document.body.append(b);
+    $('pvx').onclick=()=>{const x=$('pvx');if(x.dataset.arm)return pvExit();x.dataset.arm=1;x.textContent='한 번 더';setTimeout(()=>{if(x.isConnected){delete x.dataset.arm;x.textContent='나가기'}},2500)}}
+  $('pvl').textContent=st.lvl==='adv'?'ADVANCED':'BASIC'}
+function startPreview(lvl){
+  closeSheet();PREV=1;sndInit();st=blank();st.sid='00000';st.name='스태프 미리보기';st.lvl=lvl;st.start=Date.now();st.phase='play';
+  try{localStorage.removeItem(C.key+'-pv')}catch(e){}save();render();bag();pvBar();
+  setTimeout(()=>openSheet(`<p class="tag">🗺️ 스태프 미리보기 · ${lvl==='adv'?'ADVANCED':'BASIC'}</p><h2>모든 장소가 열려 있어요</h2><p>맵을 돌아다니며 아무 장소나 조사하면 문제·정답·힌트가 함께 나와요. ◀ ▶로 그 장소의 다른 문제(보관 문제 포함)도 볼 수 있어요.</p><p class="mute">오답·힌트 감점, 수료증, 랭킹, 시트 기록은 모두 남지 않아요. 위쪽 「나가기」를 두 번 누르면 끝나요.</p>`),300)}
+function pvDone(){openSheet(`<p class="tag">🗺️ 스태프 미리보기</p><h2>엔딩까지 확인했어요</h2><p class="mute">미리보기에서는 수료증이 발급되지 않아요.</p><button class="go" id="pvr">처음부터 다시</button><button class="ghost" id="pve" style="width:100%;margin-top:8px">미리보기 끝내기</button>`);
+  $('pvr').onclick=()=>startPreview(st.lvl);$('pve').onclick=pvExit}
+function pvExit(){PREV=0;closeSheet();try{localStorage.removeItem(C.key+'-pv')}catch(e){}
+  st=Object.assign(blank(),load()||{});if(st.phase==='play')st.phase='intro';pvBar();render();staffMenu()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pv]');if(b)startPreview(b.dataset.pv)});
 
 /* ===== 결과 ===== */
 let liveT=0;
