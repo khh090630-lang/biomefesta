@@ -2475,17 +2475,25 @@ function horror(g,fi){
   for(let t=0,h=0;t<300&&h<4;t++){const [a,b,w,hh]=F.walk[Math.floor(R()*F.walk.length)],x=a+R()*w,y=b+R()*hh;
     if(!floorOK(F,x,y,6)||!farSpot(x,y,70))continue;splat(g,x,y,3+R()*3,R);h++}
   /* 최종 사건 현장 (3층 화학생명과학실 앞): 시신 윤곽선 · 피 웅덩이 · 폴리스 라인 */
+  const body=(x,y,sa,sl)=>{const ang=(R()-.5)*.5;
+      g.save();g.fillStyle=BL;g.globalAlpha=.85;blob(g,x-14,y+2,15,R,.7);g.fill();g.restore();
+      splat(g,x-20,y-1,6,R);splat(g,x+18,y+12,3.5,R);chalk(g,x,y,ang);
+      if(sl>0)smear(g,x-12,y+4,sa,sl,R);
+      marker(g,x+30,y-18,mk++);marker(g,x-34,y+18,mk++);marker(g,x+6,y+22,mk++);
+      const bx=44,by=30;
+      tape(g,x-bx,y-by,x+bx,y-by);tape(g,x+bx,y-by,x+bx,y+by);tape(g,x+bx,y+by,x-bx,y+by);tape(g,x-bx,y+by,x-bx,y-by)};
   const D=SPOTS.find(s=>s.kind==='final'&&s.f===fi);
   if(D){let best=null;
     for(let t=0;t<400&&!best;t++){const a=R()*Math.PI*2,d=48+R()*70,x=D.x+Math.cos(a)*d,y=D.y+Math.sin(a)*d;
       if([[-34,-22],[34,-22],[-34,22],[34,22],[0,0]].every(([u,v])=>canStand(F,x+u,y+v)))best=[x,y]}
-    if(best){const [x,y]=best,ang=(R()-.5)*.5;CRIME={f:fi,x,y};
-      g.save();g.fillStyle=BL;g.globalAlpha=.85;blob(g,x-14,y+2,15,R,.7);g.fill();g.restore();
-      splat(g,x-20,y-1,6,R);splat(g,x+18,y+12,3.5,R);chalk(g,x,y,ang);
-      smear(g,x-12,y+4,Math.atan2(D.y-y,D.x-x),Math.min(70,Math.hypot(D.x-x,D.y-y)-18),R);
-      marker(g,x+30,y-18,mk++);marker(g,x-34,y+18,mk++);marker(g,x+6,y+22,mk++);
-      const bx=44,by=30;
-      tape(g,x-bx,y-by,x+bx,y-by);tape(g,x+bx,y-by,x+bx,y+by);tape(g,x+bx,y+by,x-bx,y+by);tape(g,x-bx,y+by,x-bx,y-by)}}
+    if(best){const [x,y]=best;setCrime({f:fi,x,y,k:'final'});body(x,y,Math.atan2(D.y-y,D.x-x),Math.min(70,Math.hypot(D.x-x,D.y-y)-18))}}
+  /* 2층 배움마당 (큰 계단 아래쪽 끝): 3층과 똑같은 시신 현장 */
+  const BM=fi===1&&F.rooms.find(r=>r[4]==='배움마당');
+  if(BM){const [rx,ry,rw,rh]=BM,st0=F.stairs.concat(FLOORS[2].stairs.filter(s=>s.to===1).map(s=>({x:s.land[0],y:s.land[1]})));let best=null;
+    for(let t=0;t<600&&!best;t++){const x=rx+40+R()*(rw-80),y=ry+34+R()*(rh-68);
+      if([[-34,-22],[34,-22],[-34,22],[34,22],[0,0]].every(([u,v])=>canStand(F,x+u,y+v))&&st0.every(s=>Math.hypot(s.x-x,s.y-y)>62))best=[x,y]}
+    if(!best)best=[rx+rw*.55,ry+rh*.6];
+    const [x,y]=best;setCrime({f:fi,x,y,k:'final2'});body(x,y,-Math.PI/2,40)}
 }
 function buildLayer(fi){
   const F=FLOORS[fi],c=document.createElement('canvas');c.width=WB[2]*LS;c.height=WB[3]*LS;
@@ -2689,7 +2697,7 @@ const flakes=Array.from({length:55},(_,i)=>({x:Math.random(),y:Math.random(),r:1
 /* ----- 소리 (파일 없이 브라우저에서 합성) -----
    배경음: 단조로 비튼 낡은 오르골 캐럴 6곡(모두 저작권 만료)을 랜덤 순서로 + 저음 드론 + 복도 바람
    효과음: 발소리, 다음 장소 근처 심장박동, 형광등 지지직, 정답/오답, 계단, 탈출 */
-let CRIME=null,SHADOW=null;
+const CRIMES=[],setCrime=o=>{const i=CRIMES.findIndex(c=>c.k===o.k);if(i>=0)CRIMES[i]=o;else CRIMES.push(o)};let SHADOW=null;
 const SND={ac:null,on:localStorage.getItem('biome-sound')!=='0',lastStep:0,foot:0,beatC:-1,buzzAt:0,mt:0,mi:0,si:0,order:null,drone:false};
 function sndInit(){
   if(SND.ac){if(SND.ac.state==='suspended'&&!document.hidden)SND.ac.resume().catch(()=>{});return SND.ac}
@@ -2944,7 +2952,7 @@ function playFace(el,kind,dur){
 
 function scare(kind,preview){
   if(!preview){if(st.noScare||(st.scare&&st.scare[kind]))return;st.scare=Object.assign({},st.scare,{[kind]:1});save()}
-  sndInit();
+  sndInit();if(kind==='final2')kind='final';
   const el=$('scare');el.className='';el.innerHTML='';el.hidden=false;keys.clear();joyV.x=joyV.y=0;
   const end=(ms)=>setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;el.className='';el.innerHTML=''},460)},ms);
   if(kind==='hands'){el.classList.add('glass');
@@ -2984,7 +2992,7 @@ function horrorFX(now){
   if(T&&T.f===st.f){const d=Math.hypot(T.x-st.x,T.y-st.y);I=Math.max(0,Math.min(1,(250-d)/190))}
   if(!$('scare').hidden)SND.lastStep=now;
   sndFrame(now,I);
-  if(CRIME&&CRIME.f===st.f&&st.phase==='play'&&!st.noScare&&!(st.scare&&st.scare.final)&&sheet.hidden&&$('scare').hidden&&Math.hypot(CRIME.x-st.x,CRIME.y-st.y)<72)scare('final');
+  for(const cr of CRIMES)if(cr.f===st.f&&st.phase==='play'&&!st.noScare&&!(st.scare&&st.scare[cr.k])&&sheet.hidden&&$('scare').hidden&&Math.hypot(cr.x-st.x,cr.y-st.y)<72){scare(cr.k);break}
   if(I>0){const t=(now%1150)/1150,beat=RM?.5:Math.exp(-((t-.08)**2)/.0018)+.65*Math.exp(-((t-.27)**2)/.0018);
     const al=I*(.2+.25*beat),gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.hypot(W,H)*.55);
     gr.addColorStop(0,'rgba(110,0,10,0)');gr.addColorStop(1,`rgba(110,0,10,${al.toFixed(3)})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
