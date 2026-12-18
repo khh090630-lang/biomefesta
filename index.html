@@ -122,6 +122,9 @@ th{color:var(--mute);font-weight:600}
 #navb{position:absolute;left:10px;top:106px;pointer-events:auto;min-height:40px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(11,32,56,.9);border:1px solid var(--gold);color:var(--gold);font-size:14px;padding:0 12px}
 #navb[aria-pressed=false]{border-color:var(--line);color:var(--mute)}
 #fsb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:18px;padding:0 10px;margin-top:6px}
+#setb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:17px;padding:0 10px;margin-top:6px}
+.setr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.setr b{font-size:15px}.setr .mute{font-size:12px;display:block;margin-top:2px}
+.seg{display:flex;gap:6px;flex:none}.seg button{min-height:40px;padding:0 12px;font-size:14px;margin:0;width:auto}.seg button.on{background:var(--mint);color:#0b2038;border-color:var(--mint)}.seg button:not(.on){background:transparent;border:1px solid var(--line);color:var(--mute)}
 #sndb{pointer-events:auto;min-height:40px;min-width:44px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:17px;padding:0 10px;margin-top:6px}
 #mapb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--line);font-size:14px;padding:0 12px;margin-top:6px}
 #evc{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;width:min(86vw,420px);background:linear-gradient(160deg,#fff8e7,#f1e2bd);color:#2a1d10;border-radius:14px;padding:14px 16px;box-shadow:0 0 0 3px #8a6a2c,0 18px 40px rgba(0,0,0,.6);z-index:32;pointer-events:none;text-align:center}
@@ -240,7 +243,7 @@ button.goal{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6);anima
   <div id="joyzone" aria-hidden="true"></div>
   <div class="hud">
     <div><div class="pill" id="fl">1층</div><button id="mapb">미션 목록</button></div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end"><div class="pill" id="bag"></div><div style="display:flex;gap:6px"><button id="nbb" aria-label="증거 수첩">📓 수첩</button><button id="sndb" aria-pressed="true" aria-label="소리 끄기">🔊</button><button id="fsb" aria-label="전체화면" hidden>⛶</button></div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end"><div class="pill" id="bag"></div><div style="display:flex;gap:6px"><button id="nbb" aria-label="증거 수첩">📓 수첩</button><button id="sndb" aria-pressed="true" aria-label="소리 끄기">🔊</button><button id="setb" aria-label="설정">⚙️</button><button id="fsb" aria-label="전체화면" hidden>⛶</button></div></div>
   </div>
   <button id="navb" aria-pressed="true">내비</button>
   <div id="tip" hidden></div>
@@ -1575,11 +1578,9 @@ function missionList(){
   <p class="mute">모은 조각: ${FRAGS.filter(s=>st.solved[s.id]).map(s=>s.frag+' ('+rotTxt(s.rot)+')').join(' · ')||'아직 없음'}</p>
   <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(복도에서 사상가를 만나 보자)</span></p>
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
-  <button class="ghost" id="nsx" style="width:100%;margin-top:6px">${st.noScare?'깜놀(점프스케어) 다시 켜기':'깜놀(점프스케어) 끄기'}</button>
-  <button class="ghost" id="ctx2" style="width:100%;margin-top:6px">${CTRL==='pad'?'🕹️ 조이스틱으로 바꾸기':'⬆️ 방향 버튼(▲◀▶▼)으로 바꾸기'}</button>
+  <button class="ghost" id="nsx" style="width:100%;margin-top:6px">⚙️ 설정 (소리 · 깜놀 · 이동 방식)</button>
   <button class="ghost" id="rsx" style="width:100%;margin-top:6px;border-color:var(--coral);color:var(--coral)">진행 초기화</button>`);
-  $('ctx2').onclick=()=>{setCtrl(CTRL==='pad'?'joy':'pad');missionList()};
-  $('rsx').onclick=resetAsk;$('nsx').onclick=()=>{st.noScare=!st.noScare;if(st.noScare)st.ns1=1;save();missionList()};
+  $('rsx').onclick=resetAsk;$('nsx').onclick=()=>settingsView();
 }
 function resetAsk(){
   openSheet(`<p class="tag">진행 초기화</p><h2>처음부터 다시 할까요?</h2>
@@ -1589,6 +1590,26 @@ function resetAsk(){
   $('rsy').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();render()};
 }
 $('mapb').onclick=missionList;$('nbb').onclick=()=>notebook();
+/* 튜토리얼 안내(말풍선·어둠막·손가락)를 모두 내림. 게임을 나갈 때 화면에 남지 않게 */
+function coachOff(){TG={mode:null};TL=0;TCARD=0;GUIDE=null;['gbub','tov','tfinger','tskip','coach','tcard'].forEach(id=>{const e=$(id);if(e)e.hidden=true})}
+/* ===== 설정: 게임 중에도 소리·깜놀·이동 방식·내비를 바로 바꿈 ===== */
+function settingsView(){if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0;padSet(0,0);
+  const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-k="${k}" data-v="${v}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
+  openSheet(`<p class="tag">설정</p><h2>⚙️ 환경 설정</h2>
+  <div class="setr"><span><b>🔊 소리</b><span class="mute">발소리, 심장 소리, 효과음</span></span>${seg('snd',[['1','켜기'],['0','끄기']],SND.on?'1':'0')}</div>
+  <div class="setr"><span><b>👻 깜놀 (점프스케어)</b><span class="mute">갑자기 놀라게 하는 장면</span></span>${seg('sc',[['1','켜기'],['0','끄기']],st.noScare?'0':'1')}</div>
+  <div class="setr"><span><b>🎮 이동 방식</b><span class="mute">이 기기에 저장돼요</span></span>${seg('ctl',[['joy','🕹️ 조이스틱'],['pad','⬆️ 버튼']],CTRL)}</div>
+  <div class="setr"><span><b>🧭 내비</b><span class="mute">다음 목적지까지 노란 점선</span></span>${seg('nav',[['1','켜기'],['0','끄기']],NAV.on?'1':'0')}</div>
+  <button class="ghost" id="setq" style="width:100%;margin-top:16px;border-color:var(--coral);color:var(--coral)">게임 중단하기</button>`);
+  sheet.style.zIndex='80';
+  sbox.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
+    if(k==='snd'&&(v==='1')!==SND.on)sndToggle();
+    if(k==='sc'){st.noScare=v==='0';if(st.noScare)st.ns1=1;save()}
+    if(k==='ctl')setCtrl(v);
+    if(k==='nav'&&(v==='1')!==NAV.on){NAV.on=v==='1';NAV.t=0;updateNav()}
+    settingsView()});
+  $('setq').onclick=quitAsk}
+$('setb').onclick=settingsView;
 /* 왼쪽 위 BIOME LAB 로고: 게임 중에 누르면 중단 여부를 묻고 시작 화면으로 */
 const brandEl=document.querySelector('#top .brand');
 function quitAsk(){if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0;
@@ -1599,7 +1620,7 @@ function quitAsk(){if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0;
   sheet.style.zIndex='80'; /* 튜토리얼 어둠막보다 위 */
   const sx=$('sx');if(sx)sx.remove(); /* '계속하기'가 닫기 역할 */
   $('qno').onclick=closeSheet;
-  $('qyes').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();render()}}
+  $('qyes').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();coachOff();render()}}
 brandEl.addEventListener('click',quitAsk);
 brandEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();quitAsk()}});
 setInterval(()=>{const on=st.phase==='play';if(brandEl.classList.contains('quit')!==on){brandEl.classList.toggle('quit',on);$('top').classList.toggle('qtop',on);if(on){brandEl.setAttribute('role','button');brandEl.tabIndex=0;brandEl.setAttribute('aria-label','게임 중단하기')}else{brandEl.removeAttribute('role');brandEl.removeAttribute('tabindex');brandEl.removeAttribute('aria-label')}}},500);
@@ -3196,8 +3217,8 @@ const TUTS=[null,
  [['say','안녕하세요, 수사관님! 저는 훈련 조교 로봇 <b>비오</b>예요.'],
   ['say','오늘 밤 학교에서 끔찍한 사건이 일어났어요. 출동하기 전에 기본 훈련부터 해 볼게요!'],
   ['ask','🔊 이 수사는 <b>소리</b>가 있어야 제맛이에요. 발소리, 심장 소리, 비명까지… <b>이어폰</b>을 끼거나 볼륨을 올리고 소리를 켜 주세요!',[['🔊 소리 켜기','snd1'],['소리 없이 할래요','snd0']]],
-  ['ask','⚠️ 학교 곳곳에 귀신이 갑자기 튀어나오는 <b>깜놀 포인트</b>가 있어요. 깜짝 놀라는 게 싫으면 지금 끌 수 있어요. (미션 목록에서 언제든 바꿀 수 있어요)',[['👻 깜놀 켜고 가기','sc1'],['😌 깜놀 끄기','sc0']]],
-  ['ask','🎮 <b>움직이는 방법</b>을 골라 주세요. <b>조이스틱</b>은 화면 왼쪽 아래 아무 데나 누른 채 끌어서, <b>방향 버튼</b>은 ▲◀▶▼ 버튼을 눌러서 움직여요. (미션 목록에서 언제든 바꿀 수 있어요)',[['🕹️ 조이스틱','ctl_joy'],['⬆️ 방향 버튼','ctl_pad']]],
+  ['ask','⚠️ 학교 곳곳에 귀신이 갑자기 튀어나오는 <b>깜놀 포인트</b>가 있어요. 깜짝 놀라는 게 싫으면 지금 끌 수 있어요. (⚙️ 설정에서 언제든 바꿀 수 있어요)',[['👻 깜놀 켜고 가기','sc1'],['😌 깜놀 끄기','sc0']]],
+  ['ask','🎮 <b>움직이는 방법</b>을 골라 주세요. <b>조이스틱</b>은 화면 왼쪽 아래 아무 데나 누른 채 끌어서, <b>방향 버튼</b>은 ▲◀▶▼ 버튼을 눌러서 움직여요. (⚙️ 설정에서 언제든 바꿀 수 있어요)',[['🕹️ 조이스틱','ctl_joy'],['⬆️ 방향 버튼','ctl_pad']]],
   ['touch','#joyzone','밝은 곳 <b>아무 데나 누른 채로 끌면</b> 움직여요. 지금 눌러 보세요!'],
   ['walk','좋아요! 그대로 <b>빛나는 원</b>까지 걸어가 볼까요?']],
  [['show','#navb','잘했어요! 위쪽 <b>내비</b>는 다음 목적지까지 노란 점선을 그려 줘요.'],
@@ -3215,7 +3236,8 @@ const TUTS=[null,
   ['walk','다음은 벽에 붙은 <b>현장 코드 포스터</b>로 가 보세요.']],
  [['say','실제 학교 장소 앞에도 이런 <b>바이옴 포스터</b>가 붙어 있어요.'],
   ['say','포스터의 4자리 코드를 넣으면 기록이 <b>{B}초</b> 줄어요. 못 찾아도 진행엔 문제없어요!'],
-  ['show','#mapb','여기 <b>미션 목록</b>에선 다음 목적지, 진행 상황, <b>깜놀 끄기</b>를 볼 수 있어요.'],
+  ['show','#mapb','여기 <b>미션 목록</b>에선 다음 목적지와 진행 상황을 볼 수 있어요.'],
+  ['show','#setb','<b>⚙️ 설정</b>에선 소리, 깜놀, 이동 방식, 내비를 언제든 바꿀 수 있어요. 게임을 그만두고 싶을 때도 여기서!'],
   ['show','#nbb','<b>📓 증거 수첩</b>엔 모은 단서·사건 일지·용의자 카드가 쌓여요. 용의자를 눌러 의심 표시도 하고, <b>배지</b>도 확인해요.'],
   ['walk','훈련 끝! 오른쪽 <b>이송 장치</b>로 가 보세요. 출발하면 그때부터 <b>시간이 흘러요</b>.']]];
 const TSHEET={
@@ -3935,6 +3957,7 @@ function truthEnding(c,again){
 /* ===== 시작 ===== */
 function render(){
   clearInterval(liveT);
+  if(st.phase!=='play')coachOff();
   if(st.phase==='play'){show('play');return}
   if(st.phase==='clear')return clear();
   intro();
