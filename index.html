@@ -2180,7 +2180,7 @@ function certView(c,fromBox){
     $('cl').disabled=true;pm.textContent='시트에서 확인하는 중…';pm.className='msg';
     try{
       const r=await api({type:'claim',pin,no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],tier:c.tier,time:mmss(c.secs)});
-      if(r.ok)return done(Date.parse(r.at)||Date.now(),c.no,'지급 처리했어요. 시트에 기록됐어요.','ok');
+      if(r.ok){if(r.tier&&r.no&&r.no!==c.no)return done(Date.parse(r.at)||Date.now(),r.no,`지급 처리했어요. 이 학번은 다시 도전한 기록이라, 첫 기록 기준 등급 [${r.tier}${r.time?' · '+r.time:''}](으)로 경품을 주세요.`,'bad');return done(Date.parse(r.at)||Date.now(),c.no,'지급 처리했어요. 시트에 기록됐어요.','ok')}
       if(r.already)return done(Date.parse(r.at)||Date.now(),r.no,'이 학번은 이미 경품을 받았어요. (시트 기록)','bad');
       pm.textContent=r.badPin?'PIN이 틀렸어요.':'시트 오류: '+(r.error||'알 수 없음');pm.className='msg bad';
     }catch(e){pm.textContent='인터넷 연결을 확인해 주세요. 시트에 기록할 수 없어서 지금은 지급할 수 없어요.';pm.className='msg bad'}
