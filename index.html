@@ -225,6 +225,12 @@ button.goal{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6);anima
 /* 왼쪽 아래 어디를 눌러도 그 자리에 조이스틱이 생긴다 */
 #joyzone{position:absolute;left:0;bottom:0;width:62%;height:78%;touch-action:none;-webkit-user-select:none;user-select:none}
 .land #joyzone{width:55%;height:82%}
+/* 방향 버튼(D-패드) 모드 */
+#dpad{position:absolute;left:14px;bottom:20px;width:162px;height:162px;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
+.pad #dpad{display:block}.pad #joyzone,.pad #joy{display:none}
+#dpad .db{position:absolute;width:54px;height:54px;border-radius:14px;background:rgba(11,32,56,.55);border:2px solid rgba(255,255,255,.75);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#dpad .db.on{background:var(--mint);color:#0b2038;box-shadow:0 1px 0 #3b86b8;transform:translateY(3px)}
+#dpad .du{left:54px;top:0}#dpad .dl{left:0;top:54px}#dpad .dr{left:108px;top:54px}#dpad .dd{left:54px;top:108px}
 #knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:var(--mint);opacity:.85;box-shadow:0 4px 0 #3b86b8}
 #act{position:absolute;right:18px;bottom:44px;min-height:64px;min-width:120px;border-radius:32px;background:var(--coral);color:#fff;font-size:17px;box-shadow:0 5px 0 #b8363b}
 #tip{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);background:rgba(11,32,56,.94);border:1px solid var(--mint);border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
@@ -239,6 +245,7 @@ button.goal{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6);anima
   <button id="navb" aria-pressed="true">내비</button>
   <div id="tip" hidden></div>
   <div id="joy" aria-label="이동 조이스틱"><div id="knob"></div></div>
+  <div id="dpad" aria-label="이동 방향 버튼"><div class="db du">▲</div><div class="db dl">◀</div><div class="db dr">▶</div><div class="db dd">▼</div></div>
   <button id="act" hidden>조사하기</button>
   <div id="toast" hidden role="status" aria-live="polite"></div>
   <div id="evc" hidden role="status" aria-live="polite"></div>
@@ -1567,7 +1574,9 @@ function missionList(){
   <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(복도에서 사상가를 만나 보자)</span></p>
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
   <button class="ghost" id="nsx" style="width:100%;margin-top:6px">${st.noScare?'깜놀(점프스케어) 다시 켜기':'깜놀(점프스케어) 끄기'}</button>
+  <button class="ghost" id="ctx2" style="width:100%;margin-top:6px">${CTRL==='pad'?'🕹️ 조이스틱으로 바꾸기':'⬆️ 방향 버튼(▲◀▶▼)으로 바꾸기'}</button>
   <button class="ghost" id="rsx" style="width:100%;margin-top:6px;border-color:var(--coral);color:var(--coral)">진행 초기화</button>`);
+  $('ctx2').onclick=()=>{setCtrl(CTRL==='pad'?'joy':'pad');missionList()};
   $('rsx').onclick=resetAsk;$('nsx').onclick=()=>{st.noScare=!st.noScare;if(st.noScare)st.ns1=1;save();missionList()};
 }
 function resetAsk(){
@@ -2204,7 +2213,7 @@ function step(dt){
   if(DEPART||TCARD||(st.tut&&TG.mode&&TG.mode!=='walk')){if(TG.mode==='touch'&&keys.size)tgNextLine();joyV.x=joyV.y=0;st.moving=false;return}
   if(SPAWN){joyV.x=joyV.y=0;st.moving=false;return}
   if(!sheet.hidden)return;
-  let vx=joyV.x,vy=joyV.y;
+  let vx=joyV.x+padV.x,vy=joyV.y+padV.y;
   if(keys.has('ArrowLeft')||keys.has('a'))vx-=1;if(keys.has('ArrowRight')||keys.has('d'))vx+=1;
   if(keys.has('ArrowUp')||keys.has('w'))vy-=1;if(keys.has('ArrowDown')||keys.has('s'))vy+=1;
   const len=Math.hypot(vx,vy);if(len>1){vx/=len;vy/=len}
@@ -3172,6 +3181,7 @@ const TUTS=[null,
   ['say','오늘 밤 학교에서 끔찍한 사건이 일어났어요. 출동하기 전에 기본 훈련부터 해 볼게요!'],
   ['ask','🔊 이 수사는 <b>소리</b>가 있어야 제맛이에요. 발소리, 심장 소리, 비명까지… <b>이어폰</b>을 끼거나 볼륨을 올리고 소리를 켜 주세요!',[['🔊 소리 켜기','snd1'],['소리 없이 할래요','snd0']]],
   ['ask','⚠️ 학교 곳곳에 귀신이 갑자기 튀어나오는 <b>깜놀 포인트</b>가 있어요. 깜짝 놀라는 게 싫으면 지금 끌 수 있어요. (미션 목록에서 언제든 바꿀 수 있어요)',[['👻 깜놀 켜고 가기','sc1'],['😌 깜놀 끄기','sc0']]],
+  ['ask','🎮 <b>움직이는 방법</b>을 골라 주세요. <b>조이스틱</b>은 화면 왼쪽 아래 아무 데나 누른 채 끌어서, <b>방향 버튼</b>은 ▲◀▶▼ 버튼을 눌러서 움직여요. (미션 목록에서 언제든 바꿀 수 있어요)',[['🕹️ 조이스틱','ctl_joy'],['⬆️ 방향 버튼','ctl_pad']]],
   ['touch','#joyzone','밝은 곳 <b>아무 데나 누른 채로 끌면</b> 움직여요. 지금 눌러 보세요!'],
   ['walk','좋아요! 그대로 <b>빛나는 원</b>까지 걸어가 볼까요?']],
  [['show','#navb','잘했어요! 위쪽 <b>내비</b>는 다음 목적지까지 노란 점선을 그려 줘요.'],
@@ -3212,12 +3222,14 @@ function coach(){
   if(c[0]==='say')tgSet({mode:'say',text:c[1]});
   else if(c[0]==='ask')tgSet({mode:'ask',text:c[1],btns:c[2]});
   else if(c[0]==='show')tgSet({mode:'show',sel:c[1],text:c[2]});
+  else if(c[0]==='touch'&&c[1]==='#joyzone'&&CTRL==='pad')tgSet({mode:'touch',sel:'#dpad',text:'왼쪽 아래 <b>방향 버튼</b>(▲◀▶▼)을 누르고 있으면 그쪽으로 움직여요. 모서리를 누르면 대각선! 지금 눌러 보세요!'});
   else if(c[0]==='touch')tgSet({mode:'touch',sel:c[1],text:c[2]});
   else tgSet({mode:'walk',text:c[1]});
   NAV.t=0}
 function tutAsk(k){
   if(k==='snd1'){sndInit();if(!SND.on)sndToggle();else if(SND.ac&&SND.ac.state!=='running')SND.ac.resume();setTimeout(()=>{try{if(SND.ac&&SND.ac.state==='running'){sndBeat(1);setTimeout(()=>sndBeat(1),420)}}catch(e){}tutDing()},150)}
   if(k==='snd0'&&SND.on)sndToggle();
+  if(k==='ctl_joy'||k==='ctl_pad')setCtrl(k==='ctl_pad'?'pad':'joy');
   if(k==='sc1'){st.noScare=false;save()}
   if(k==='sc0'){st.noScare=true;st.ns1=1;save()}
   tgNextLine()}
@@ -3414,6 +3426,23 @@ jz.addEventListener('pointerdown',e=>{if(jp!=null)return;jp=e.pointerId;try{jz.s
 jz.addEventListener('pointermove',e=>{if(e.pointerId===jp)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId!==jp)return;jp=null;jc=null;joyV.x=joyV.y=0;knob.style.transform='';joy.classList.remove('on');joy.style.left='';joy.style.top='';joy.style.bottom=''};
 jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);jz.addEventListener('lostpointercapture',joyEnd);
+/* 방향 버튼: 패드 위를 누른 채 미끄러지면 방향이 바뀐다. 모서리를 누르면 대각선 */
+const padV={x:0,y:0},dpad=$('dpad');let pp=null;
+function padSet(x,y){padV.x=x;padV.y=y;const L=Math.hypot(x,y);if(L>1){padV.x/=L;padV.y/=L}
+  dpad.querySelector('.du').classList.toggle('on',y<0);dpad.querySelector('.dd').classList.toggle('on',y>0);
+  dpad.querySelector('.dl').classList.toggle('on',x<0);dpad.querySelector('.dr').classList.toggle('on',x>0)}
+function padMove(e){const r=dpad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),ax=Math.abs(dx),ay=Math.abs(dy),m=Math.max(ax,ay);
+  if(m<14)return padSet(0,0);const diag=Math.min(ax,ay)/m>.6;
+  padSet(ax>=ay||diag?Math.sign(dx):0,ay>ax||diag?Math.sign(dy):0)}
+dpad.addEventListener('pointerdown',e=>{if(pp!=null)return;pp=e.pointerId;try{dpad.setPointerCapture(pp)}catch(_){}padMove(e);e.preventDefault();if(TG.mode==='touch')setTimeout(tgNextLine,0)});
+dpad.addEventListener('pointermove',e=>{if(e.pointerId===pp)padMove(e)});
+const padEnd=e=>{if(e.pointerId!==pp)return;pp=null;padSet(0,0)};
+dpad.addEventListener('pointerup',padEnd);dpad.addEventListener('pointercancel',padEnd);dpad.addEventListener('lostpointercapture',padEnd);
+/* 이동 방식 (기기에 저장): joy 조이스틱 · pad 방향 버튼 */
+let CTRL='joy';try{CTRL=localStorage.getItem('biome_ctrl')==='pad'?'pad':'joy'}catch(_){}
+function setCtrl(m){CTRL=m==='pad'?'pad':'joy';try{localStorage.setItem('biome_ctrl',CTRL)}catch(_){}
+  stageEl.classList.toggle('pad',CTRL==='pad');joyV.x=joyV.y=0;padSet(0,0)}
+setCtrl(CTRL);
 let npcReady=0;
 function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='egg')return eggView();if(near.t==='rec')return recView(near.i);if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
 $('act').onclick=interact;
