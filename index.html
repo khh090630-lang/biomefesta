@@ -376,7 +376,9 @@ img.cw{display:block;max-width:220px;width:62%;margin:6px auto 10px;border-radiu
 .tposter{margin:10px auto;width:150px;padding:14px 10px;border-radius:10px;background:linear-gradient(#0b2038,#163a60);border:2px solid var(--mint);text-align:center}
 .tposter b{display:block;font-size:13px;color:var(--mint)}.tposter span{display:block;font:900 34px ui-monospace,monospace;letter-spacing:.12em;color:#ffd166}
 /* 동아리 로고 */
-.brand{display:inline-flex;align-items:center;gap:7px}.blogo{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(143,214,255,.6)}
+.brand{display:inline-flex;align-items:center;gap:7px}
+#top.qtop{position:relative;z-index:70} /* 튜토리얼 어둠막 위에서도 로고를 누를 수 있게 */
+.brand.quit{cursor:pointer;-webkit-tap-highlight-color:transparent}.brand.quit:active{opacity:.6}.blogo{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(143,214,255,.6)}
 .ilogo{display:block;width:96px;height:96px;margin:-62px auto 6px;border-radius:50%;box-shadow:0 0 0 4px #0b2038,0 0 24px rgba(143,214,255,.55);position:relative}
 .tlogo{width:min(34vw,150px);height:auto;border-radius:50%;margin-bottom:8px;box-shadow:0 0 30px rgba(143,214,255,.45);animation:tlogo 2.6s ease forwards}
 @keyframes tlogo{0%{transform:scale(.8);opacity:0}20%{transform:scale(1);opacity:1}}
@@ -1553,7 +1555,7 @@ function openSheet(html,onClose){
   sheet.hidden=false;keys.clear();joyV.x=joyV.y=0;
   $('sx').onclick=()=>{closeSheet();onClose&&onClose()};
 }
-function closeSheet(){sheet.hidden=true;bag();setTimeout(()=>{if(!CUT&&sheet.hidden)ivCheck()},300)}
+function closeSheet(){sheet.hidden=true;sheet.style.zIndex='';bag();setTimeout(()=>{if(!CUT&&sheet.hidden)ivCheck()},300)}
 sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
 function shakeBox(){sndWrong();drips();sbox.classList.remove('shake');void sbox.offsetWidth;sbox.classList.add('shake')}
 
@@ -1587,6 +1589,20 @@ function resetAsk(){
   $('rsy').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();render()};
 }
 $('mapb').onclick=missionList;$('nbb').onclick=()=>notebook();
+/* 왼쪽 위 BIOME LAB 로고: 게임 중에 누르면 중단 여부를 묻고 시작 화면으로 */
+const brandEl=document.querySelector('#top .brand');
+function quitAsk(){if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0;
+  openSheet(`<p class="tag">게임 중단</p><h2>게임을 중단하시겠습니까?</h2>
+  <p>진행 사항이 초기화돼요. 모은 조각, 출입카드, 기록 시간이 모두 지워지고 시작 화면으로 돌아가요.</p>
+  <p class="mute">이미 받은 수료증과 경품 수령 이력은 지워지지 않아요.</p>
+  <div class="row"><button class="ghost" id="qno">계속하기</button><button class="go" id="qyes" style="background:var(--coral);color:#fff">중단하기</button></div>`);
+  sheet.style.zIndex='80'; /* 튜토리얼 어둠막보다 위 */
+  const sx=$('sx');if(sx)sx.remove(); /* '계속하기'가 닫기 역할 */
+  $('qno').onclick=closeSheet;
+  $('qyes').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();render()}}
+brandEl.addEventListener('click',quitAsk);
+brandEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();quitAsk()}});
+setInterval(()=>{const on=st.phase==='play';if(brandEl.classList.contains('quit')!==on){brandEl.classList.toggle('quit',on);$('top').classList.toggle('qtop',on);if(on){brandEl.setAttribute('role','button');brandEl.tabIndex=0;brandEl.setAttribute('aria-label','게임 중단하기')}else{brandEl.removeAttribute('role');brandEl.removeAttribute('tabindex');brandEl.removeAttribute('aria-label')}}},500);
 
 /* ===== 미션 장소 상호작용 ===== */
 /* ===== 사상가 NPC (과학 윤리) =====
