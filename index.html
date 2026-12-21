@@ -432,8 +432,8 @@ const C={
   siteBonus:60,          // 현장 코드 1개당 단축(초)
   onsite:true,           // false면 현장 코드 없이 출입카드 자동 발급(테스트용)
   code:'GRACE',           // 범인 (주형 가닥 → mRNA → 아미노산 기호)
-  tiers:{basic:[[360,'골드'],[480,'실버'],[600,'브론즈']],adv:[[360,'골드'],[480,'실버'],[600,'브론즈']]},  // 초 이내 → 인증 (넘으면 '수료')
-  last:'수료',
+  tiers:{basic:[[360,'골드'],[480,'실버']],adv:[[360,'골드'],[480,'실버']]},  // 초 이내 → 인증 (넘으면 last 등급)
+  last:'브론즈',
   site:{lib:'3150',arts:'2580',health:'8264',meal:'5091',phys:'4417',club1:'6628',dig:'1593',card:'7351'},  // 실제 장소에 붙일 4자리 코드
   key:'biome-escape-v4'
 };
@@ -1198,7 +1198,7 @@ const norm=s=>String(s).toUpperCase().replace(/[^A-Z0-9가-힣]/g,'');
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 const secs=()=>Math.max(0,Math.floor(((st.end||st.pz0||Date.now())-st.start)/1000)+st.pen);
 const mmss=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-const tier=n=>{for(const [lim,name] of C.tiers[st.lvl])if(n<=lim)return name;return C.last};
+const tier=n=>{for(const [lim,name] of C.tiers[st.lvl])if(name!==C.last&&n<=lim)return name;return C.last};
 const frags=()=>FRAGS.filter(s=>st.solved[s.id]).map(s=>s.frag);
 const nextStep=()=>STEPS.find(s=>!st.solved[s.id]);
 const lvName=()=>st.lvl==='adv'?'ADVANCED':'BASIC';
@@ -2044,7 +2044,7 @@ let liveT=0;
 function issueCert(){
   if(st.certNo)return REC.certs.find(c=>c.no===st.certNo);
   const n=secs(),at=Date.now();let h=7;for(const ch of `${st.sid}|${st.lvl}|${n}|${at}|${st.name}`)h=Math.imul(31,h)+ch.charCodeAt(0)|0;
-  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tier(n),hints:st.hints,site:Object.keys(st.site).filter(k=>k!=='card').length,eth:thinkersMet(),bd:myBadges().map(b=>b.id),lim:(C.tiers[st.lvl].find(t=>n<=t[0])||[])[0]||0,at};
+  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tier(n),hints:st.hints,site:Object.keys(st.site).filter(k=>k!=='card').length,eth:thinkersMet(),bd:myBadges().map(b=>b.id),lim:(C.tiers[st.lvl].find(t=>t[1]!==C.last&&n<=t[0])||[])[0]||0,at};
   REC.certs.push(c);saveRec();st.certNo=c.no;save();syncCert(c);return c;
 }
 /* ===== 인증 메달 · 랭킹 ===== */
