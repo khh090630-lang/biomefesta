@@ -259,7 +259,7 @@ button.goal{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6);anima
 
 <style>
 #sheet{position:fixed;inset:0;z-index:20;background:rgba(5,15,28,.66);display:flex;align-items:flex-end;justify-content:center}
-#sbox{width:100%;max-width:640px;max-height:88%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px max(16px,4vw) 28px}
+#sbox{width:100%;max-width:640px;max-height:88%;overflow-y:auto;overflow-x:hidden;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px max(16px,4vw) 28px}
 #scare{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;touch-action:none}
 #scare.glass{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(30,0,0,.55))}
 #scare svg.face{width:100%;height:100%;display:block}
@@ -429,7 +429,7 @@ const C={
   pin:'',                // 시트를 쓰지 않을 때만 쓰는 스태프 PIN. 시트 연동 중에는 비워 두세요 (PIN은 Apps Script의 STAFF_PIN으로만 확인해요. 이 파일은 공개라 여기 적으면 누구나 볼 수 있어요)
   hintPen:30,            // 힌트 감점(초)
   wrongPen:10,           // 오답 감점(초)
-  siteBonus:60,          // 현장 코드 1개당 단축(초)
+  siteBonus:20,          // 현장 코드 1개당 단축(초)
   onsite:true,           // false면 현장 코드 없이 출입카드 자동 발급(테스트용)
   code:'GRACE',           // 범인 (주형 가닥 → mRNA → 아미노산 기호)
   tiers:{basic:[[360,'골드'],[480,'실버']],adv:[[360,'골드'],[480,'실버']]},  // 초 이내 → 인증 (넘으면 last 등급)
@@ -1082,7 +1082,7 @@ QS.adv.arts.push(
 for(const id in QS.adv)if(id!=='door'&&id!=='arts')QS.adv[id].forEach(q=>{if(q.type==='mc')q.use=false});  /* 사건 현장(통합사회 융합)·미술실(음악·미술)은 어려운 문제 그대로 */
 const ADVR=(id,t0,q)=>{const a=QS.adv[id],i=a.findIndex(x=>x.t===t0);if(i>=0)a[i]=q};
 ADVR('lib','개시 신호',T('잇는 다리','노트 첫 장: "열을 받아도 아미노산 사이를 잇는 이 결합은 끊어지지 않는다. 그래서 1차 구조는 그대로다." 아미노산과 아미노산 사이의 결합은? (여섯 글자)',['펩타이드결합','펩티드결합','펩타이드','펩티드'],'○○○○ 결합','아미노산이 물 한 분자를 내놓으며 이어질 때 생기는 결합이다.'));
-ADVR('lib','멈춤 신호',T('설계도의 벽돌','노트 첫 장: "DNA와 RNA라는 긴 사슬은 인산·당·염기가 하나씩 모인 작은 단위가 줄줄이 이어진 것이다." 핵산을 이루는 이 기본 단위는? (여섯 글자)',['뉴클레오타이드','뉴클레오티드','NUCLEOTIDE'],'뉴○○○○○','단백질의 기본 단위는 아미노산, 핵산의 기본 단위는 뉴○○○○○.'));
+ADVR('lib','멈춤 신호',T('설계도의 벽돌','노트 첫 장: "DNA와 RNA라는 긴 사슬은 인산·당·염기가 하나씩 모인 작은 단위가 줄줄이 이어진 것이다." 핵산을 이루는 이 기본 단위는? (일곱 글자)',['뉴클레오타이드','뉴클레오티드','NUCLEOTIDE'],'뉴○○○○○○','단백질의 기본 단위는 아미노산, 핵산의 기본 단위는 뉴○○○○○○.'));
 ADVR('lib','거울 글자',T('사본의 당','노트 귀퉁이: "원본(DNA)의 당은 디옥시라이보스. 사본(RNA)의 당은 산소가 하나 더 붙은 ○○○○." RNA를 이루는 당은? (네 글자)',['라이보스','리보스','리보오스','RIBOSE'],'네 글자','디옥시(산소가 하나 빠진) + 라이보스.'));
 ADVR('meal','설계도의 길이',T('물을 넣어 끊는다','급식실 메모: "소화가 되면 펩타이드 결합 사이에 물이 들어가 사슬이 끊어진다." 이처럼 물 분자가 더해지며 큰 분자가 작게 나뉘는 반응은? (네 글자)',['가수분해','가수분해반응'],'○○분해','합성할 때 물이 빠지면(탈수 축합), 분해할 때는 물이 더해진다.'));
 QS.adv.lib.push(
@@ -1097,7 +1097,7 @@ const E3=['ㄱ','ㄴ','ㄷ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'];
 const EM=(t,q,items,ans,hint)=>({t,type:'mc',tag:'ADVANCED · ㄱㄴㄷ',q:q+B(items)+'옳은 것만을 있는 대로 고른 것은?',opts:E3,ans,hint});
 QS.adv.phys.push(
  T('먼저 끊어지는 약한 결합','가열 장치 옆 메모: "열을 받으면 α 나선과 β 병풍을 붙잡던 약한 결합부터 끊어진다." 2차 구조를 유지하는 이 결합은? (네 글자)',['수소결합','수소'],'○○ 결합','물 분자 사이에도 생기는 약한 결합.'),
- T('아미노산의 얼굴','칠판 그림: 아미노산 20가지는 모두 같은 뼈대를 가졌지만, 한 부분만 서로 다르다. 아미노산마다 달라 성질을 결정하는 이 부분을 무엇이라 할까?',['곁사슬','R기','R','측쇄','잔기'],'○사슬 또는 R○','영어 알파벳 한 글자로도 부른다.'),
+ T('아미노산의 얼굴','칠판 그림: 아미노산 20가지는 모두 같은 뼈대를 가졌지만, 한 부분만 서로 다르다. 아미노산마다 달라 성질을 결정하는 이 부분을 무엇이라 할까?',['곁사슬','R기','R','측쇄'],'○사슬 또는 R○','영어 알파벳 한 글자로도 부른다.'),
  EM('가열 실험 기록','닥터 K는 R-7을 가열한 뒤 독성과 아미노산 수를 쟀다.<table><thead><tr><th>처리</th><th>독성</th><th>아미노산 수</th></tr></thead><tbody><tr><td>4℃ 보관</td><td>100%</td><td>267개</td></tr><tr><td>90℃ 가열</td><td>0%</td><td>267개</td></tr><tr><td>90℃ 가열 → 식힘</td><td>0%</td><td>267개</td></tr></tbody></table>',
   ['ㄱ. 가열하면 R-7의 입체 구조가 바뀌어 독성이 사라진다.','ㄴ. 가열한 R-7은 식혀도 독성을 되찾지 못했다.','ㄷ. 가열하면 R-7을 이루는 아미노산의 개수가 줄어든다.'],'ㄱ, ㄴ','표의 마지막 열을 보자. 아미노산 수는 바뀌었을까?'));
 QS.adv.club1.push(
@@ -1164,7 +1164,8 @@ function applyOV(o){
   OV=(o&&typeof o==='object')?o:{};
   for(const lv in DEFQ)for(const id in DEFQ[lv]){const o=ovSlot(OV.q&&OV.q[lv]&&OV.q[lv][id]);QS[lv][id]=DEFQ[lv][id].map((d,i)=>Object.assign({},d,o[i]||{}))}
   C.site=Object.assign({},DEFC.site,OV.site||{});
-  C.tiers={basic:(OV.tiers&&OV.tiers.basic)||DEFC.tiers.basic,adv:(OV.tiers&&OV.tiers.adv)||DEFC.tiers.adv};
+  /* 마지막 등급(브론즈)은 시간 제한이 없으므로 예전 설정에 남은 칸은 뺌 */
+  const tv=l=>{const t=((OV.tiers&&OV.tiers[l])||DEFC.tiers[l]).filter(x=>x[1]!==C.last);return t.length?t:DEFC.tiers[l]};C.tiers={basic:tv('basic'),adv:tv('adv')};
   for(const k of ['hintPen','wrongPen','siteBonus'])C[k]=OV[k]!=null?OV[k]:DEFC[k];
   applyStory(OV.story);
 }
@@ -1182,15 +1183,23 @@ function curQ(id){
 }
 /* 구글 스프레드시트 연동 (C.sheet 주소가 있을 때만) */
 async function api(payload){
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
   try{const r=await fetch(C.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ctl.signal});return await r.json()}
   finally{clearTimeout(t)}
 }
-function syncCert(c){
-  if(!C.sheet||c.synced)return;
-  api({type:'cert',no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],secs:c.secs,time:mmss(c.secs),tier:c.tier,hints:c.hints,site:c.site,at:new Date(c.at).toLocaleString('ko-KR'),bd:(c.bd||[]).length,bdl:(c.bd||[]).map(i=>BDG[i]?BDG[i].ic:'').join('')})
-   .then(r=>{if(r&&r.ok){c.synced=1;saveRec()}}).catch(()=>{});
+/* 수료 기록 전송: 못 보낸 기록을 오래된 것부터 하나씩 (첫 기록 순서 유지). 전송 중에 또 부르면 같은 전송을 기다림 */
+let SYNCP=null;
+const certPay=c=>({type:'cert',no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],secs:c.secs,time:mmss(c.secs),tier:c.tier,hints:c.hints,site:c.site,at:new Date(c.at).toLocaleString('ko-KR'),bd:(c.bd||[]).length,bdl:(c.bd||[]).map(i=>BDG[i]?BDG[i].ic:'').join('')});
+function syncAll(){
+  if(!C.sheet)return Promise.resolve(true);
+  if(SYNCP)return SYNCP;
+  if(!REC.certs.some(c=>!c.synced))return Promise.resolve(true);
+  return SYNCP=(async()=>{try{for(let c;c=REC.certs.find(x=>!x.synced);){const r=await api(certPay(c));if(!r||!r.ok)return false;c.synced=1;saveRec()}return true}catch(e){return false}})().finally(()=>{SYNCP=null});
 }
+const syncCert=()=>{syncAll()};
+addEventListener('online',()=>syncAll());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll()});
+setInterval(()=>syncAll(),45000);
 let PREV=0;   /* 스태프 맵 미리보기 중 (참가자 기록·수료증에 영향 없음) */
 const save=()=>{try{localStorage.setItem(PREV?C.key+'-pv':C.key,JSON.stringify(st))}catch(e){}};
 const load=()=>{try{return JSON.parse(localStorage.getItem(C.key))}catch(e){return null}};
@@ -1203,7 +1212,7 @@ const frags=()=>FRAGS.filter(s=>st.solved[s.id]).map(s=>s.frag);
 const nextStep=()=>STEPS.find(s=>!st.solved[s.id]);
 const lvName=()=>st.lvl==='adv'?'ADVANCED':'BASIC';
 /* 학번 첫 자리 1 → BASIC, 2 → ADVANCED 먼저. 그 과정 수료증을 받으면 다른 과정도 열림 (그 밖의 학번은 자유) */
-const homeLvl=d=>/^1\d{3,4}$/.test(d||'')?'basic':/^2\d{3,4}$/.test(d||'')?'adv':null;
+const homeLvl=d=>/^1\d{4}$/.test(d||'')?'basic':/^2\d{4}$/.test(d||'')?'adv':null;
 /* 수료증은 구글 시트 기록으로 확인 (다른 기기에서 받은 수료증도 인정). 시트에 연결할 수 없을 때만 이 기기의 기록으로 판단 */
 const CERTOK={};
 const lvlLocked=(d,l)=>{const h=homeLvl(d);if(!h||l===h)return false;
@@ -1296,12 +1305,12 @@ function intro(){
   const mark=()=>{const d=sid.value.trim(),h=homeLvl(d);if(h&&lvlLocked(d,lvl))lvl=h;
     app.querySelectorAll('.lvl').forEach(b=>{const lk=lvlLocked(d,b.dataset.l);b.setAttribute('aria-pressed',b.dataset.l===lvl);b.classList.toggle('lk',lk);
       let t=b.querySelector('.lkt');if(lk&&!t){t=document.createElement('em');t.className='lkt';b.append(t)}if(t){t.hidden=!lk;t.textContent=`🔒 ${h==='basic'?'BASIC':'ADVANCED'} 수료증을 받으면 열려요`}})};
-  let ckT=0;mark();sid.addEventListener('input',()=>{mark();clearTimeout(ckT);const d=sid.value.trim();if(/^\d{4,5}$/.test(d))ckT=setTimeout(()=>checkCertRemote(d).then(mark),350)});
-  if(/^\d{4,5}$/.test(sid.value.trim()))checkCertRemote(sid.value.trim()).then(mark);
-  app.querySelectorAll('.lvl').forEach(b=>b.onclick=async()=>{const d=sid.value.trim();if(lvlLocked(d,b.dataset.l)&&/^\d{4,5}$/.test(d)){$('m').className='msg';$('m').textContent='수료증 기록을 확인하는 중…';delete CERTOK[d+'|'+homeLvl(d)];await checkCertRemote(d);$('m').textContent=''}if(lvlLocked(d,b.dataset.l)){const m=$('m');m.className='msg bad';m.textContent=`${d[0]}학년은 먼저 ${homeLvl(d)==='basic'?'BASIC':'ADVANCED'}에 도전해요. 수료증을 받으면 다른 과정도 열려요.`;return}lvl=b.dataset.l;$('m').textContent='';mark()});
+  let ckT=0;mark();sid.addEventListener('input',()=>{mark();clearTimeout(ckT);const d=sid.value.trim();if(/^\d{5}$/.test(d))ckT=setTimeout(()=>checkCertRemote(d).then(mark),350)});
+  if(/^\d{5}$/.test(sid.value.trim()))checkCertRemote(sid.value.trim()).then(mark);
+  app.querySelectorAll('.lvl').forEach(b=>b.onclick=async()=>{const d=sid.value.trim();if(lvlLocked(d,b.dataset.l)&&/^\d{5}$/.test(d)){$('m').className='msg';$('m').textContent='수료증 기록을 확인하는 중…';delete CERTOK[d+'|'+homeLvl(d)];await checkCertRemote(d);$('m').textContent=''}if(lvlLocked(d,b.dataset.l)){const m=$('m');m.className='msg bad';m.textContent=`${d[0]}학년은 먼저 ${homeLvl(d)==='basic'?'BASIC':'ADVANCED'}에 도전해요. 수료증을 받으면 다른 과정도 열려요.`;return}lvl=b.dataset.l;$('m').textContent='';mark()});
   $('go').onclick=()=>{
     const v=nm.value.trim(),d=sid.value.trim(),m=$('m');m.className='msg bad';
-    if(!/^\d{4,5}$/.test(d)){m.textContent='학번을 숫자 4~5자리로 입력해 주세요. (예: 10203)';return sid.focus()}
+    if(!/^\d{5}$/.test(d)){m.textContent='학번을 숫자 5자리로 입력해 주세요. (예: 10203)';return sid.focus()}
     if(v.length<2){m.textContent='이름을 입력해 주세요.';return nm.focus()}
     mark();if(lvlLocked(d,lvl)){m.textContent='이 과정은 아직 잠겨 있어요.';return}
     const ns=$('ns').checked;sndInit();goFS();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.noScare=ns;st.ns1=ns?1:0;st.start=Date.now();st.phase='play';save();render();
@@ -1443,7 +1452,7 @@ function editor(pin,lv,id,flash,vi){
     const num=k=>{const n=Math.round(+$(k).value);return Number.isFinite(n)&&n>=0?n:null};
     const pen={hintPen:num('hp'),wrongPen:num('wp'),siteBonus:num('sb')};if(Object.values(pen).some(v=>v==null))return msg('cm','시간은 0 이상의 숫자로 적어 주세요.','bad');
     const tiers={};for(const l of ['basic','adv']){const t=C.tiers[l].map((x,i)=>[num(`t_${l}_${i}`),x[1]]);
-      if(t.some(x=>!x[0])||t.some((x,i)=>i&&x[0]<=t[i-1][0]))return msg('cm','등급 시간은 1등 < 2등 < 3등 순서로 커야 해요.','bad');
+      if(t.some(x=>!x[0])||t.some((x,i)=>i&&x[0]<=t[i-1][0]))return msg('cm','등급 시간은 골드 < 실버 순서로 커야 해요.','bad');
       if(JSON.stringify(t)!==JSON.stringify(DEFC.tiers[l]))tiers[l]=t}
     if(Object.keys(site).length)draft.site=site;else delete draft.site;
     if(Object.keys(tiers).length)draft.tiers=tiers;else delete draft.tiers;
@@ -1520,7 +1529,7 @@ function fitOne(box,avail,minZ){
   f.style.marginBottom=z<1?(-f.offsetHeight*(1-z))+'px':''}
 function fitSheet(){
   if(sheet.hidden)return;const land=layoutMode(),cs=getComputedStyle(sbox),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
-  const minZ=land?.55:.6;
+  const minZ=land?.55:$('esl')?.86:.6;   /* 마지막 해독 화면은 글씨가 작아지지 않게, 넘치면 스크롤 */
   if(sbox.classList.contains('split')&&land){sbox.querySelectorAll('.qL,.qR').forEach(c=>fitOne(c,c.clientHeight,minZ))}
   else if(sbox.classList.contains('split')){sbox.querySelectorAll('.qL,.qR').forEach(c=>{const f=c.querySelector(':scope > .fit');if(f){f.style.transform='';f.style.width='';f.style.marginBottom=''}});
     const qa=sbox.querySelector('.qa');qa.classList.add('fit');qa.style.transform='';sbox.classList.add('tight');
@@ -1970,9 +1979,9 @@ function finalDoor(s){
   <p class="tag" style="margin-top:14px">코돈표</p>
   <div class="ctab">${CODONS.map(([c,a,l])=>`<div><span class="code">${c}</span><b>${l}</b><small>${a}</small></div>`).join('')}</div>
   <!--R--><p class="tag" style="margin-top:0">에니그마 원판</p>
-  <p class="mute" style="font-size:14px">코돈표로 얻은 다섯 글자는 아직 암호다. 칸을 고르고, 조각 뒷면 화살표만큼 원판을 돌려라. (앞으로 A→B, 뒤로 B→A)</p>
+  <p class="mute" style="font-size:14px">코돈표로 얻은 다섯 글자는 아직 암호다. ① 칸을 고르고 ② <b>먼저 원판을 그 칸의 암호 글자에 맞춘 뒤</b> ③ 거기서부터 조각 뒷면 화살표만큼 더 돌려라. (앞으로 A→B, 뒤로 B→A)</p>
 
-  <div class="eng"><div class="eslots" id="esl">${[0,1,2,3,4].map(i=>`<button data-i="${i}" aria-pressed="${i===0}"><span>A</span><small>${i+1}번</small></button>`).join('')}</div>
+  <div class="eng"><div class="eslots" id="esl">${[0,1,2,3,4].map(i=>`<button data-i="${i}" aria-pressed="${i===0}"><span>A</span><small>${i+1}번 ${FRAGS[i].rot>0?'▶'+FRAGS[i].rot:'◀'+(-FRAGS[i].rot)}</small></button>`).join('')}</div>
   <div class="erow"><button class="ghost" id="eb" aria-label="뒤로 1칸">◀<small>뒤로</small></button>
   <svg viewBox="-110 -110 220 220" aria-label="에니그마 원판"><circle r="104" fill="#0b2038" stroke="#2d5b8a" stroke-width="3"/><circle r="70" fill="#163a60" stroke="#2d5b8a" stroke-width="2"/>
   <g class="rg" id="erg">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((L,i)=>{const a=i*Math.PI*2/26;return `<text x="${(Math.sin(a)*87).toFixed(1)}" y="${(-Math.cos(a)*87+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="800" fill="#f3f8ff" font-family="ui-monospace,monospace" transform="rotate(${(i*360/26).toFixed(2)} ${(Math.sin(a)*87).toFixed(1)} ${(-Math.cos(a)*87).toFixed(1)})">${L}</text>`}).join('')}</g>
@@ -2057,7 +2066,7 @@ function medalSVG(tierName,lim){
   <text x="45" y="64" text-anchor="middle" font-size="15" font-weight="900" fill="${m[1]}">${tierName.replace(/등$/,'')}</text><text x="45" y="81" text-anchor="middle" font-size="10" font-weight="800" fill="${m[1]}">인증</text></svg>
   ${lim?`<small>${Math.round(lim/60)}분 이내 완주</small>`:''}</div>`;
 }
-function syncCertP(c){if(!C.sheet||c.synced)return Promise.resolve(true);return api({type:'cert',no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],secs:c.secs,time:mmss(c.secs),tier:c.tier,hints:c.hints,site:c.site,at:new Date(c.at).toLocaleString('ko-KR'),bd:(c.bd||[]).length,bdl:(c.bd||[]).map(i=>BDG[i]?BDG[i].ic:'').join('')}).then(r=>{if(r&&r.ok){c.synced=1;saveRec()}return true}).catch(()=>false)}
+function syncCertP(){return syncAll()}
 function localRank(lvl,sid){
   const best={};for(const c of REC.certs)if(c.lvl===lvl&&(!best[c.sid]||c.secs<best[c.sid].secs))best[c.sid]=c;
   const all=Object.values(best).sort((a,b)=>a.secs-b.secs||a.at-b.at);
@@ -2185,7 +2194,6 @@ function certView(c,fromBox){
   syncCertP(c).then(()=>getRank(c.lvl,c.sid)).then(r=>{if($('rk'))$('rk').innerHTML=rankTable(r,c.lvl)});
   const done=(at,no,msg,cls)=>{REC.claims[key]={at,no:no||c.no};saveRec();certView(c,fromBox);if(msg){$('pm').textContent=msg;$('pm').className='msg '+cls}};
   if(C.sheet){
-    syncCert(c);
     api({type:'status',sid:c.sid,lvl:LV[c.lvl]}).then(r=>{if(!r||!r.ok||!$('pm'))return;
       if(r.claimed&&!REC.claims[key])done(Date.parse(r.at)||Date.now(),r.no,'다른 기기에서 이미 지급된 학번이에요.','bad');
       else if(!r.claimed&&REC.claims[key]){delete REC.claims[key];saveRec();certView(c,fromBox);$('pm').textContent='스태프가 지급 기록을 취소했어요. 다시 받을 수 있어요.';$('pm').className='msg ok'}
@@ -3502,7 +3510,7 @@ const BADGES=[
  {id:'nohint',ic:'🧠',n:'맨손 수사',d:'힌트를 한 번도 쓰지 않고 완주'},
  {id:'brave',ic:'👻',n:'강심장',d:'깜놀을 한 번도 끄지 않고 완주'},
  {id:'philo',ic:'📜',n:'철학자의 친구',d:'사상가를 모두 만남'},
- {id:'speed',ic:'⚡',n:'번개 수사관',d:'브론즈 기준 시간의 절반 안에 완주'},
+ {id:'speed',ic:'⚡',n:'번개 수사관',d:'실버 기준 시간의 절반 안에 완주'},
  {id:'site',ic:'🗺️',n:'현장 탐방가',d:'현장 인증 코드를 모두 입력'},
  {id:'curator',ic:'🎨',n:'큐레이터',d:'미술실 작품을 한 번에 해독'},
  {id:'detect',ic:'🔍',n:'명탐정',d:'이름 해독과 범인 지목을 한 번에 성공'},
@@ -3978,6 +3986,7 @@ function start(data){
   if(st.phase==='play'&&!canStand(FLOORS[st.f],st.x,st.y)){st.f=2;st.x=1005;st.y=250}
   if(!SND.on){const b=$('sndb');b.textContent='🔇';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','소리 켜기')}
   render();requestAnimationFrame(loop);
+  syncAll();
   pullOV().then(ok=>{if(ok&&st.phase==='intro'&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))render()});
   document.fonts?.ready?.then(()=>{layerF=-1});
   setInterval(()=>{if(st.phase==='play')tick()},1000);
