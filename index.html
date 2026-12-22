@@ -434,7 +434,7 @@ const C={
   code:'GRACE',           // 범인 (주형 가닥 → mRNA → 아미노산 기호)
   tiers:{basic:[[360,'골드'],[480,'실버']],adv:[[360,'골드'],[480,'실버']]},  // 초 이내 → 인증 (넘으면 last 등급)
   last:'브론즈',
-  site:{lib:'3150',arts:'2580',health:'8264',meal:'5091',phys:'4417',club1:'6628',dig:'1593',card:'7351'},  // 실제 장소에 붙일 4자리 코드
+  site:{lib:'3150',arts:'2580',health:'8264',meal:'5091',phys:'4417',club1:'6628',card:'7351'},  // 실제 장소에 붙일 4자리 코드 (운동장은 못 나가므로 코드 없음)
   key:'biome-escape-v4'
 };
 
@@ -1163,7 +1163,7 @@ let OV={};
 function applyOV(o){
   OV=(o&&typeof o==='object')?o:{};
   for(const lv in DEFQ)for(const id in DEFQ[lv]){const o=ovSlot(OV.q&&OV.q[lv]&&OV.q[lv][id]);QS[lv][id]=DEFQ[lv][id].map((d,i)=>Object.assign({},d,o[i]||{}))}
-  C.site=Object.assign({},DEFC.site,OV.site||{});
+  C.site=Object.assign({},DEFC.site,OV.site||{});for(const k in C.site)if(!DEFC.site[k])delete C.site[k];
   /* 마지막 등급(브론즈)은 시간 제한이 없으므로 예전 설정에 남은 칸은 뺌 */
   const tv=l=>{const t=((OV.tiers&&OV.tiers[l])||DEFC.tiers[l]).filter(x=>x[1]!==C.last);return t.length?t:DEFC.tiers[l]};C.tiers={basic:tv('basic'),adv:tv('adv')};
   for(const k of ['hintPen','wrongPen','siteBonus'])C[k]=OV[k]!=null?OV[k]:DEFC[k];
