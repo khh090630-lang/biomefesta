@@ -3231,7 +3231,7 @@ function sndSpawn(){const ac=sndInit();if(!ac||!SND.on)return;const go=()=>{cons
   [60,63,67,72].forEach((m,i)=>{osc('sine',mf(m),tl+.05+i*.06,2.6,.09,2.2);osc('sine',mf(m)*2.01,tl+.05+i*.06,1.4,.03,1.1)})};
   ac.state==='running'?go():ac.resume().then(go).catch(()=>{})}
 /* ===== 튜토리얼 진행: 조교 로봇 '비오'의 지시를 순서대로 따라가는 방식 =====
-   say: 말만 (말풍선을 눌러 넘김, 나머지는 어둡고 막힘) · show: 한 곳을 밝혀 보여 줌 (말풍선으로 넘김)
+   say: 말만 (화면 아무 데나 눌러 넘김) · show: 한 곳을 밝혀 보여 줌 (화면 아무 데나 눌러 넘김)
    touch: 그 곳을 직접 눌러야 넘어감 · walk: 자유 이동 (도착하면 '조사하기'만 밝아짐)
    st.tut: 1 이동 · 2 단말기1 · 3 단말기2 · 4 홀로그램 · 5 포스터 · 6 이송 장치 */
 const TUTS=[null,
@@ -3269,9 +3269,9 @@ const TSHEET={
  exit:[['click','#nx','준비됐나요? <b>학교로 출발</b>!']]};
 let TL=0,GUIDE=null,TCARD=0,TG={mode:null},tgT=0;
 const tgText=t=>t.replace('{B}',C.siteBonus);
-function tgSet(o){TG=o;const bub=$('gbub');$('gtx').innerHTML=tgText(o.text||'')+(o.btns?`<div class="gbtns">${o.btns.map(([l,k],i)=>`<button class="${i?'ghost':'go'}" data-ga="${k}">${l}</button>`).join('')}</div>`:'');
+function tgSet(o){TG=o;o.t=Date.now();const bub=$('gbub');$('gtx').innerHTML=tgText(o.text||'')+(o.btns?`<div class="gbtns">${o.btns.map(([l,k],i)=>`<button class="${i?'ghost':'go'}" data-ga="${k}">${l}</button>`).join('')}</div>`:'');
   $('gtx').querySelectorAll('[data-ga]').forEach(b=>b.onclick=e=>{e.stopPropagation();tutAsk(b.dataset.ga)});
-  $('gmore').textContent=o.mode==='say'||o.mode==='show'?'▼ 눌러서 계속':'';bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');
+  $('gmore').textContent=o.mode==='say'||o.mode==='show'?'▼ 화면을 눌러서 계속':'';bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');
   $('tfinger').hidden=o.mode!=='touch';tgFrame()}
 function coach(){
   $('coach').hidden=!st.tut;
@@ -3296,6 +3296,10 @@ function tgNextLine(){const L=TUTS[st.tut];if(TL<L.length-1){TL++;tutBlip();coac
 function tgSheet(kind){const L=TSHEET[kind];if(!L)return;let i=0;
   const run=()=>{const [m,sel,text,want]=L[i];tgSet({mode:'sheet',act:m,sel,text,want,kind,next:()=>{if(i<L.length-1){i++;tutBlip();run()}}})};run()}
 $('gbub').onclick=()=>{if(TG.mode==='say'||TG.mode==='show')tgNextLine()};
+/* 말풍선 밖 화면 어디를 눌러도 다음으로 (연달아 눌려 건너뛰지 않게 0.25초 간격). 어둠막에 덮인 '훈련 건너뛰기'는 그대로 눌러짐 */
+$('tov').addEventListener('click',e=>{if(TG.mode!=='say'&&TG.mode!=='show')return;
+  const k=$('tskip'),r=k.getBoundingClientRect();if(!k.hidden&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return k.click();
+  if(Date.now()-(TG.t||0)<250)return;tgNextLine()});
 /* 스포트라이트 클릭·입력 감지 */
 document.addEventListener('click',e=>{if(TG.mode!=='sheet'||TG.act!=='click')return;const t=e.target.closest&&e.target.closest(TG.sel);if(t&&TG.next){const n=TG.next;setTimeout(()=>{if(TG.mode==='sheet'&&TG.next===n)n()},0)}},true);
 document.addEventListener('input',e=>{if(TG.mode!=='sheet'||TG.act!=='input'||!e.target.matches(TG.sel))return;const v=e.target.value.trim(),ok=TG.want?v===TG.want:v.length>0;clearTimeout(tgT);if(ok){const n=TG.next;tgT=setTimeout(()=>{if(TG.next===n)n()},TG.want?150:650)}},true);
