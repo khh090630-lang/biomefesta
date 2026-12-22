@@ -443,6 +443,7 @@ const FLOORS=[
 {name:'1층',walk:[[130,323,756,43],[130,323,75,187],[130,466,756,44],[740,323,146,187],[860,466,465,44],[1107,323,65,180],[740,480,68,155],[1172,480,153,153]],
  inner:[[673,83,67,262],[1150,323,175,43],[185,366,160,100],[740,612,68,68],[520,660,440,180],[1172,682,153,115],[1226,610,48,96]],
  out:[[1230,633,40,49]],
+ yard:[500,640,480,220],
  gaps:[[202,370,6,92]],
  rooms:[[130,83,152,240,'WEE CLASS'],[282,83,63,240,'방풍실'],[345,83,77,240,'휴게실(남)'],[422,83,78,240,'휴게실(여)'],[500,83,57,240,'ELEV'],[557,83,116,240,'화장실'],[673,83,67,240,'계단실'],[740,83,146,240,'도서관(책마루)'],[886,83,155,332,'기계·전기실'],[1041,83,284,240,'시청각실'],
  [205,366,140,100,'채움마당'],[345,366,77,100,'창고1'],[422,366,78,100,'인쇄실'],[500,366,83,100,'전산실'],[583,366,157,100,'관리실'],[886,415,77,51,'문서고'],[963,415,78,51,'평가실'],[1041,323,66,92,'교과물품실'],[1041,415,66,51,'창고2'],[1172,323,153,43,'계단실'],[1172,366,153,100,'화장실'],
@@ -2805,8 +2806,22 @@ function drawNav(now){
   const P=NAV.path,[gx,gy]=NAV.goal;
   if(Math.hypot(gx-st.x,gy-st.y)<40)return;
   ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.strokeStyle='rgba(15,42,71,.55)';ctx.lineWidth=8;ctx.beginPath();P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
-  ctx.strokeStyle='#ffd166';ctx.lineWidth=4;ctx.setLineDash([2,12]);ctx.lineDashOffset=-(now/40)%14;ctx.beginPath();P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.setLineDash([]);
+  /* 학교 밖(운동장) 구간은 흐리게: 실제로 걸어가는 길이 아니라 화면 속 길이라는 표시 */
+  const Y=FLOORS[st.f].yard,offY=p=>!!Y&&p[0]>=Y[0]&&p[0]<=Y[0]+Y[2]&&p[1]>=Y[1]&&p[1]<=Y[1]+Y[3],seg=[];let door=null;
+  for(let i=1;i<P.length;i++){let a=P[i-1],b=P[i];const oa=offY(a),ob=offY(b);
+    if(oa!==ob){let lo=a,hi=b;for(let k=0;k<8;k++){const m=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2];offY(m)===oa?lo=m:hi=m}
+      seg.push([a,lo,oa],[lo,b,ob]);door=lo}
+    else seg.push([a,b,oa])}
+  const run=o=>{ctx.beginPath();let e=null;for(const [a,b,q] of seg){if(q!==o){e=null;continue}if(e!==a)ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);e=b}ctx.stroke()};
+  ctx.strokeStyle='rgba(15,42,71,.55)';ctx.lineWidth=8;run(false);
+  if(seg.some(q=>q[2])){ctx.strokeStyle='rgba(90,115,142,.2)';ctx.lineWidth=7;run(true)}
+  ctx.setLineDash([2,12]);ctx.lineDashOffset=-(now/40)%14;
+  ctx.strokeStyle='#ffd166';ctx.lineWidth=4;run(false);
+  if(seg.some(q=>q[2])){ctx.strokeStyle='rgba(120,142,166,.6)';ctx.lineWidth=3.5;run(true)}
+  ctx.setLineDash([]);
+  if(door&&!offY(P[0])){const t='여기부터는 화면에서만';ctx.font='800 11px "Gothic A1",sans-serif';const w=ctx.measureText(t).width+16,x=door[0]-w/2-10,y=door[1]+8;
+    ctx.fillStyle='rgba(200,54,59,.92)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-10,w,20,10):ctx.rect(x-w/2,y-10,w,20);ctx.fill();
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+.5);ctx.textAlign='start';ctx.textBaseline='alphabetic'}
   const pu=(Math.sin(now/250)+1)/2;ctx.strokeStyle='#ffd166';ctx.lineWidth=3;ctx.globalAlpha=.4+pu*.5;ctx.beginPath();ctx.arc(gx,gy,24+pu*6,0,7);ctx.stroke();ctx.globalAlpha=1;
 }
 function drawEdgeArrow(){
