@@ -1586,6 +1586,7 @@ function missionList(){
     return `<div>${done?`<s>${s.n}. ${s.room}</s>`:`<span>${s.n}. ${cur?s.room:'???'}</span>`}<em>${done?(s.frag||(s.art?'작품 해독':'문서 획득')):cur?'지금 여기로':'잠김'}</em></div>`}).join('')}
   <div><span>출입카드 · 1층 중앙현관</span><em>${st.card?'발급 완료':'필요'}</em></div>
   <div><span>사건 현장 · 최종 해독</span><em>${!nx&&st.card?'지금 여기로':'대기'}</em></div></div>
+  ${yardNote(nx)}
   <p class="mute">모은 조각: ${FRAGS.filter(s=>st.solved[s.id]).map(s=>s.frag+' ('+rotTxt(s.rot)+')').join(' · ')||'아직 없음'}</p>
   <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(복도에서 사상가를 만나 보자)</span></p>
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
@@ -1874,6 +1875,16 @@ function artChoose(s){
   <p class="mute" style="font-size:13px">한 번 고르면 바꿀 수 없어요.</p>`);
   const pick=(t,L)=>{st.artPick=t;st.qv=st.qv||{};st.qv[st.lvl+'.arts']=L[Math.floor(Math.random()*L.length)];save();openSpot(s)};
   $('apm').onclick=()=>pick('music',M);$('apa').onclick=()=>pick('art',A);return true}
+/* 운동장은 화면 속 지도에서만: 다음 목적지로 뜨는 순간부터 실제로 나가지 않게 안내 */
+const YARD=`<div class="site" style="border-color:#ff7b7f;background:rgba(255,90,95,.14)"><b style="color:#ff9ea1">🚫 실제 운동장으로 나가지 마세요</b><p style="margin:6px 0">운동장은 <b>게임 화면 속에서만</b> 가요. 지금 있는 건물 안에서 캐릭터만 움직이면 돼요.</p></div>`;
+const yardNote=T=>T&&T.id==='dig'?YARD:'';
+function yardStop(){
+  openSheet(`<p class="tag">다음 목적지 · 운동장 깃대 아래</p><h2>밖으로 나가지 마세요!</h2>${YARD}<!--R--><button class="go" id="ydok">알겠어요, 건물 안에서 할게요</button>`);
+  $('sx').hidden=true;$('ydok').onclick=()=>{st.yd=1;save();closeSheet()}}
+let ydT=0;
+setInterval(()=>{ /* 문제창·컷신·깜놀이 모두 끝난 뒤 한 번 */
+  if(st.phase!=='play'||st.tut||PREV||st.yd||!sheet.hidden||CUT||!$('scare').hidden||(nextStep()||{}).id!=='dig'){ydT=0;return}
+  if(++ydT>=3){ydT=0;yardStop()}},300);
 function openSpot(s){
   if(s.kind==='card')return cardReader(s);
   if(s.id==='arts'&&!st.solved.arts&&!st.artPick&&!st.tut&&(PREV||(()=>{const nx=nextStep();return !nx||nx.id===s.id})())&&artChoose(s))return;
@@ -1882,7 +1893,7 @@ function openSpot(s){
   const nx=nextStep();
   if(nx&&nx.id!==s.id&&!PREV)return openSheet(`<p class="tag">${s.room}</p><h2>아직 아무것도 보이지 않는다</h2>
     <p>닥터 K의 단서는 단백질이 만들어지는 순서대로만 이어진다.</p>
-    <div class="site" style="border-color:var(--mint);background:rgba(143,214,255,.08)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0"><b>${nx.room}</b></p></div>`);
+    <div class="site" style="border-color:var(--mint);background:rgba(143,214,255,.08)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0"><b>${nx.room}</b></p></div>${yardNote(nx)}`);
   const q=curQ(s.id);
   const used=st.used[s.id];
   let body='';
@@ -1930,6 +1941,7 @@ function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(f
   <p class="mute">닥터 K의 글씨로 적힌, 뜻을 알 수 없는 세 글자다. 뒷면에는 원판을 돌리라는 화살표가 있다. 둘 다 챙겨 두자.</p>`:s.art?`<p class="mute">${pd?'닥터 K가 엽서 뒤에 숨겨 둔 다음 길을 찾았다.':'닥터 K의 마지막 작품을 확인했다. 범인의 DNA를 읽는 감각이 생겼다.'}</p>`:`<p class="mute">해독 지침 문서를 챙겼다. 사건 현장에서 다시 볼 수 있다.</p>`}
   <!--R--><p style="margin-top:0">${(pd&&aq.next)||s.next}</p>
   <div class="site" style="border-color:var(--mint);background:rgba(143,214,255,.08)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?`<b>${nx.room}</b>`:`<b>${st.card?'3층 화학·생명과학실1 (사건 현장)':'1층 중앙현관에서 출입카드를 받은 뒤 사건 현장으로'}</b>`}</p></div>
+  ${yardNote(nx)}
   ${siteBlock(s,`실제로 <b>${s.room}</b> 앞에 가면 바이옴 포스터에 4자리 코드가 있다. 입력하면 기록이 ${C.siteBonus}초 줄어든다.`)}`);
   bindSite(s,()=>solvedView(s));
 }
@@ -2763,7 +2775,7 @@ const shortRoom=T=>T.room.replace(/^\d층 /,'').replace(/ \(.*\)$/,'');
 function updateNav(){
   const T=navTarget(),b=$('navb');
   if(!T){NAV.path=null;return}
-  const where=`${FLOORS[T.f].name} ${shortRoom(T)}`;
+  const where=T.id==='dig'?'운동장 깃대 (화면에서만!)':`${FLOORS[T.f].name} ${shortRoom(T)}`;
   b.textContent=NAV.on?`내비 · ${T.n?T.n+'. ':''}${where}`:'내비 꺼짐';b.setAttribute('aria-pressed',NAV.on);
   if(!NAV.on){NAV.path=null;return}
   const g=grid(st.f),s0=cellOf(g,st.x,st.y);if(s0<0){NAV.path=null;return}
@@ -3559,7 +3571,7 @@ function notebook(tab){
     body=`<div class="rtab nb"><span class="h">칸</span>${FRAGS.map((f,i)=>`<span class="h">${i+1}</span>`).join('')}<span class="h">조각</span>${FRAGS.map(f=>`<span class="code">${st.solved[f.id]?f.frag:'???'}</span>`).join('')}<span class="h">화살표</span>${FRAGS.map(f=>`<span>${st.solved[f.id]?(f.rot>0?'▶ '+f.rot:'◀ '+(-f.rot)):'?'}</span>`).join('')}<span class="h">장소</span>${FRAGS.map(f=>`<span style="font-size:11px">${st.solved[f.id]?f.room.replace(/^\d층 /,''):'???'}</span>`).join('')}</div>
     <div class="list" style="margin-top:8px"><div><span>해독 지침 문서</span><em>${st.solved.dig?'있음':'???'}</em></div><div><span>미술실 작품</span><em>${st.solved.arts?'해독':'???'}</em></div><div><span>출입카드</span><em>${st.card?'있음':'필요'}</em></div><div><span>힌트권</span><em>${st.cp||0}장</em></div></div>
     <p class="tag" style="margin-top:12px">확보한 증거 ${evList().length} / ${STEPS.length}</p><div class="evl">${evList().map(e=>`<div>🔍 ${e.t}<small>${e.room}</small></div>`).join('')||'<p class="mute">아직 없음</p>'}</div>
-    <div class="site" style="border-color:var(--mint)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?nx.room:st.card?'3층 화학·생명과학실1 (사건 현장)':'1층 중앙현관 → 사건 현장'}</p></div>`}
+    <div class="site" style="border-color:var(--mint)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?nx.room:st.card?'3층 화학·생명과학실1 (사건 현장)':'1층 중앙현관 → 사건 현장'}</p></div>${yardNote(nx)}`}
   if(tab==='doc'){
     body=`${st.solved.dig?`<details open><summary class="tag">땅속의 글월 (해독 지침)</summary>${docImg('doc')}</details>`:'<p class="mute">📄 땅속의 글월: ???</p>'}
     <p class="tag" style="margin-top:10px">🎙️ 닥터 K의 음성 메모 ${Object.keys(st.recGot||{}).length} / 3</p>${[0,1,2].map(i=>st.recGot&&st.recGot[i]?`<div class="evl"><div>"${(RECS[storyId()]||RECS.grace)[i]}"</div></div>`:`<p class="mute" style="margin:4px 0">녹음 ${i+1}: ??? (학교 어딘가의 녹음기)</p>`).join('')}
