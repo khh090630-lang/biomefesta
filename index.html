@@ -34,6 +34,8 @@ button,input,textarea,select{font:inherit}
 .ed textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .ed label{display:block;margin:12px 0 4px;color:var(--mute);font-size:13px;font-weight:800}
 .ed .pv{margin-top:10px;padding:12px;border-radius:12px;border:1px dashed var(--line);background:rgba(0,0,0,.15)}
+#qno,#qyes{margin:0;min-height:54px}
+.ed .edbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px;border-radius:0 0 16px 16px;background:var(--deep)}.ed .edbar button{flex:none;min-height:44px;padding:8px 16px}.ed .edbar b{font-size:15px}
 .ed .seg{display:flex;gap:6px}.ed .seg button{flex:1}.ed .seg .on{background:var(--mint);color:#06233d}
 .ed .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 button{min-height:48px;border-radius:12px;border:0;padding:0 18px;font-weight:800;cursor:pointer;color:var(--ink)}
@@ -171,7 +173,7 @@ button.goal{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6);anima
 .shmsg{margin:10px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(143,214,255,.06);font-size:13px;line-height:1.55;user-select:text;-webkit-user-select:text;word-break:break-all}
 .pvans{margin-top:12px;border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;background:rgba(255,209,102,.07)}.pvans b{color:var(--gold);font-size:13px}.pvans p{margin:4px 0 8px}
 .pvsw{display:flex;align-items:center;gap:8px;justify-content:space-between}.pvsw button{min-height:38px;padding:4px 14px;width:auto}.pvsw em{color:var(--coral);font-style:normal}
-#pvbar{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 8px);z-index:15;display:flex;gap:10px;align-items:center;background:rgba(40,30,5,.92);border:1px solid var(--gold);color:#ffe7a3;border-radius:999px;padding:3px 4px 3px 12px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:nowrap}
+#pvbar{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 8px);z-index:71;display:flex;gap:10px;align-items:center;background:rgba(40,30,5,.92);border:1px solid var(--gold);color:#ffe7a3;border-radius:999px;padding:3px 4px 3px 12px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:nowrap}
 #pvbar button{min-height:24px;padding:2px 12px;border-radius:999px;border:0;background:var(--gold);color:#241a00;font-weight:800;font-size:13px;width:auto}
 .phone{position:relative;margin:0 auto;width:min(300px,100%,calc((100dvh - 96px)*.5));aspect-ratio:9/18;background:#05070b;border:3px solid #2a3240;border-radius:38px;padding:9px;box-shadow:0 0 0 1px #000,0 18px 40px rgba(0,0,0,.6),inset 0 0 0 2px #10141b}
 .land .phone{aspect-ratio:2/1;width:min(680px,100%,calc((100dvh - 78px)*2));border-radius:32px}.land .ph-scr{border-radius:24px}
@@ -1241,7 +1243,7 @@ function show(mode){
 }
 
 function intro(){
-  show('page');
+  show('page');SCR='';SPIN='';
   app.innerHTML=`<svg viewBox="0 0 400 210" role="img" aria-label="눈 내리는 학교와 크리스마스 트리" style="display:block;width:100%;height:auto;border-radius:18px;margin-bottom:14px">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a47"/><stop offset="1" stop-color="#3a6ea5"/></linearGradient></defs>
 <rect width="400" height="210" fill="url(#sky)"/><circle cx="350" cy="34" r="16" fill="#f3f8ff"/><circle cx="356" cy="30" r="14" fill="#1a3d63"/>
@@ -1342,7 +1344,7 @@ function sheetRec(){
   <input id="q" placeholder="학번이나 이름으로 찾기" autocomplete="off" aria-label="기록 검색"><button class="go" id="ld">불러오기</button>
   <div class="msg" id="sm"></div><div id="sh"></div>`;
   $('info').prepend(sec);
-  const pin=$('pin').value;let data=null;
+  const pin=SPIN;let data=null;
   const say=(t,c)=>{$('sm').textContent=t;$('sm').className='msg '+(c||'')};
   const draw=()=>{
     if(!data)return;const q=$('q').value.trim(),hit=x=>!q||String(x.sid).includes(q)||String(x.name).includes(q);
@@ -1384,7 +1386,8 @@ function editor(pin,lv,id,flash,vi){
   show('page');
   const siteRows=SPOTS.filter(s=>DEFC.site[s.id]).map(s=>`<label for="sc_${s.id}">${esc(s.room)}${s.kind==='card'?' (출입카드)':''}</label><input id="sc_${s.id}" value="${esc(C.site[s.id])}" inputmode="numeric" maxlength="4" autocomplete="off">`).join('');
   const tierRows=l=>C.tiers[l].map((t,i)=>`<div><label for="t_${l}_${i}">${l==='basic'?'BASIC':'ADV'} ${esc(t[1])} (초 이내)</label><input id="t_${l}_${i}" type="number" inputmode="numeric" value="${t[0]}"></div>`).join('');
-  app.innerHTML=`<div class="ed"><section class="card"><p class="tag">문제 편집</p>
+  SCR='ed';
+  app.innerHTML=`<div class="ed"><div class="edbar"><button class="ghost" id="eb">← 뒤로가기</button><b>문제 · 코드 편집</b></div><section class="card"><p class="tag">문제 편집</p>
   <div class="seg"><button class="ghost ${lv==='basic'?'on':''}" id="lvb">BASIC</button><button class="ghost ${lv==='adv'?'on':''}" id="lva">ADVANCED</button></div>
   <label for="qs">장소 (풀이 순서)</label><select id="qs">${ids.map(i=>{const s=SPOTS.find(x=>x.id===i);const c=OV.q&&OV.q[lv]&&OV.q[lv][i];return `<option value="${i}" ${i===id?'selected':''}>${s.n?s.n+'. ':'최종 · '}${esc(s.room)}${c&&Object.keys(c).length?' ✎':''}</option>`}).join('')}</select>
   <label for="qn">문제 번호 (참가자는 이 중 하나를 무작위로 받아요)</label><select id="qn">${DEFQ[lv][id].map((x,i)=>`<option value="${i}" ${i===vi?'selected':''}>문제 ${i+1} · ${{mc:'추론',shape:'배치'}[QS[lv][id][i].type]||'단답'} · ${esc(QS[lv][id][i].t)}${QS[lv][id][i].use===false?' (보관)':''}${cur[i]?' ✎':''}</option>`).join('')}</select>
@@ -1409,8 +1412,8 @@ function editor(pin,lv,id,flash,vi){
   <div><label for="sb">현장 인증 단축 (초)</label><input id="sb" type="number" inputmode="numeric" value="${C.siteBonus}"></div><div></div>
   ${tierRows('basic')}${tierRows('adv')}</div>
   <div class="msg" id="cm"></div><button class="go" id="sc">코드 · 시간 저장</button>
-  <p class="mute">최종 해독 답(GRACE)은 DNA 조각과 묶여 있어서 여기서 바꿀 수 없어요.</p></section>
-  <button class="ghost" id="eb" style="width:100%">스태프 메뉴로</button></div>`;
+  <p class="mute">최종 해독 답(GRACE)은 DNA 조각과 묶여 있어서 여기서 바꿀 수 없어요.</p></section></div>`;
+  edSig=edRead();
   const msg=(el,t,c)=>{$(el).textContent=t;$(el).className='msg '+(c||'')};
   const slot=()=>{draft.q=draft.q||{};draft.q[lv]=draft.q[lv]||{};return draft.q[lv][id]=ovSlot(draft.q[lv][id])};
   const tidy=()=>{if(!Object.keys(draft.q[lv][id]).length)delete draft.q[lv][id]};
@@ -1418,7 +1421,7 @@ function editor(pin,lv,id,flash,vi){
   $('lvb').onclick=()=>editor(pin,'basic',id);$('lva').onclick=()=>editor(pin,'adv',id);
   $('qs').onchange=()=>editor(pin,lv,$('qs').value);
   $('qn').onchange=()=>editor(pin,lv,id,null,+$('qn').value);
-  $('eb').onclick=staffMenu;
+  $('eb').onclick=edBack;
   const read=()=>{
     const o={t:$('ft').value.trim(),q:$('fq').value,hint:$('fh').value.trim()};
     if(isPick(q)){const have=pickLetters(o.q),sel=[...LETS].filter(l=>$('fa').value.includes(l));
@@ -1441,7 +1444,7 @@ function editor(pin,lv,id,flash,vi){
         if(!r.ok)return msg(el,r.badPin?'시트 PIN이 달라요.':r.error==='unknown type'?'Apps Script가 옛 버전이에요. 새 Code.gs를 붙여 넣고 다시 배포하세요.':'저장하지 못했어요: '+(r.error||''),'bad')}
       catch(e){return msg(el,'인터넷 연결을 확인해 주세요. 저장되지 않았어요.','bad')}}
     applyOV(next);try{localStorage.setItem(CK,JSON.stringify(OV))}catch(e){}
-    editor(pin,lv,id,[el,okText+(C.sheet?' 참가자 폰에는 다음 접속부터 적용돼요.':' (이 기기에만 적용)'),'ok'],vi);
+    if(SCR==='ed'&&SPIN)editor(pin,lv,id,[el,okText+(C.sheet?' 참가자 폰에는 다음 접속부터 적용돼요.':' (이 기기에만 적용)'),'ok'],vi);
   };
   $('sq').onclick=()=>{const o=read();if(typeof o==='string')return msg('em',o,'bad');
     const sl=slot();if(Object.keys(o).length)sl[vi]=o;else delete sl[vi];tidy();
@@ -1460,23 +1463,60 @@ function editor(pin,lv,id,flash,vi){
     for(const k in pen)if(pen[k]!==DEFC[k])draft[k]=pen[k];else delete draft[k];
     push(draft,'cm','저장했어요.')};
 }
+/* 스태프 화면 상태: SCR = ''(아님) · pin(PIN 입력) · menu · ed(편집). PIN은 이 화면이 열려 있는 동안만 메모리에 두고 어디에도 저장하지 않아요 */
+let SCR='',SPIN='',menuY=0,edSig=null,edHist=false;
+const edRead=()=>JSON.stringify([...app.querySelectorAll('.ed input,.ed textarea')].map(e=>e.type==='checkbox'?e.checked:e.value));
+const edDirty=()=>SCR==='ed'&&edSig!==null&&edRead()!==edSig;
+function edLeave(){SCR='menu';edSig=null;if(edHist){edHist=false;history.back()}}
+function edBack(){
+  const go=()=>{edLeave();staffOpen();page.scrollTop=menuY};
+  if(!edDirty())return go();
+  openSheet(`<p class="tag">문제 편집</p><h2>저장하지 않고 나갈까요?</h2><p>고친 내용이 아직 저장되지 않았어요. 지금 나가면 사라져요.</p>
+  <div class="row"><button class="ghost" id="qno">계속 편집</button><button class="go" id="qyes" style="background:var(--coral);color:#fff">나가기</button></div>`);
+  const sx=$('sx');if(sx)sx.remove();
+  $('qno').onclick=closeSheet;$('qyes').onclick=()=>{closeSheet();go()}}
+function edOpen(){menuY=page.scrollTop;if(!edHist){try{history.pushState({ed:1},'');edHist=true}catch(e){}}editor(SPIN);page.scrollTop=0}
+/* 휴대폰·브라우저의 뒤로가기도 편집 화면에서는 스태프 메뉴로 */
+addEventListener('popstate',()=>{if(SCR!=='ed')return;edHist=false;
+  if(edDirty()){try{history.pushState({ed:1},'');edHist=true}catch(e){}}
+  edBack()});
+function staffExit(){
+  if(SCR==='ed')edLeave();
+  if(PREV){PREV=0;npcReady=0;try{localStorage.removeItem(C.key+'-pv')}catch(e){}st=Object.assign(blank(),load()||{});pvBar()}
+  SCR='';SPIN='';closeSheet();st.phase='intro';render();page.scrollTop=0}
+function staffAsk(){
+  if(SCR==='pin')return staffExit();
+  openSheet(`<p class="tag">스태프 화면</p><h2>스태프 화면을 종료하시겠습니까?</h2>
+  <p>맨 처음 화면으로 돌아가요. 다시 들어오려면 PIN을 입력해야 해요.</p>${edDirty()?'<p class="bad msg">저장하지 않은 편집 내용은 사라져요.</p>':''}
+  <div class="row"><button class="ghost" id="qno">계속하기</button><button class="go" id="qyes" style="background:var(--coral);color:#fff">종료하기</button></div>`);
+  sheet.style.zIndex='80';const sx=$('sx');if(sx)sx.remove();
+  $('qno').onclick=closeSheet;$('qyes').onclick=staffExit}
 function staffMenu(){
-  show('page');
+  if(SPIN)return staffOpen();
+  show('page');SCR='pin';
   app.innerHTML=`<section class="card"><p class="tag">스태프 전용</p><h2>운영 정보</h2>
   <label for="pin" class="mute">부원 PIN</label><input id="pin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:6px">
   <div class="msg" id="pm"></div><button class="go" id="ok">열기</button></section>
   <div id="info"></div><button class="ghost" id="back" style="width:100%">처음으로</button>`;
-  $('back').onclick=()=>{st.phase='intro';render()};
+  $('back').onclick=staffExit;
   $('ok').onclick=async()=>{
     const pv=$('pin').value,pm=$('pm'),okb=$('ok');if(!pv){pm.textContent='PIN을 입력해 주세요.';pm.className='msg bad';return}
     if(C.sheet){  /* PIN은 서버(Apps Script)에서만 확인 */
       pm.textContent='PIN을 확인하는 중…';pm.className='msg';okb.disabled=true;let r=null;
       try{r=await api({type:'list',pin:pv})}catch(e){}
-      okb.disabled=false;
+      okb.disabled=false;if(SCR!=='pin'||!okb.isConnected)return;   /* 확인하는 사이에 나간 경우 */
       if(!r){pm.textContent='서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';pm.className='msg bad';return}
       if(!r.ok){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
-      pm.textContent='최신 설정을 불러오는 중…';await pullOV();pm.textContent=''}
+      pm.textContent='최신 설정을 불러오는 중…';await pullOV();if(SCR!=='pin'||!okb.isConnected)return}
     else if(!C.pin||pv!==C.pin){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
+    SPIN=pv;staffOpen();page.scrollTop=0;
+  };
+}
+function staffOpen(){
+    show('page');SCR='menu';
+    app.innerHTML=`<section class="card"><p class="tag">스태프 전용</p><h2>운영 정보</h2><p class="mute" style="margin-bottom:0">왼쪽 위 바이옴 로고를 누르면 스태프 화면을 종료해요.</p></section>
+    <div id="info"></div><button class="ghost" id="back" style="width:100%">스태프 화면 종료</button>`;
+    $('back').onclick=staffAsk;
     const rows=SPOTS.filter(s=>C.site[s.id]).map(s=>`<tr><td>${s.room}</td><td class="code">${C.site[s.id]}</td><td>${s.kind==='card'?'출입카드 발급 (필수)':'기록 '+C.siteBonus+'초 단축'}</td></tr>`).join('');
     const ans=lv=>SPOTS.filter(s=>QS[lv][s.id]).map(s=>`<tr><td>${s.room}</td><td>${QS[lv][s.id].map((q,i)=>`<span style="${q.use===false?'opacity:.45':''}">${i+1}) ${q.type==='shape'?q.ans.map(x=>shp(x,16)).join(''):esc(q.type==='mc'?q.ans:q.ans[0])}${q.use===false?' (보관)':''}</span>`).join('<br>')}</td></tr>`).join('');
     $('info').innerHTML=`<section class="card" style="border-color:var(--gold)"><p class="tag" style="color:var(--gold)">🗺️ 맵 미리보기</p><p class="mute">참가자와 똑같은 학교 맵을 돌아다니며, 처음부터 모든 장소의 문제를 열어 볼 수 있어요. 정답과 힌트가 함께 보이고, 같은 장소의 다른 문제로 바꿔 볼 수도 있어요. 수료증·랭킹·시트 기록에는 남지 않아요.</p><div class="row"><button class="go" data-pv="basic">BASIC 미리보기</button><button class="go" data-pv="adv">ADVANCED 미리보기</button></div></section><section class="card"><p class="tag">현장 코드 (실제 장소에 붙일 것)</p><table><thead><tr><th>장소</th><th>코드</th><th>효과</th></tr></thead><tbody>${rows}</tbody></table>
@@ -1490,7 +1530,7 @@ function staffMenu(){
     if(C.sheet)sheetRec();
     const es=document.createElement('section');es.className='card';
     es.innerHTML=`<p class="tag">문제 · 정답 · 코드 편집</p><p class="mute">${C.sheet?'고친 내용은 구글 시트에 저장되고, 참가자 폰에는 다음에 사이트를 열 때 적용돼요.':'시트가 연결되지 않아서 고친 내용은 이 기기에만 적용돼요.'}</p><button class="go" id="edq">편집 열기</button>`;
-    const so=document.createElement('section');so.className='card';const spin2=$('pin').value;
+    const so=document.createElement('section');so.className='card';const spin2=SPIN;
     so.innerHTML=`<p class="tag">축제 스토리 선택</p><p class="mute">지도·문제·순서는 같고 도입 글, 용의자, 장면, 노트 조각, 범인, 결말이 바뀌어요. ${C.sheet?'시트에 저장되어 참가자 폰에는 다음에 사이트를 열 때 적용돼요.':'시트가 연결되지 않아서 이 기기에만 적용돼요.'} 진행 중인 참가자가 없을 때 바꾸세요.</p>
     <div class="list">${Object.entries(STORIES).map(([k,v])=>`<div style="cursor:pointer" data-st="${k}"><span><b>${v.name}</b><br><span class="mute" style="font-size:13px">범인 ${v.code} · ${v.sus.map(p=>p.ko).join(', ')}</span></span><em>${STORY===v?'사용 중':'선택'}</em></div>`).join('')}</div><div class="msg" id="stm"></div>`;
     so.querySelectorAll('[data-st]').forEach(el=>el.onclick=async()=>{const k=el.dataset.st;if(STORIES[k]===STORY)return;
@@ -1498,7 +1538,7 @@ function staffMenu(){
       if(C.sheet){m.textContent='시트에 저장하는 중…';m.className='msg';
         try{const r=await api({type:'setConfig',pin:spin2,config:next});if(!r.ok){m.textContent=r.badPin?'시트 PIN이 달라요.':r.error==='unknown type'?'앱스 스크립트가 옛 버전이에요. 새 Code.gs를 붙여 넣고 배포 관리 → 수정 → 새 버전으로 다시 배포하세요.':'저장하지 못했어요: '+(r.error||'');m.className='msg bad';return}}
         catch(e){m.textContent='인터넷 연결을 확인해 주세요. 저장되지 않았어요.';m.className='msg bad';return}}
-      applyOV(next);try{localStorage.setItem(CK,JSON.stringify(OV))}catch(e){}$('ok').click()});
+      applyOV(next);try{localStorage.setItem(CK,JSON.stringify(OV))}catch(e){}if(SCR==='menu'){const y=page.scrollTop;staffOpen();page.scrollTop=y}});
     const sp=document.createElement('section');sp.className='card';
     sp.innerHTML=`<p class="tag">깜놀 연출 미리보기</p><p class="mute">참가자 기록에는 영향이 없어요. 소리가 나니 볼륨을 확인하세요.</p>
     <div class="row" style="flex-wrap:wrap;gap:8px">${[['final','최종 현장 범인'],['ghost','보건실 얼굴'],['portrait','미술실 초상화'],['hands','출입카드 손바닥'],['drip','오답 피']].map(([k,l])=>`<button class="ghost" data-sc="${k}" style="flex:1 1 40%">${l}</button>`).join('')}</div>`;
@@ -1512,8 +1552,7 @@ function staffMenu(){
     cp.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{sndInit();if(SND.ac&&SND.ac.state!=='running')SND.ac.resume();const k=b.dataset.cut;setTimeout(()=>k==='bad'?badEnding(()=>{},cur):playCut(cutScript(k),()=>{}),80)});
     $('info').prepend(sp);sp.after(cp);
     $('info').prepend(so);
-    $('info').prepend(es);const spin=$('pin').value;$('edq').onclick=()=>editor(spin);
-  };
+    $('info').prepend(es);$('edq').onclick=edOpen;
 }
 
 /* ===== 시트(팝업) ===== */
@@ -1624,7 +1663,7 @@ function settingsView(){if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0
 $('setb').onclick=settingsView;
 /* 왼쪽 위 BIOME LAB 로고: 게임 중에 누르면 중단 여부를 묻고 시작 화면으로 */
 const brandEl=document.querySelector('#top .brand');
-function quitAsk(){if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0;
+function quitAsk(){if(SCR||PREV)return staffAsk();if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0;
   openSheet(`<p class="tag">게임 중단</p><h2>게임을 중단하시겠습니까?</h2>
   <p>진행 사항이 초기화돼요. 모은 조각, 출입카드, 기록 시간이 모두 지워지고 시작 화면으로 돌아가요.</p>
   <p class="mute">이미 받은 수료증과 경품 수령 이력은 지워지지 않아요.</p>
@@ -1635,7 +1674,8 @@ function quitAsk(){if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0;
   $('qyes').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();coachOff();render()}}
 brandEl.addEventListener('click',quitAsk);
 brandEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();quitAsk()}});
-setInterval(()=>{const on=st.phase==='play';if(brandEl.classList.contains('quit')!==on){brandEl.classList.toggle('quit',on);$('top').classList.toggle('qtop',on);if(on){brandEl.setAttribute('role','button');brandEl.tabIndex=0;brandEl.setAttribute('aria-label','게임 중단하기')}else{brandEl.removeAttribute('role');brandEl.removeAttribute('tabindex');brandEl.removeAttribute('aria-label')}}},500);
+setInterval(()=>{const on=SCR||PREV?'스태프 화면 종료하기':st.phase==='play'?'게임 중단하기':'';if((brandEl.dataset.q||'')===on)return;brandEl.dataset.q=on;brandEl.classList.toggle('quit',!!on);$('top').classList.toggle('qtop',!!on);
+  if(on){brandEl.setAttribute('role','button');brandEl.tabIndex=0;brandEl.setAttribute('aria-label',on)}else{brandEl.removeAttribute('role');brandEl.removeAttribute('tabindex');brandEl.removeAttribute('aria-label')}},250);
 
 /* ===== 미션 장소 상호작용 ===== */
 /* ===== 사상가 NPC (과학 윤리) =====
@@ -2038,17 +2078,17 @@ function pvBind(id,again){const a=QS[st.lvl][id],k=st.lvl+'.'+id;
   const mv=d=>{st.qv[k]=(st.qv[k]+d+a.length)%a.length;if(id==='arts')st.artPick=a[st.qv[k]].type==='shape'?'m':'t';delete st.solved[id];save();again()};
   if($('pvp'))$('pvp').onclick=()=>mv(-1);if($('pvn'))$('pvn').onclick=()=>mv(1)}
 function pvBar(){let b=$('pvbar');if(!PREV){if(b)b.remove();return}
-  if(!b){b=document.createElement('div');b.id='pvbar';b.innerHTML=`<span>🗺️ 스태프 미리보기 · <b id="pvl"></b></span><button id="pvx">나가기</button>`;document.body.append(b);
+  if(!b){b=document.createElement('div');b.id='pvbar';b.innerHTML=`<span>🗺️ 미리보기 · <b id="pvl"></b></span><button id="pvx">나가기</button>`;document.body.append(b);
     $('pvx').onclick=()=>{const x=$('pvx');if(x.dataset.arm)return pvExit();x.dataset.arm=1;x.textContent='한 번 더';setTimeout(()=>{if(x.isConnected){delete x.dataset.arm;x.textContent='나가기'}},2500)}}
   $('pvl').textContent=st.lvl==='adv'?'ADVANCED':'BASIC'}
 function startPreview(lvl){
-  closeSheet();PREV=1;npcReady=0;sndInit();st=blank();st.sid='00000';st.name='스태프 미리보기';st.lvl=lvl;st.start=Date.now();st.phase='play';
+  closeSheet();PREV=1;SCR='';npcReady=0;sndInit();st=blank();st.sid='00000';st.name='스태프 미리보기';st.lvl=lvl;st.start=Date.now();st.phase='play';
   try{localStorage.removeItem(C.key+'-pv')}catch(e){}save();render();bag();pvBar();
   setTimeout(()=>openSheet(`<p class="tag">🗺️ 스태프 미리보기 · ${lvl==='adv'?'ADVANCED':'BASIC'}</p><h2>모든 장소가 열려 있어요</h2><p>맵을 돌아다니며 아무 장소나 조사하면 문제·정답·힌트가 함께 나와요. ◀ ▶로 그 장소의 다른 문제(보관 문제 포함)도 볼 수 있어요.</p><p class="mute">오답·힌트 감점, 수료증, 랭킹, 시트 기록은 모두 남지 않아요. 위쪽 「나가기」를 두 번 누르면 끝나요.</p>`),300)}
 function pvDone(){openSheet(`<p class="tag">🗺️ 스태프 미리보기</p><h2>엔딩까지 확인했어요</h2><p class="mute">미리보기에서는 수료증이 발급되지 않아요.</p><button class="go" id="pvr">처음부터 다시</button><button class="ghost" id="pve" style="width:100%;margin-top:8px">미리보기 끝내기</button>`);
   $('pvr').onclick=()=>startPreview(st.lvl);$('pve').onclick=pvExit}
 function pvExit(){PREV=0;npcReady=0;closeSheet();try{localStorage.removeItem(C.key+'-pv')}catch(e){}
-  st=Object.assign(blank(),load()||{});if(st.phase==='play')st.phase='intro';pvBar();render();staffMenu()}
+  st=Object.assign(blank(),load()||{});if(st.phase==='play')st.phase='intro';pvBar();const k=SPIN;render();SPIN=k;staffMenu()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pv]');if(b)startPreview(b.dataset.pv)});
 
 /* ===== 결과 ===== */
@@ -3991,7 +4031,7 @@ function start(data){
   if(!SND.on){const b=$('sndb');b.textContent='🔇';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','소리 켜기')}
   render();requestAnimationFrame(loop);
   syncAll();
-  pullOV().then(ok=>{if(ok&&st.phase==='intro'&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))render()});
+  pullOV().then(ok=>{if(ok&&st.phase==='intro'&&!SCR&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))render()});
   document.fonts?.ready?.then(()=>{layerF=-1});
   setInterval(()=>{if(st.phase==='play')tick()},1000);
 }
