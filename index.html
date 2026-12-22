@@ -316,7 +316,7 @@ button.goal{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6);anima
 .imgrow img{width:100%!important;max-width:100%!important;margin:2px 0 0!important}
 .imgrow .tag{margin:0 0 2px}
 .land #sbox.split .imgrow{justify-content:center}.land #sbox.split .imgrow>div{flex:0 1 auto}
-.land #sbox.split .imgrow img{width:auto!important;max-height:calc(100vh - 128px)}
+.land #sbox.split .imgrow img{width:auto!important;max-height:calc(100vh - 184px)}
 #sbox img{cursor:zoom-in}
 img.pd{display:block;max-width:100%;max-height:36vh;min-height:60px;margin:6px auto 10px;border-radius:6px;background:#1b2a3d;box-shadow:0 0 0 4px #f3ead8,0 6px 18px rgba(0,0,0,.45);cursor:zoom-in}
 .imgrow img.pd{max-height:30vh;object-fit:contain}
@@ -330,7 +330,7 @@ img.cw{display:block;max-width:220px;width:62%;margin:6px auto 10px;border-radiu
 .land #sbox.split img.cw{max-height:40vh;width:auto}.land #sbox.split .imgrow img.cw{height:36vh;width:auto!important;max-height:36vh}
 .land #sbox.split img.pd{max-height:40vh}.land #sbox.split .imgrow img.pd{max-height:36vh;width:100%!important}
 .pdx{border:1px dashed var(--line);border-radius:8px;padding:14px;font-size:13px;color:var(--mute,#9db8d6);margin:6px 0;text-align:center}
-#zoom{position:fixed;inset:0;z-index:60;background:rgba(3,10,20,.94);display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out}
+#zoom{position:fixed;inset:0;z-index:75;background:rgba(3,10,20,.94);display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out}
 #zoom img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 #zoom p{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#cfe3ff;font-size:13px;margin:0}
 .ctab{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin-top:6px}
@@ -1517,7 +1517,9 @@ function staffMenu(){
 
 /* ===== 시트(팝업) ===== */
 /* ----- 화면 맞춤 ----- */
-function layoutMode(){const L=innerWidth>=innerHeight*1.15&&innerWidth>=600;document.documentElement.classList.toggle('land',L);return L}
+/* 위쪽 바(로고·시간)가 늘 앞에 보이므로 문제창은 그 아래에서 시작 */
+const topBar=()=>Math.max(0,Math.round(document.getElementById('top').getBoundingClientRect().bottom));
+function layoutMode(){const L=innerWidth>=innerHeight*1.15&&innerWidth>=600;document.documentElement.classList.toggle('land',L);sheet.style.top=topBar()+'px';return L}
 function fitOne(box,avail,minZ){
   const f=box.querySelector(':scope > .fit');if(!f)return;
   f.style.transform='';f.style.width='';f.style.marginBottom='';
@@ -3320,8 +3322,8 @@ function tgFrame(){
     const passive=TG.mode==='show';B('tb5',passive?x:0,passive?y:0,passive?w:0,passive?h:0)}
   /* 말풍선: 밝힌 곳 옆으로 (문제창 위에도 뜸) */
   if(r&&!bub.hidden){bub.classList.add('att');const bw=bub.offsetWidth,bh=bub.offsetHeight,cx=r.left+r.width/2;
-    let left=Math.max(8,Math.min(Wv-bw-8,cx-bw/2)),top=r.top-pad-bh-14,up=true;if(top<8){top=r.bottom+pad+14;up=false}
-    if(top+bh>Hv-8){top=Math.max(8,Hv/2-bh/2)}
+    let left=Math.max(8,Math.min(Wv-bw-8,cx-bw/2)),top=r.top-pad-bh-14,up=true,mt=topBar()+8;if(top<mt){top=r.bottom+pad+14;up=false}
+    if(top+bh>Hv-8){top=Math.max(mt,Hv/2-bh/2)}
     bub.style.left=left+'px';bub.style.top=top+'px';bub.classList.toggle('up',up);bub.classList.toggle('down',!up);bub.style.setProperty('--tail',Math.max(14,Math.min(bw-14,cx-left))+'px')}
   else bub.classList.remove('att')}
 function tutBlip(){if(!SND.ac||!SND.on||SND.ac.state!=='running')return;const t=SND.ac.currentTime;osc('square',880,t,.08,.03,.05);osc('square',1320,t+.05,.08,.025,.05)}
