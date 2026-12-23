@@ -35,23 +35,27 @@ button,input,textarea,select{font:inherit}
 .ed label{display:block;margin:12px 0 4px;color:var(--mute);font-size:13px;font-weight:800}
 .ed .pv{margin-top:10px;padding:12px;border-radius:12px;border:1px dashed var(--line);background:rgba(0,0,0,.15)}
 #qno,#qyes{margin:0;min-height:54px}
-/* 스태프 튜토리얼 */
-#stv{position:fixed;inset:0;z-index:60;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
-#stv i{position:fixed;border-radius:20px;border:2.5px solid #ffd166;box-shadow:0 0 0 200vmax rgba(3,8,16,.72);pointer-events:none}
-#stv i.none{width:0!important;height:0!important;border-color:transparent}
-#stv .sb{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#f6fbff;color:#0b2038;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-#stv .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#2d6fa8}
-#stv h3{margin:4px 0 4px;font-size:18px;color:#0b2038}#stv p{margin:0;font-size:15px;line-height:1.55;font-weight:600}#stv p b{color:#b52b36}
-#stv ol{margin:4px 0 0;padding-left:22px;font-size:15px;line-height:1.6;font-weight:600}
-#stv .sbt{display:flex;gap:8px;margin-top:12px}#stv button{min-height:44px;margin:0;flex:1;font-size:15px}
-#stv .sk{flex:none;min-height:32px;padding:0 10px;font-size:12px;color:#4d6a88;background:transparent;border:1px solid #b9cde0;border-radius:999px}
-#stv .pv{color:#33506e;background:transparent;border:1px solid #b9cde0}
-.stp .cert{margin:10px 0 0}.stp .ci{padding:16px 16px 14px}.stp .cdl{padding:8px 10px;margin-bottom:8px}
-.stp .sid{display:flex;align-items:center;gap:12px;background:#eaf2fa;color:#13263f;border-radius:14px;padding:12px 14px;margin-top:10px}.stp .sid svg{flex:none}.stp .sid small{display:block;color:#4d6a88;font-size:12px;font-weight:800}.stp .sid b{font-size:18px}
-.stp .lband.off,.stp .lband.off span{animation:none}
-.stp .rs{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--deep);border:1.5px solid var(--line);font-size:15px;line-height:1.55}.stp .rs.ok{border-color:var(--mint)}.stp .rs.no{border-color:var(--coral)}
-.stp .rs p{margin:4px 0 0}.stp .ch{display:flex;gap:10px;margin-top:12px}.stp .ch button{flex:1;margin:0;min-height:54px}
-@media (max-height:480px){#stv .sb{padding:10px 14px}#stv p,#stv ol{font-size:13.5px;line-height:1.4}#stv h3{font-size:16px;margin:2px 0}#stv .sbt{margin-top:8px}#stv button{min-height:36px}}
+/* 스태프 튜토리얼: 비오 말풍선 · 강조 · 스크롤 안내 (참가자 튜토리얼과 같은 모양) */
+#stv{position:fixed;inset:0;z-index:60;pointer-events:none}
+#stv .rg{position:fixed;border-radius:18px;border:2.5px solid #ffd166;box-shadow:0 0 0 200vmax rgba(3,8,16,.66);animation:tring 1.1s ease-in-out infinite}
+#stv .rg.none{width:2px!important;height:2px!important;left:50%!important;top:50%!important;border-color:transparent;animation:none}
+#stv.sc .rg{display:none}
+#stv .bk{position:fixed;pointer-events:auto;cursor:pointer;touch-action:none}
+#stv.sc .bk{display:none}
+#stv .bb{position:fixed;z-index:2;width:min(330px,calc(100% - 24px));box-sizing:border-box;background:#f6fbff;color:#0b2038;border-radius:14px;padding:9px 13px 10px;box-shadow:0 6px 18px rgba(0,0,0,.4);-webkit-user-select:none;user-select:none;pointer-events:auto;cursor:pointer}
+#stv.sc .bb,#stv.ac .bb{pointer-events:none}
+#stv .bb .gh{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#2d6fa8}#stv .bb .gh svg{width:28px;height:32px;margin:-9px 0 -5px -4px}
+#stv .bb p{margin:2px 0 0;font-size:15px;line-height:1.5;font-weight:600}#stv .bb p b{color:#c8363b}
+#stv .bb small{display:block;text-align:right;font-size:11px;color:#6b86a3;margin-top:3px}
+#stv .bb.pop{animation:gpop .22s ease-out}
+#stv .bb::after{content:'';position:absolute;left:var(--tail,50%);transform:translateX(-50%);border:9px solid transparent}
+#stv .bb.up::after{top:100%;border-top-color:#f6fbff}#stv .bb.down::after{bottom:100%;border-bottom-color:#f6fbff}
+#stv .ar{position:fixed;z-index:1;left:50%;margin-left:-24px;width:48px;height:48px;border-radius:50%;background:#ffd166;color:#241a00;display:none;place-items:center;font-size:22px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.4);animation:sarr .9s ease-in-out infinite}
+#stv.sc .ar{display:grid}@keyframes sarr{50%{transform:translateY(8px)}}
+#stvk{position:fixed;z-index:76;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 7px);min-height:32px;padding:0 12px;font-size:12px;background:#0b2038;border:1px solid var(--line);color:var(--ink);pointer-events:auto;width:auto;margin:0}
+#stv .sid{display:flex;align-items:center;gap:10px;background:#dfeaf5;border-radius:10px;padding:8px 10px;margin-top:7px;font-size:16px;font-weight:800}#stv .sid small{text-align:left;margin:0;font-weight:800}
+.lband.off,.lband.off span{animation-play-state:paused!important}
+.stp .prac{display:block;text-align:center;margin:0 0 8px;color:var(--gold);font-weight:800;font-size:13px}
 .ed .edbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px;border-radius:0 0 16px 16px;background:var(--deep)}.ed .edbar button{flex:none;min-height:44px;padding:8px 16px}.ed .edbar b{font-size:15px}
 .ed .seg{display:flex;gap:6px}.ed .seg button{flex:1}.ed .seg .on{background:var(--mint);color:#06233d}
 .ed .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1497,85 +1501,97 @@ function edOpen(){menuY=page.scrollTop;if(!edHist){try{history.pushState({ed:1},
 addEventListener('popstate',()=>{if(SCR==='tour'){edHist=false;return stvEnd()}if(SCR!=='ed')return;edHist=false;
   if(edDirty()){try{history.pushState({ed:1},'');edHist=true}catch(e){}}
   edBack()});
-/* ===== 스태프 튜토리얼: 메뉴 안내 → 경품 지급 연습 (서버·기록에 아무것도 남기지 않음) ===== */
-const STVK=C.key+'-stv';
+/* ===== 스태프 튜토리얼: 비오 말풍선으로 메뉴 안내 → 경품 지급 연습 (서버·기록에 아무것도 남기지 않음) =====
+   단계 k: say(설명) · scroll(직접 내려서 찾기) · show(밝혀서 설명) · act(직접 해 보기) */
+const STVK=C.key+'-stv';let STV=null;
 const stvDone=()=>{try{return localStorage.getItem(STVK)==='1'}catch(e){return false}};
-const stvOff=()=>{const o=$('stv');if(o)o.remove();app.style.paddingBottom=''};
+const stvMark=()=>{try{localStorage.setItem(STVK,'1')}catch(e){}};
+const stvOff=()=>{STV=null;for(const k of ['stv','stvk']){const o=$(k);if(o)o.remove()}app.style.paddingBottom='';page.style.overflowY=''};
 function stvIn(){SCR='tour';if(!edHist){try{history.pushState({ed:1},'');edHist=true}catch(e){}}}
 function stvEnd(){edLeave();staffOpen();page.scrollTop=0}
-const stvSec=t=>[...app.querySelectorAll('.card')].find(c=>{const g=c.querySelector('.tag');return g&&g.textContent.includes(t)});
-const STVS=[
- {h:'스태프가 할 일은 세 가지',p:'<ol><li><b>접수</b>: 게임 시작을 도와줘요</li><li><b>도움</b>: 막힌 참가자를 도와줘요</li><li><b>경품</b>: 수료증을 확인하고 경품을 줘요</li></ol>'},
- {h:'접수할 때 말해 줄 것',p:'<ol><li>QR을 찍고 <b>학번 5자리와 이름</b>을 정확히 써요</li><li>1학년은 BASIC, 2학년은 ADVANCED로 시작해요</li><li>처음부터 끝까지 <b>같은 폰</b>으로 해요</li><li>끝나면 수료증 화면을 <b>끄지 말고</b> 부스로 와요</li></ol>'},
- {t:'현장 코드 (실제',h:'현장 코드 표',p:'장소에 붙은 코드예요. 종이가 떨어졌다고 하면 여기서 확인하고 다시 붙여요. <b>중앙현관 출입카드 코드</b>는 꼭 있어야 게임을 끝낼 수 있어요.'},
- {t:'BASIC 정답',h:'정답표',p:'막힌 참가자를 도울 때 봐요. <b>정답은 말하지 말고</b> 게임 속 힌트 버튼을 알려 주거나 어디를 다시 볼지만 짚어 주세요. ADVANCED 정답은 바로 아래에 있어요.'},
- {t:'구글 시트 전체 기록',h:'전체 기록',sheet:1,p:'「불러오기」를 누르면 모든 폰의 수료·경품 기록이 나와요. 학번으로 찾을 수 있어요. 경품을 잘못 줬다면 <b>지급 취소</b>를 두 번 눌러요. <b>삭제</b>는 수료 기록까지 지워지니 조심해요.'},
- {t:'맵 미리보기',h:'맵 미리보기',p:'참가자와 똑같은 맵에서 모든 문제를 열어 볼 수 있어요. 정답과 힌트가 같이 보이고 기록에는 남지 않아요. 길을 물어볼 때 대비해 한 번 돌아보면 좋아요.'},
- {t:'깜놀 연출',h:'깜놀 · 컷씬 미리보기',p:'무서운 장면을 미리 볼 수 있어요. 무서워하는 참가자에게는 게임 속 <b>⚙️ 설정</b>에서 깜놀을 끌 수 있다고 알려 주세요.'},
- {t:'문제 · 정답 · 코드 편집',h:'문제 · 코드 편집',p:'여기서 저장하면 <b>모든 참가자에게 적용</b>돼요. 문제가 잘못됐을 때만, 운영진과 상의한 뒤 고쳐요.'},
- {t:'축제 스토리',h:'축제 스토리',p:'범인과 결말이 통째로 바뀌어요. <b>축제 중에는 누르지 마세요.</b>'},
- {t:'이 기기 초기화',h:'이 기기 초기화',p:'이 폰의 게임 진행이 지워져요. <b>참가자 폰에서는 누르지 마세요.</b>'},
- {h:'이제 경품 지급을 연습해요',p:'경품은 스태프 메뉴가 아니라 <b>참가자 폰의 수료증 화면</b>에서 줘요. 연습용 참가자 5명이 올 거예요. 경품을 줘도 되는지 판단해 보세요.',last:1}];
-function stvTour(n){
-  if(SCR!=='menu'&&SCR!=='tour')return;
-  if(!$('info')){staffOpen()}
-  stvIn();const L=STVS.filter(x=>(!x.sheet||C.sheet)&&(!x.t||stvSec(x.t)));n=Math.max(0,Math.min(n,L.length-1));const x=L[n];
-  let o=$('stv');if(!o){o=document.createElement('div');o.id='stv';document.body.append(o)}
-  app.style.paddingBottom='90vh';
-  o.innerHTML=`<i class="none"></i><div class="sb" role="dialog" aria-label="스태프 튜토리얼"><div class="sh"><span>스태프 튜토리얼 ${n+1} / ${L.length}</span><button class="sk">그만 보기</button></div><h3>${x.h}</h3>${x.p[0]==='<'&&x.p.startsWith('<ol')?x.p:`<p>${x.p}</p>`}<div class="sbt">${n?'<button class="pv">← 이전</button>':''}<button class="go nx">${x.last?'연습 시작':'다음 →'}</button></div></div>`;
-  const next=()=>x.last?stvDrill(0):stvTour(n+1),t0=Date.now();
-  o.onclick=e=>{const b=e.target.closest('button');
-    if(b&&b.className==='sk')return stvEnd();if(b&&b.className==='pv')return stvTour(n-1);
-    if(!b&&(x.last||Date.now()-t0<300))return;next()};
-  const place=()=>{const r=o.querySelector('i'),el=x.t&&stvSec(x.t);if(!el){page.scrollTop=0;return}
-    const top=topBar()+10,bot=o.querySelector('.sb').getBoundingClientRect().top-14;
-    page.scrollTop+=el.getBoundingClientRect().top-top-4;
-    const q=el.getBoundingClientRect();r.className='';r.style.left=q.left-5+'px';r.style.width=q.width+10+'px';r.style.top=q.top-5+'px';r.style.height=Math.max(40,Math.min(q.bottom+5,bot)-(q.top-5))+'px'};
-  o._place=place;place()}
-addEventListener('resize',()=>{const o=$('stv');if(o&&o._place)o._place()});
+const stvSec=t=>()=>[...app.querySelectorAll('.card')].find(c=>{const g=c.querySelector('.tag');return g&&g.textContent.includes(t)});
 const PRIZE={골드:'초코칩 쿠키 + 연필 세트 + 포스트잇',실버:'초코칩 쿠키 또는 감자칩',브론즈:'초코바 한 개'};
-const STVD=[
- {who:'첫 번째 참가자',id:['10991','김연습'],c:['10991','김연습','BASIC','05:42','골드'],live:1,q:'경품을 줘도 될까요?',o:['경품 주기','주지 않기'],a:0,pin:1,
-  y:'학생증과 이름이 같고, 현재 시각이 흐르고, 아래 띠도 움직여요. 이제 PIN을 넣어 지급해 보세요.',n:'학생증, 현재 시각, 아래 띠를 다시 보세요. 모두 정상이에요.'},
- {who:'두 번째 참가자',id:['20992','이연습'],c:['20992','이연습','ADVANCED','06:55','실버'],live:0,q:'경품을 줘도 될까요?',o:['경품 주기','주지 않기'],a:1,
-  y:'현재 시각과 아래 띠가 멈춰 있으니 캡처 화면이에요. 게임을 한 폰에서 수료증 화면을 열어 달라고 하세요. 첫 화면의 「내 수료증 보관함」에서 다시 열 수 있어요.',n:'현재 시각과 아래 띠를 잘 보세요. 움직이고 있나요?'},
- {who:'세 번째 참가자',id:['10993','박연습'],c:['10994','최연습','BASIC','07:20','실버'],live:1,q:'경품을 줘도 될까요?',o:['경품 주기','주지 않기'],a:1,
-  y:'학생증과 수료증의 학번·이름이 달라요. 수료한 본인이 직접 와야 해요.',n:'학생증과 수료증의 학번·이름을 비교해 보세요.'},
- {who:'네 번째 참가자',id:['20995','정연습'],c:['20995','정연습','ADVANCED','08:31','브론즈'],live:1,m:'이 학번은 ADVANCED 과정 경품을 이미 받았어요.',q:'경품을 줘도 될까요?',o:['경품 주기','주지 않기'],a:1,
-  y:'경품은 과정마다 한 번만 줘요. 다른 과정을 수료하면 그 과정 경품은 받을 수 있어요.',n:'수료증 아래의 빨간 안내를 읽어 보세요.'},
- {who:'다섯 번째 참가자',id:['10996','한연습'],c:['10996','한연습','BASIC','04:30','골드'],live:1,m:'지급 처리했어요. 이 학번은 다시 도전한 기록이라, 첫 기록 기준 등급 [브론즈 · 09:10](으)로 경품을 주세요.',q:'어떤 경품을 줘야 할까요?',o:['골드 경품','브론즈 경품'],a:1,
-  y:'처음 수료한 기록만 인정해요. PIN을 넣은 뒤 이런 안내가 나오면 안내에 나온 등급으로 주세요.',n:'빨간 안내에 나온 등급을 보세요. 수료증의 등급과 달라요.'}];
-function stvDrill(n){
+function stvTour(){
+  if(!$('info'))staffOpen();page.scrollTop=0;
+  const sec=(t,find,...xs)=>[{k:'scroll',t:stvSec(t),x:find},...xs.map(x=>({k:'show',t:stvSec(t),x}))];
+  stvRun([
+   {k:'say',x:'반가워요! 저는 조교 로봇 <b>비오</b>예요. 부스에서 할 일을 알려 드릴게요.'},
+   {k:'say',x:'할 일은 세 가지예요. <b>접수</b>, 막힌 참가자 <b>돕기</b>, <b>경품</b> 주기!'},
+   {k:'say',x:'접수할 때는 QR을 찍고 <b>학번 5자리와 이름</b>을 정확히 쓰게 해 주세요. 1학년은 BASIC, 2학년은 ADVANCED예요.'},
+   {k:'say',x:'처음부터 끝까지 <b>같은 폰</b>으로 하고, 끝나면 수료증 화면을 <b>끄지 말고</b> 가져오라고 말해 주세요.'},
+   {k:'say',x:'이제 스태프 메뉴를 볼까요? 화면은 <b>직접 내리면서</b> 따라와 주세요.'},
+   ...sec('문제 · 정답 · 코드 편집','아래로 내려 <b>문제 · 정답 · 코드 편집</b>을 찾아보세요.','문제나 코드를 고치는 곳이에요. 저장하면 <b>모든 참가자에게 적용</b>되니 꼭 운영진과 상의하고 고쳐요.'),
+   ...sec('축제 스토리','조금 더 내려 <b>축제 스토리 선택</b>을 찾아보세요.','범인과 결말이 통째로 바뀌어요. <b>축제 중에는 누르지 마세요!</b>'),
+   ...sec('깜놀 연출','계속 내려 <b>깜놀 연출 미리보기</b>를 찾아보세요.','무서운 장면을 미리 볼 수 있어요. 무서워하는 참가자에게는 게임 속 <b>⚙️ 설정</b>에서 끌 수 있다고 알려 주세요.'),
+   ...(C.sheet?sec('구글 시트 전체 기록','더 내려 <b>구글 시트 전체 기록</b>을 찾아보세요.','「불러오기」를 누르면 모든 폰의 수료·경품 기록이 나와요. 학번으로 찾을 수도 있어요.','경품을 잘못 줬다면 여기서 <b>지급 취소</b>를 두 번 눌러요. <b>삭제</b>는 수료 기록까지 지워지니 조심하세요.'):[]),
+   ...sec('맵 미리보기','바로 아래 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 정답과 힌트가 같이 보여요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'),
+   ...sec('현장 코드 (실제','조금 더 내려 <b>현장 코드</b> 표를 찾아보세요.','장소에 붙인 코드예요. 종이가 떨어졌다고 하면 여기서 보고 다시 붙여요.','특히 중앙현관 <b>출입카드 코드</b>가 없으면 게임을 끝낼 수 없어요.'),
+   ...sec('BASIC 정답','더 내려 <b>BASIC 정답</b>을 찾아보세요.','막힌 참가자를 도울 때 봐요. <b>정답은 말하지 말고</b> 힌트 버튼을 알려 주세요. ADVANCED 정답은 이 아래에 있어요.'),
+   ...sec('이 기기 초기화','맨 아래까지 내려 <b>이 기기 초기화</b>를 찾아보세요.','이 폰의 게임 진행이 지워져요. <b>참가자 폰에서는 누르지 마세요!</b>'),
+   {k:'say',x:'메뉴는 여기까지예요. 이제 제일 중요한 <b>경품 지급</b>을 연습해요!'}],stvDrill)}
+function stvDrill(){
   stvOff();stvIn();show('page');clearInterval(liveT);
-  const d=STVD[n];if(!d)return stvFin();const [sid,nm,lv,tm,tr]=d.c;
-  app.innerHTML=`<div class="ed stp"><div class="edbar"><button class="ghost" id="stb">← 뒤로가기</button><b>경품 지급 연습 ${n+1} / ${STVD.length}</b></div>
-  <section class="card"><p class="tag">${d.who}</p>
-  <div class="sid"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#c3d6e8"/><circle cx="20" cy="15" r="7" fill="#5b7c9d"/><path d="M6 40q0-15 14-15t14 15z" fill="#5b7c9d"/></svg><div><small>학생증</small><b>${d.id[0]} ${d.id[1]}</b></div></div>
-  <div class="cert"><div class="ci"><p class="cno">연습용 수료증</p><p class="csub" style="margin:2px 0 8px"><b>${lv}</b> 수사 과정</p>
-  <dl class="cdl"><dt>학번</dt><dd>${sid}</dd><dt>이름</dt><dd>${nm}</dd><dt>수사 기록</dt><dd>${tm}</dd><dt>인증</dt><dd><b class="ctier">${tr} 인증</b></dd></dl>
-  <div class="lband ${d.live?'':'off'}"><span id="lb"></span></div><p class="live" id="lt"></p></div></div>
-  ${d.m?`<p class="msg bad" style="margin-top:12px">${d.m}</p>`:''}
-  <h3 style="margin:16px 0 0;font-size:19px">${d.q}</h3><div class="ch">${d.o.map((t,i)=>`<button class="ghost" data-o="${i}" style="color:var(--ink)">${t}</button>`).join('')}</div><div id="sr"></div></section></div>`;
-  page.scrollTop=0;$('stb').onclick=stvEnd;
-  const st0=new Date(Date.now()-(d.live?0:754000)),tk=()=>{const e=$('lt');if(!e)return;const t=(d.live?new Date():st0).toLocaleTimeString('ko-KR');e.textContent='현재 시각 '+t;$('lb').textContent=`★ 실시간 인증 · ${lv} · ${t} ★ 바이옴 연구소 ★ 캡처 화면은 인정되지 않아요 `.repeat(2)};tk();if(d.live)liveT=setInterval(tk,1000);
-  const nx=()=>{const b=$('sn');b.onclick=()=>stvDrill(n+1);b.scrollIntoView({block:'nearest'})},NX=`<button class="go" id="sn">${n+1<STVD.length?'다음 참가자':'연습 마치기'}</button>`;
-  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.o===d.a;
-    if(!ok){$('sr').innerHTML=`<div class="rs no"><b class="bad">다시 볼까요?</b><p>${d.n}</p></div>`;$('sr').scrollIntoView({block:'nearest'});return}
-    app.querySelectorAll('[data-o]').forEach(z=>{z.disabled=true;if(z===b){z.style.borderColor='var(--mint)';z.style.color='var(--mint)'}});
-    if(!d.pin){$('sr').innerHTML=`<div class="rs ok"><b class="ok">정답이에요</b><p>${d.y}</p></div>${NX}`;return nx()}
-    $('sr').innerHTML=`<div class="rs ok"><b class="ok">정답이에요</b><p>${d.y}</p></div><label for="sp">부원 PIN (연습)</label><input id="sp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go" id="sg">경품 지급 확인</button><div class="msg" id="sm2"></div><div id="sq2"></div>`;
-    $('sg').scrollIntoView({block:'nearest'});
-    $('sg').onclick=()=>{const m=$('sm2');if($('sp').value!==SPIN){m.textContent='PIN이 틀렸어요. 스태프 메뉴에 들어올 때 쓴 PIN을 넣어 주세요.';m.className='msg bad';return}
-      m.textContent='';$('sg').disabled=$('sp').disabled=true;$('sq2').innerHTML=`<div class="rs ok"><b class="ok">지급 처리했어요 (연습)</b><p>이 안내가 나온 뒤에 경품을 줘요. ${tr} 경품은 <b>${PRIZE[tr]}</b>예요.</p></div>${NX}`;nx()}})}
-function stvFin(){
-  try{localStorage.setItem(STVK,'1')}catch(e){}
-  app.innerHTML=`<div class="stp"><section class="card" style="border-color:var(--gold)"><p class="tag" style="color:var(--gold)">튜토리얼 완료</p><h2>이제 부스를 맡아도 돼요</h2>
-  <p style="margin-bottom:4px"><b>경품 주는 순서</b></p><ol style="margin:0;padding-left:22px;line-height:1.7"><li>학생증과 수료증의 학번·이름 비교하기</li><li>현재 시각과 아래 띠가 움직이는지 보기</li><li>부원 PIN 넣고 「경품 지급 확인」 누르기</li><li>화면 안내에 나온 등급대로 경품 주기</li></ol>
-  <table style="margin-top:14px"><tbody>${C.tiers.basic.map(t=>t[1]).concat(C.last).filter((t,i,a)=>PRIZE[t]&&a.indexOf(t)===i).map(t=>`<tr><td><b>${t}</b></td><td>${PRIZE[t]}</td></tr>`).join('')}</tbody></table>
-  <p class="mute">경품은 재고에 따라 바뀔 수 있어요.</p>
-  <div class="rs no"><b class="bad">꼭 지켜 주세요</b><p>PIN은 참가자가 보지 못하게 넣어요. 참가자 폰에서 스태프 메뉴를 열었다면 왼쪽 위 로고를 눌러 종료한 뒤 돌려줘요.</p></div>
-  <button class="go" id="se">스태프 메뉴로</button><button class="ghost" id="sa" style="width:100%;margin-top:8px">처음부터 다시 보기</button></section></div>`;
-  page.scrollTop=0;$('se').onclick=stvEnd;$('sa').onclick=()=>{staffOpen();stvTour(0)}}
+  const c={no:'연습',sid:'10991',name:'김연습',lvl:'basic',secs:342,tier:'골드',lim:360,hints:1,site:5,at:Date.now(),bd:[]};
+  app.innerHTML=`<div class="stp"><b class="prac">연습용 화면이에요 · 기록에 남지 않아요</b>${certHTML(c)}
+  <section class="card" id="spn"><p class="tag">스태프 전용 · 경품 지급</p><p class="mute">수료증의 학번·이름을 학생증과 확인한 뒤 PIN을 입력하세요.</p>
+  <input id="sp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="부원 PIN"><button class="go" id="sg">경품 지급 확인</button><div class="msg" id="sm2"></div></section></div>`;
+  page.scrollTop=0;let stop='';
+  const tk=()=>{const e=$('lt');if(!e)return;const t=stop||new Date().toLocaleTimeString('ko-KR');e.textContent='현재 시각 '+t;$('lb').textContent=`★ 실시간 인증 · 연습 · BASIC · ${t} ★ 바이옴 연구소 ★ 캡처 화면은 인정되지 않아요 `.repeat(2)};tk();liveT=setInterval(tk,1000);
+  const band=()=>app.querySelector('.lband'),freeze=v=>()=>{stop=v?new Date().toLocaleTimeString('ko-KR'):'';band().classList.toggle('off',v);tk()};
+  const live=()=>{const a=band().getBoundingClientRect(),b=$('lt').getBoundingClientRect();return {getBoundingClientRect:()=>({left:a.left,right:a.right,top:a.top,bottom:b.bottom,width:a.width,height:b.bottom-a.top})}};
+  const msg=(t,k)=>()=>{const m=$('sm2');m.textContent=t;m.className='msg '+k};
+  stvRun([
+   {k:'say',x:'경품은 스태프 메뉴가 아니라 <b>참가자 폰의 수료증 화면</b>에서 줘요. 지금 참가자가 수료증을 들고 왔어요!'},
+   {k:'scroll',t:()=>app.querySelector('.cdl'),x:'수료증을 내려 <b>학번과 이름</b>을 찾아보세요.'},
+   {k:'show',t:()=>app.querySelector('.cdl'),x:'먼저 학생증과 <b>학번·이름이 같은지</b> 봐요. 다르면 주지 않아요. 본인이 직접 와야 해요.<span class="sid"><span><small>학생증</small>10991 김연습</span></span>'},
+   {k:'scroll',t:live,x:'더 내려 <b>움직이는 띠</b>를 찾아보세요.'},
+   {k:'show',t:live,x:'<b>띠가 움직이고 현재 시각이 흐르면</b> 진짜 수료증이에요.'},
+   {k:'show',t:live,x:'이렇게 <b>멈춰 있으면 캡처</b>예요! 주지 말고, 게임을 한 폰의 첫 화면에서 「내 수료증 보관함」을 열어 달라고 하세요.',on:freeze(true),off:freeze(false)},
+   {k:'scroll',t:()=>$('spn'),x:'확인했으면 더 내려 <b>경품 지급</b> 칸을 찾아보세요.'},
+   {k:'act',t:()=>$('sp'),x:'부원 <b>PIN</b>을 넣어 보세요. 참가자가 보지 못하게 가리고요!',ok:()=>$('sp').value===SPIN,bad:()=>$('sp').value.length>=SPIN.length&&'PIN이 달라요. 스태프 메뉴에 들어올 때 쓴 PIN을 넣어 주세요.'},
+   {k:'act',t:()=>$('sg'),x:'좋아요! 이제 <b>경품 지급 확인</b>을 눌러요.',on:()=>{$('sp').blur();$('sg').onclick=()=>{$('sg').dataset.d=1}},ok:()=>$('sg').dataset.d},
+   {k:'show',t:()=>$('sm2'),x:'이 안내가 나온 <b>다음에</b> 경품을 줘요. 이 참가자는 골드니까 <b>'+PRIZE.골드+'</b>!',on:msg('지급 처리했어요. 시트에 기록됐어요.','ok')},
+   {k:'show',t:()=>$('sm2'),x:'실버는 <b>'+PRIZE.실버+'</b>, 브론즈는 <b>'+PRIZE.브론즈+'</b>예요. 재고에 따라 바뀔 수 있어요.'},
+   {k:'show',t:()=>$('sm2'),x:'이렇게 나오면 <b>이미 받은 사람</b>이에요. 주지 않아요. 경품은 과정마다 한 번이에요.',on:msg('이 학번은 BASIC 과정 경품을 이미 받았어요.','bad')},
+   {k:'show',t:()=>$('sm2'),x:'이렇게 나오면 수료증이 골드여도 <b>안내에 나온 등급</b>(브론즈) 경품을 줘요. 처음 기록만 인정하거든요.',on:msg('지급 처리했어요. 이 학번은 다시 도전한 기록이라, 첫 기록 기준 등급 [브론즈 · 09:10](으)로 경품을 주세요.','bad')},
+   {k:'show',t:()=>brandEl,x:'참가자 폰에서 스태프 메뉴를 열었다면 <b>이 로고를 눌러 종료</b>하고 돌려줘요. 안 그러면 참가자가 메뉴를 볼 수 있어요!'},
+   {k:'say',x:'훈련 끝! 헷갈리면 메뉴 맨 위 <b>스태프 튜토리얼</b>에서 다시 볼 수 있어요. 축제 잘 부탁해요!'}],()=>{stvMark();stvEnd();tutDing()})}
+function stvRun(list,fin){
+  stvOff();stvIn();const o=document.createElement('div');o.id='stv';
+  o.innerHTML=`<div class="rg none"></div>${'<div class="bk"></div>'.repeat(5)}<div class="ar" aria-hidden="true">▼</div><div class="bb" role="dialog" aria-live="polite"><div class="gh">${document.querySelector('#gbub .gbot').outerHTML.replace('class="gbot"','')}<span>조교 로봇 비오</span></div><p></p><small></small></div>`;
+  const sk=document.createElement('button');sk.id='stvk';sk.textContent='튜토리얼 건너뛰기';document.body.append(o,sk);app.style.paddingBottom='70vh';
+  const R=o.querySelector('.rg'),bk=[...o.querySelectorAll('.bk')],bb=o.querySelector('.bb'),ar=o.querySelector('.ar'),tx=bb.querySelector('p'),mo=bb.querySelector('small');
+  const T=STV={i:-1,s:null,t0:0,still:0,y:-1};
+  const put=h=>{tx.innerHTML=h;bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop')};
+  const go=()=>{if(STV!==T)return;if(T.s&&T.s.off)T.s.off();T.i++;const s=T.s=list[T.i];if(!s)return fin();
+    T.t0=Date.now();T.still=0;T.bad='';o.classList.toggle('sc',s.k==='scroll');o.classList.toggle('ac',s.k==='act');o.style.zIndex=s.t&&s.t()===brandEl?'75':'';page.style.overflowY=s.k==='scroll'?'':'hidden';
+    if(s.on)s.on();put(s.x);mo.textContent=s.k==='say'||s.k==='show'?'▼ 화면을 눌러서 계속':'';tutBlip();frame(1)};
+  const tap=()=>{if(T.s&&(T.s.k==='say'||T.s.k==='show')&&Date.now()-T.t0>250)go()};
+  bk.forEach(b=>b.onclick=tap);bb.onclick=tap;
+  sk.onclick=()=>{if(sk.dataset.c){stvMark();return stvEnd()}sk.dataset.c=1;sk.textContent='정말 건너뛸까요?';setTimeout(()=>{delete sk.dataset.c;sk.textContent='튜토리얼 건너뛰기'},3000)};
+  const box=(e,x,y,w,h)=>Object.assign(e.style,{left:x+'px',top:y+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px'});
+  const frame=once=>{if(STV!==T)return;const s=T.s,W=innerWidth,H=innerHeight,tb=topBar(),bw=bb.offsetWidth,bh=bb.offsetHeight,el=s.t&&s.t();
+    if(s.k==='scroll'){
+      const r=el&&el.getBoundingClientRect(),av=H-tb;let up=false,ok=!r;
+      if(r){const tall=r.height>av-20;up=r.top<tb-6&&!(tall&&r.bottom>tb+av*.6);ok=!up&&(r.bottom<=H-8||r.top<=tb+av*.36)}
+      /* 스크롤을 멈춘 뒤에 다음으로 (지나가는 중에는 넘어가지 않음) */
+      if(page.scrollTop!==T.y){T.y=page.scrollTop;T.still=Date.now()}
+      ar.textContent=up?'▲':'▼';const top=up?tb+70:H-bh-84;Object.assign(bb.style,{left:(W-bw)/2+'px',top:top+'px'});bb.classList.remove('up','down');ar.style.top=(up?tb+12:H-66)+'px';
+      if(ok&&Date.now()-T.still>160&&Date.now()-T.t0>250){go();if(!once)requestAnimationFrame(()=>frame());return}}
+    else{
+      const q=el&&el.getBoundingClientRect();
+      if(!q){R.className='rg none';box(bk[0],0,0,W,H);bk.slice(1).forEach(b=>box(b,0,0,0,0));bb.classList.remove('up','down');Object.assign(bb.style,{left:(W-bw)/2+'px',top:Math.max(tb+10,H*.42-bh/2)+'px'})}
+      else{const top0=el===brandEl?2:tb+4,x=Math.max(3,q.left-6),y=Math.max(top0,q.top-6),x2=Math.min(W-3,q.right+6);let y2=Math.min(H-6,q.bottom+6),by,up=false;
+        if(y-bh-14>=tb+6){by=y-bh-14;up=true}else{if(y2+14+bh>H-8)y2=Math.max(y+40,H-bh-24);by=Math.min(y2+14,H-bh-6)}
+        R.className='rg';box(R,x,y,x2-x,y2-y);
+        box(bk[0],0,0,W,y);box(bk[1],0,y2,W,H-y2);box(bk[2],0,y,x,y2-y);box(bk[3],x2,y,W-x2,y2-y);s.k==='act'?box(bk[4],0,0,0,0):box(bk[4],x,y,x2-x,y2-y);
+        const cx=(x+x2)/2,left=Math.max(12,Math.min(W-bw-12,cx-bw/2));Object.assign(bb.style,{left:left+'px',top:by+'px'});bb.classList.toggle('up',up);bb.classList.toggle('down',!up);bb.style.setProperty('--tail',Math.max(16,Math.min(bw-16,cx-left))+'px')}
+      if(s.k==='act'){if(s.ok()){go();if(!once)requestAnimationFrame(()=>frame());return}
+        const b=s.bad&&s.bad()||'';if(b!==T.bad){T.bad=b;put(b||s.x)}}}
+    if(!once)requestAnimationFrame(()=>frame())};
+  go();requestAnimationFrame(()=>frame())}
+/* 직접 스크롤하는 단계에서는 메뉴 버튼이 눌리지 않게 (스크롤만 됨) */
+['click','mousedown'].forEach(n=>document.addEventListener(n,e=>{if(STV&&STV.s&&STV.s.k==='scroll'&&page.contains(e.target)){e.preventDefault();e.stopPropagation()}},true));
 function staffExit(){
   if(SCR==='ed'||SCR==='tour')edLeave();
   stvOff();
@@ -1606,16 +1622,16 @@ function staffMenu(){
       if(!r.ok){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
       pm.textContent='최신 설정을 불러오는 중…';await pullOV();if(SCR!=='pin'||!okb.isConnected)return}
     else if(!C.pin||pv!==C.pin){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
-    SPIN=pv;staffOpen();page.scrollTop=0;
+    SPIN=pv;staffOpen();page.scrollTop=0;if(!stvDone())stvTour();   /* 이 기기에서 처음이면 튜토리얼부터 */
   };
 }
 function staffOpen(){
     show('page');SCR='menu';stvOff();clearInterval(liveT);
     app.innerHTML=`<section class="card"><p class="tag">스태프 전용</p><h2>운영 정보</h2><p class="mute" style="margin-bottom:0">왼쪽 위 바이옴 로고를 누르면 스태프 화면을 종료해요.</p></section>
-    <section class="card" ${stvDone()?'':'style="border-color:var(--gold)"'}><p class="tag" ${stvDone()?'':'style="color:var(--gold)"'}>스태프 튜토리얼</p><p class="mute">${stvDone()?'이 기기에서 끝까지 봤어요. 언제든 다시 볼 수 있어요.':'처음이라면 먼저 보세요. 메뉴 설명을 듣고, 연습용 수료증으로 경품 지급까지 해 봐요. 실제 기록에는 남지 않아요.'}</p>
-    <div class="row"><button class="go" id="stv1" style="flex:1 1 45%;width:auto;margin:0">${stvDone()?'다시 보기':'튜토리얼 시작'}</button><button class="ghost" id="stv2" style="flex:1 1 45%">경품 지급 연습만</button></div></section>
+    <section class="card"><p class="tag">스태프 튜토리얼</p><p class="mute">비오가 메뉴와 경품 지급 방법을 알려 줘요. 연습은 실제 기록에 남지 않아요.</p>
+    <div class="row"><button class="ghost" id="stv1" style="flex:1 1 45%;color:var(--ink)">처음부터 보기</button><button class="ghost" id="stv2" style="flex:1 1 45%;color:var(--ink)">경품 지급 연습만</button></div></section>
     <div id="info"></div><button class="ghost" id="back" style="width:100%">스태프 화면 종료</button>`;
-    $('back').onclick=staffAsk;$('stv1').onclick=()=>stvTour(0);$('stv2').onclick=()=>stvDrill(0);
+    $('back').onclick=staffAsk;$('stv1').onclick=stvTour;$('stv2').onclick=stvDrill;
     const rows=SPOTS.filter(s=>C.site[s.id]).map(s=>`<tr><td>${s.room}</td><td class="code">${C.site[s.id]}</td><td>${s.kind==='card'?'출입카드 발급 (필수)':'기록 '+C.siteBonus+'초 단축'}</td></tr>`).join('');
     const ans=lv=>SPOTS.filter(s=>QS[lv][s.id]).map(s=>`<tr><td>${s.room}</td><td>${QS[lv][s.id].map((q,i)=>`<span style="${q.use===false?'opacity:.45':''}">${i+1}) ${q.type==='shape'?q.ans.map(x=>shp(x,16)).join(''):esc(q.type==='mc'?q.ans:q.ans[0])}${q.use===false?' (보관)':''}</span>`).join('<br>')}</td></tr>`).join('');
     $('info').innerHTML=`<section class="card" style="border-color:var(--gold)"><p class="tag" style="color:var(--gold)">🗺️ 맵 미리보기</p><p class="mute">참가자와 똑같은 학교 맵을 돌아다니며, 처음부터 모든 장소의 문제를 열어 볼 수 있어요. 정답과 힌트가 함께 보이고, 같은 장소의 다른 문제로 바꿔 볼 수도 있어요. 수료증·랭킹·시트 기록에는 남지 않아요.</p><div class="row"><button class="go" data-pv="basic">BASIC 미리보기</button><button class="go" data-pv="adv">ADVANCED 미리보기</button></div></section><section class="card"><p class="tag">현장 코드 (실제 장소에 붙일 것)</p><table><thead><tr><th>장소</th><th>코드</th><th>효과</th></tr></thead><tbody>${rows}</tbody></table>
