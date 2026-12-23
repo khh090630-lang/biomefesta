@@ -1513,6 +1513,7 @@ const stvSec=t=>()=>[...app.querySelectorAll('.card')].find(c=>{const g=c.queryS
 const PRIZE={골드:'초코칩 쿠키 + 연필 세트 + 포스트잇',실버:'초코칩 쿠키 또는 감자칩',브론즈:'초코바 한 개'};
 function stvTour(){
   if(!$('info'))staffOpen();page.scrollTop=0;
+  const real=C.sheet&&stvSec('구글 시트 전체 기록')(),rec=real?stvMock(real):[];   /* 튜토리얼 동안만 연습용 표로 바꿈. 끝나면 메뉴를 새로 그려 진짜 표로 돌아감 */
   const sec=(t,find,...xs)=>[{k:'scroll',t:stvSec(t),x:find},...xs.map(x=>({k:'show',t:stvSec(t),x}))];
   stvRun([
    {k:'say',x:'반가워요! 저는 조교 로봇 <b>비오</b>예요. 부스에서 할 일을 알려 드릴게요.'},
@@ -1523,13 +1524,13 @@ function stvTour(){
    ...sec('문제 · 정답 · 코드 편집','아래로 내려 <b>문제 · 정답 · 코드 편집</b>을 찾아보세요.','문제나 코드를 고치는 곳이에요. 저장하면 <b>모든 참가자에게 적용</b>되니 꼭 운영진과 상의하고 고쳐요.'),
    ...sec('축제 스토리','조금 더 내려 <b>축제 스토리 선택</b>을 찾아보세요.','범인과 결말이 통째로 바뀌어요. <b>축제 중에는 누르지 마세요!</b>'),
    ...sec('깜놀 연출','계속 내려 <b>깜놀 연출 미리보기</b>를 찾아보세요.','무서운 장면을 미리 볼 수 있어요. 무서워하는 참가자에게는 게임 속 <b>⚙️ 설정</b>에서 끌 수 있다고 알려 주세요.'),
-   ...(C.sheet?sec('구글 시트 전체 기록','더 내려 <b>구글 시트 전체 기록</b>을 찾아보세요.','「불러오기」를 누르면 모든 폰의 수료·경품 기록이 나와요. 학번으로 찾을 수도 있어요.','경품을 잘못 줬다면 여기서 <b>지급 취소</b>를 두 번 눌러요. <b>삭제</b>는 수료 기록까지 지워지니 조심하세요.'):[]),
-   ...sec('맵 미리보기','바로 아래 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 정답과 힌트가 같이 보여요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'),
+   ...(rec.length?[...sec('구글 시트 전체 기록','더 내려 <b>구글 시트 전체 기록</b>을 찾아보세요.','모든 폰의 수료·경품 기록을 보고 고치는 곳이에요. 지금은 <b>연습용 표</b>로 바꿔 뒀으니 마음껏 눌러 보세요. 실제 기록은 바뀌지 않아요.'),...rec]:[]),
+   ...sec('맵 미리보기','기록은 여기까지! 아래로 내려 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 정답과 힌트가 같이 보여요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'),
    ...sec('현장 코드 (실제','조금 더 내려 <b>현장 코드</b> 표를 찾아보세요.','장소에 붙인 코드예요. 종이가 떨어졌다고 하면 여기서 보고 다시 붙여요.','특히 중앙현관 <b>출입카드 코드</b>가 없으면 게임을 끝낼 수 없어요.'),
    ...sec('BASIC 정답','더 내려 <b>BASIC 정답</b>을 찾아보세요.','막힌 참가자를 도울 때 봐요. <b>정답은 말하지 말고</b> 힌트 버튼을 알려 주세요. ADVANCED 정답은 이 아래에 있어요.'),
    ...sec('이 기기 초기화','맨 아래까지 내려 <b>이 기기 초기화</b>를 찾아보세요.','이 폰의 게임 진행이 지워져요. <b>참가자 폰에서는 누르지 마세요!</b>'),
-   {k:'say',x:'메뉴는 여기까지예요. 이제 제일 중요한 <b>경품 지급</b>을 연습해요!'}],()=>stvDrill(1))}
-function stvDrill(chain){
+   {k:'say',x:'메뉴는 여기까지예요. 이제 제일 중요한 <b>경품 지급</b>을 연습해요!'}],()=>stvDrill())}
+function stvDrill(){
   stvOff();stvIn();show('page');clearInterval(liveT);
   const c={no:'연습',sid:'10991',name:'김연습',lvl:'basic',secs:342,tier:'골드',lim:360,hints:1,site:5,at:Date.now(),bd:[]};
   app.innerHTML=`<div class="stp"><b class="prac">연습용 화면이에요 · 기록에 남지 않아요</b>${certHTML(c)}
@@ -1555,16 +1556,20 @@ function stvDrill(chain){
    {k:'show',t:()=>$('sm2'),x:'이렇게 나오면 <b>이미 받은 사람</b>이에요. 주지 않아요. 경품은 과정마다 한 번이에요.',on:msg('이 학번은 BASIC 과정 경품을 이미 받았어요.','bad')},
    {k:'show',t:()=>$('sm2'),x:'이렇게 나오면 수료증이 골드여도 <b>안내에 나온 등급</b>(브론즈) 경품을 줘요. 처음 기록만 인정하거든요.',on:msg('지급 처리했어요. 이 학번은 다시 도전한 기록이라, 첫 기록 기준 등급 [브론즈 · 09:10](으)로 경품을 주세요.','bad')},
    {k:'show',t:()=>brandEl,x:'참가자 폰에서 스태프 메뉴를 열었다면 <b>이 로고를 눌러 종료</b>하고 돌려줘요. 안 그러면 참가자가 메뉴를 볼 수 있어요!'},
-   chain&&C.sheet?{k:'say',x:'잘했어요! 마지막으로 <b>기록 고치기</b>를 연습해요. 경품을 잘못 줬거나 테스트 기록을 지울 때 써요.'}:STVBYE],chain&&C.sheet?stvRec:stvDoneAll)}
+   STVBYE],stvDoneAll)}
 const STVBYE={k:'say',x:'훈련 끝! 헷갈리면 메뉴 맨 위 <b>스태프 튜토리얼</b>에서 다시 볼 수 있어요. 축제 잘 부탁해요!'};
 const stvDoneAll=()=>{stvMark();stvEnd();tutDing()};
-/* 기록 고치기 연습: 실제 「구글 시트 전체 기록」과 같은 모양의 가짜 표 (서버에 아무것도 보내지 않음) */
+/* 기록 고치기만 따로 연습 */
 function stvRec(){
   stvOff();stvIn();show('page');clearInterval(liveT);
+  app.innerHTML=`<div class="stp"><b class="prac">연습용 화면이에요 · 실제 기록은 바뀌지 않아요</b><section class="card"></section></div>`;page.scrollTop=0;
+  const steps=stvMock(app.querySelector('.card'));
+  stvRun([{k:'say',x:'스태프 메뉴의 <b>구글 시트 전체 기록</b>과 똑같은 연습용 화면이에요. 마음껏 눌러도 실제 기록은 바뀌지 않아요.'},...steps,STVBYE],stvDoneAll)}
+/* 실제 「구글 시트 전체 기록」 칸(sec)을 같은 모양의 가짜 표로 채우고 연습 단계를 돌려줌 (서버에 아무것도 보내지 않음) */
+function stvMock(sec){
   const D=[{s:'10991',n:'김연습',l:'BASIC',t:'05:42',g:'골드',p:1},{s:'20993',n:'박연습',l:'ADVANCED',t:'07:10',g:'실버',p:1},{s:'99999',n:'테스트',l:'BASIC',t:'03:01',g:'골드',p:0}];let on=0,un=0,del=0;
-  app.innerHTML=`<div class="stp"><b class="prac">연습용 화면이에요 · 실제 기록은 바뀌지 않아요</b><section class="card"><p class="tag">구글 시트 전체 기록</p><p class="mute">모든 기기에서 발급·지급된 기록이에요. 지우는 버튼은 두 번 눌러야 실행돼요.</p>
-  <input id="tq" placeholder="학번이나 이름으로 찾기" autocomplete="off" aria-label="기록 검색 (연습)"><button class="go" id="tl">불러오기</button><div class="msg" id="tm"></div><div id="th"></div></section></div>`;
-  page.scrollTop=0;
+  sec.innerHTML=`<p class="tag">구글 시트 전체 기록 <span style="color:var(--gold)">· 연습용</span></p><p class="mute">모든 기기에서 발급·지급된 기록이에요. 지우는 버튼은 두 번 눌러야 실행돼요.</p>
+  <input id="tq" placeholder="학번이나 이름으로 찾기" autocomplete="off" aria-label="기록 검색 (연습)"><button class="go" id="tl">불러오기</button><div class="msg" id="tm"></div><div id="th"></div>`;
   const say=(t,c)=>{$('tm').textContent=t;$('tm').className='msg '+(c||'')},row=k=>()=>app.querySelector(`tr[data-r="${k}"]`),btn=(k,a)=>()=>app.querySelector(`tr[data-r="${k}"] [data-a="${a}"]`);
   const draw=()=>{const q=$('tq').value.trim(),L=D.filter(x=>!q||x.s.includes(q)||x.n.includes(q));
     $('th').innerHTML=`<p class="mute">수료 ${D.length}건 · 경품 지급 ${D.filter(x=>x.p).length}건${q?` · 검색 결과 ${L.length}건`:''}</p><table><thead><tr><th>참가자</th><th>경품</th><th></th></tr></thead><tbody>${L.map(x=>`<tr data-r="${x.s}"><td><b>${x.s}</b> ${x.n}<br><span class="mute" style="font-size:12px">${x.l} · ${x.t} · ${x.g}</span></td><td>${x.p?'<b style="color:var(--coral)">지급</b><br><button class="mini" data-a="un">지급 취소</button>':'-'}</td><td><button class="mini" data-a="del">삭제</button></td></tr>`).join('')}</tbody></table>
@@ -1574,22 +1579,20 @@ function stvRec(){
   $('tl').onclick=()=>{say('불러오는 중…');setTimeout(()=>{if(!$('tl'))return;say('');draw();on=1},350)};$('tq').oninput=()=>{if(on)draw()};
   const arm=(k,a)=>()=>{const b=btn(k,a)();return b&&b.dataset.arm&&'버튼이 <b>한 번 더</b>로 바뀌었죠? 3초 안에 한 번 더 눌러요!'};
   const find=(v,x,f)=>({k:'act',t:()=>$('tq'),x,on:f,off:()=>$('tq').blur(),ok:()=>$('tq').value.trim()===v});
-  stvRun([
-   {k:'say',x:'스태프 메뉴의 <b>구글 시트 전체 기록</b>과 똑같은 연습용 화면이에요. 마음껏 눌러도 실제 기록은 바뀌지 않아요.'},
+  return [
    {k:'act',t:()=>$('tl'),x:'먼저 <b>불러오기</b>를 눌러요.',ok:()=>on},
    find('10991','골드 경품을 실수로 다른 사람에게 줬다고 해 볼게요. 검색칸에 학번 <b>10991</b>을 넣어 보세요.'),
    {k:'scroll',t:row('10991'),x:'조금 내려 <b>김연습</b> 기록을 찾아보세요.'},
    {k:'show',t:row('10991'),x:'빨간 <b>지급</b>은 경품을 이미 줬다는 표시예요. 이게 있으면 다시 줄 수 없어요.'},
    {k:'act',t:btn('10991','un'),x:'경품을 다시 줄 수 있게 <b>지급 취소</b>를 눌러 보세요.',ok:()=>un,bad:arm('10991','un')},
    {k:'show',t:row('10991'),x:'지급 표시가 사라졌어요! <b>수료 기록은 그대로</b>라서 수료증 화면에서 경품을 다시 줄 수 있어요.'},
-   find('99999','이번엔 <b>삭제</b>예요. 부원이 테스트한 기록을 지울 때 써요. 검색칸에 <b>99999</b>를 넣어 보세요.',()=>{$('tq').value='';say('');draw();page.scrollTop=0}),
+   find('99999','이번엔 <b>삭제</b>예요. 부원이 테스트한 기록을 지울 때 써요. 검색칸에 <b>99999</b>를 넣어 보세요.',()=>{$('tq').value='';say('');draw();page.scrollTop+=$('tq').getBoundingClientRect().top-topBar()-150}),
    {k:'scroll',t:row('99999'),x:'조금 내려 <b>테스트</b> 기록을 찾아보세요.'},
    {k:'show',t:row('99999'),x:'지우기 전에 <b>학번과 이름</b>을 꼭 확인해요. 지우면 되돌릴 수 없어요!'},
    {k:'act',t:btn('99999','del'),x:'맞게 찾았으면 <b>삭제</b>를 눌러 보세요.',ok:()=>del,bad:arm('99999','del')},
    {k:'show',t:()=>$('tm'),x:'지워졌어요! 삭제하면 <b>수료 기록과 경품 기록이 모두</b> 사라져요. 경품만 잘못 줬을 때는 삭제 말고 <b>지급 취소</b>를 써요.'},
-   {k:'scroll',t:()=>$('tw'),x:'마지막으로 아래로 내려 <b>시트 전체 삭제</b>를 찾아보세요.'},
-   {k:'show',t:()=>$('tw'),x:'모든 참가자의 기록이 한꺼번에 지워져요. 축제가 끝난 뒤 운영진만 써요. <b>축제 중에는 절대 누르지 마세요!</b>'},
-   STVBYE],stvDoneAll)}
+   {k:'scroll',t:()=>$('tw'),x:'조금 더 내려 <b>시트 전체 삭제</b>를 찾아보세요.'},
+   {k:'show',t:()=>$('tw'),x:'모든 참가자의 기록이 한꺼번에 지워져요. 축제가 끝난 뒤 운영진만 써요. <b>축제 중에는 절대 누르지 마세요!</b>'}]}
 function stvRun(list,fin){
   stvOff();stvIn();const o=document.createElement('div');o.id='stv';
   o.innerHTML=`<div class="rg none"></div>${'<div class="bk"></div>'.repeat(5)}<div class="ar" aria-hidden="true">▼</div><div class="bb" role="dialog" aria-live="polite"><div class="gh">${document.querySelector('#gbub .gbot').outerHTML.replace('class="gbot"','')}<span>조교 로봇 비오</span></div><p></p><small></small></div>`;
