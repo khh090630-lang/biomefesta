@@ -2577,7 +2577,9 @@ function rankingView(){
 /* ===== 상품 주문: 엔딩 뒤 급식실 쪽 자판기에서 고름 → 구글 시트 '주문' 탭 → 스태프 메뉴 '상품 주문'에서 지급 =====
    상품을 바꾸려면 여기와 Code.gs의 ITEMS·GROUPS·TIERS를 같이 고쳐야 함. 사진은 prize 폴더 */
 const GDS={haribo:'하리보',maizzu:'마이쮸',crunky:'크런키',potato:'포테이토 크리스프',jayu:'자유시간',binch:'빈츠',margaret:'마가렛트',custard:'카스타드',choco:'촉촉한 초코칩',mong:'몽쉘',pie:'초코파이',couque:'쿠크다스',hershey:'허쉬 초콜릿칩 쿠키',dna:'DNA 팔찌 만들기',pencil:'친환경 연필 1세트',postit:'과학 포스트잇'};
-const SGR=[['젤리',['haribo','maizzu']],['과자',['crunky','potato','jayu']],['쿠키',['binch','margaret','custard','choco','mong','pie','couque','hershey']]];   // 상품을 늘릴 때는 Code.gs의 ITEMS·GROUPS도 같이. 서버에 아직 없는 상품은 화면에 안 나옴
+const SGR=[['젤리',['haribo','maizzu']],['과자',['crunky','potato','jayu','couque']],['쿠키',['binch','margaret','custard','choco','mong','pie','hershey']]];   // 상품을 늘릴 때는 Code.gs의 ITEMS·GROUPS도 같이. 서버에 아직 없는 상품은 화면에 안 나옴
+/* 어느 칸에 놓을지는 서버(Code.gs의 GROUPS)를 따름. groups를 보내지 않는 옛 서버에서는 쿠크다스가 아직 쿠키 칸 */
+const sgr=(D,mock)=>D.groups?SGR.map(([t],i)=>[t,D.groups[i]||[]]):mock?SGR:SGR.map(([t,a])=>[t,t==='과자'?a.filter(k=>k!=='couque'):t==='쿠키'?[...a.slice(0,-1),'couque','hershey']:a]);
 const SFX={브론즈:[2,[]],실버:[3,['dna']],골드:[3,['dna','pencil','postit']]};
 const gimg=k=>`<img src="prize/${k}.webp" alt="" draggable="false">`,oItems=a=>`<div class="oi">${a.map(k=>`<span>${gimg(k)}${GDS[k]||esc(k)}</span>`).join('')}</div>`;
 const VEND={id:'vend',f:1,x:1300,y:462,room:'급식실 앞 자판기'};
@@ -2595,16 +2597,16 @@ function shopEnd(){delete st.shop;st.phase='clear';keys.clear();joyV.x=joyV.y=0;
 /* 자판기 화면 */
 function vmOpen(c,done,mock,must){   /* mock: 스태프 미리보기용 가짜 서버 (기록에 남지 않음) · must: 맵에서 연 경우 (골라야 수료증으로) */
   const api_=mock||api;  const vm=$('vm'),key=oKey(c);let D=null,pick=[],busy=0,chg=0;keys.clear();joyV.x=joyV.y=0;layoutMode();
-  const close=go=>{vm.hidden=true;vm.innerHTML='';done(go===1)};let fail=0;
+  const close=go=>{vm.hidden=true;vm.innerHTML='';done(go===1)};let fail=0;const G=()=>sgr(D,mock);
   const sign=t=>`<div class="sign"><img src="${LOGO}" alt=""><b>${mock?'자판기 미리보기':'상품 자판기'}</b>${t?`<em class="g${t}">${t}</em>`:''}<button class="x" id="vx" aria-label="자판기 닫기">✕</button></div>`;
   const lcd=(t,bad)=>{const l=$('vl');if(l){l.textContent=t;l.className='lcd'+(bad?' bad':'')}};
   const wait=(t,retry)=>{vm.innerHTML=`<div class="mc">${sign('')}<div class="gl"></div><div class="pn"><div class="lcd${retry?' bad':''}" id="vl" aria-live="polite">${t}</div>${retry?'<button class="go" id="vr">다시 연결</button>':''}${must&&!retry?'':`<button class="ghost" id="vc">${must?'수료증 먼저 보기':'나중에 고르기'}</button>`}</div></div>`;$('vx').onclick=()=>close();if($('vc'))$('vc').onclick=()=>close(1);if(retry)$('vr').onclick=load};
-  const grp=i=>SGR[i][1].filter(k=>D.stock[k]),all=i=>grp(i).every(k=>D.stock[k].so),miss=()=>{for(let i=0;i<SFX[D.tier][0];i++)if(!pick[i]&&!all(i))return i;return -1};
-  const status=()=>{const m=miss(),b=$('vo');if(!b)return;if(fail&&must&&!$('vc')){b.insertAdjacentHTML('afterend','<button class="ghost" id="vc">수료증 먼저 보기</button>');$('vc').onclick=()=>close(1)}b.disabled=busy||m>=0;b.textContent=busy?'주문하는 중…':chg?'이걸로 바꾸기':'주문하기';lcd(m>=0?`${SGR[m][0]}에서 1개를 골라 주세요`:pick.filter(Boolean).map(k=>GDS[k]).join(' + ')+(SFX[D.tier][1].length?' + 기본 상품':''))};
+  const grp=i=>G()[i][1].filter(k=>D.stock[k]),all=i=>grp(i).every(k=>D.stock[k].so),miss=()=>{for(let i=0;i<SFX[D.tier][0];i++)if(!pick[i]&&!all(i))return i;return -1};
+  const status=()=>{const m=miss(),b=$('vo');if(!b)return;if(fail&&must&&!$('vc')){b.insertAdjacentHTML('afterend','<button class="ghost" id="vc">수료증 먼저 보기</button>');$('vc').onclick=()=>close(1)}b.disabled=busy||m>=0;b.textContent=busy?'주문하는 중…':chg?'이걸로 바꾸기':'주문하기';lcd(m>=0?`${G()[m][0]}에서 1개를 골라 주세요`:pick.filter(Boolean).map(k=>GDS[k]).join(' + ')+(SFX[D.tier][1].length?' + 기본 상품':''))};
   const draw=()=>{const [n,fx]=SFX[D.tier],y=(vm.querySelector('.gl')||{}).scrollTop||0;
     const bay=(k,g)=>{const q=D.stock[k],so=q.so,lf=!so&&q.left!=null&&q.left<=5?`<span class="lf">${q.left}개 남음</span>`:'',no=so?'<span class="no">재고 없음</span>':'',b=`<span class="im">${gimg(k)}</span>${lf}${no}<span class="lb">${k==='hershey'?'허쉬 쿠키':GDS[k]}</span>`;
       return g==null?`<div class="bay fx${so?' so':''}">${b}</div>`:`<button class="bay${so?' so':''}" data-k="${k}" data-g="${g}" aria-pressed="${pick[g]===k}" ${so?'disabled aria-label="'+GDS[k]+' 재고 없음"':''}>${b}</button>`};
-    vm.innerHTML=`<div class="mc">${sign(D.tier)}<div class="gl">${SGR.slice(0,n).map(([t],g)=>[t,grp(g)]).map(([t,a],g)=>`<section class="sh"><h3>${g+1}. ${t}<span class="${pick[g]?'ok':''}">${pick[g]?'선택 완료':all(g)?'모두 품절':'1개 선택'}</span></h3><div class="rk" style="grid-template-columns:repeat(${a.length>4?4:a.length},minmax(0,1fr))">${a.map(k=>bay(k,g)).join('')}</div></section>`).join('')}
+    vm.innerHTML=`<div class="mc">${sign(D.tier)}<div class="gl">${G().slice(0,n).map(([t],g)=>[t,grp(g)]).map(([t,a],g)=>`<section class="sh"><h3>${g+1}. ${t}<span class="${pick[g]?'ok':''}">${pick[g]?'선택 완료':all(g)?'모두 품절':'1개 선택'}</span></h3><div class="rk" style="grid-template-columns:repeat(${a.length>4?4:a.length},minmax(0,1fr))">${a.map(k=>bay(k,g)).join('')}</div></section>`).join('')}
     ${fx.length?`<section class="sh"><h3>기본 상품<span class="ok">모두 드려요</span></h3><div class="rk" style="grid-template-columns:repeat(3,minmax(0,1fr))">${fx.map(k=>bay(k)).join('')}</div></section>`:''}
     <p class="note">알레르기가 있으면 받을 때 포장지의 성분을 확인해 주세요.</p></div>
     <div class="pn"><div class="lcd" id="vl" aria-live="polite"></div><button class="go" id="vo">주문하기</button></div></div>`;
@@ -2615,9 +2617,9 @@ function vmOpen(c,done,mock,must){   /* mock: 스태프 미리보기용 가짜 �
     <div class="tk"><h2>${D.paid?'상품을 받았어요':'주문 완료!'}</h2><div class="n">${esc(c.sid)}</div><b>${esc(c.name)} · ${LV[c.lvl]}</b><ul>${o.items.map(k=>`<li>${GDS[k]}</li>`).join('')}</ul>${D.paid?'':'<p><b>3층 바이옴 부스 경품 책상</b>에서 학생증을 보여 주고 받아요.</p>'}</div></div>
     <div class="pn"><button class="go" id="vk" style="margin-top:0">${mock?'미리보기 닫기':'수료증 보기'}</button>${D.paid||o.packed?'':'<button class="ghost" id="vg">다시 고르기</button>'}</div></div>`;
     if(first){o.items.forEach((k,i)=>setTimeout(()=>{if(!vm.hidden)thud()},i*320+400));setTimeout(sndRight,o.items.length*320+400)}
-    $('vx').onclick=$('vk').onclick=()=>close();if($('vg'))$('vg').onclick=()=>{chg=1;pick=SGR.map(g=>o.items.find(k=>g[1].includes(k)));draw()}};
+    $('vx').onclick=$('vk').onclick=()=>close();if($('vg'))$('vg').onclick=()=>{chg=1;pick=G().map(g=>o.items.find(k=>g[1].includes(k)));draw()}};
   const order=async()=>{if(busy||miss()>=0)return;busy=1;status();
-    try{const r=await api_({type:'order',no:c.no,sid:c.sid,lvl:LV[c.lvl],pick:SGR.slice(0,SFX[D.tier][0]).map((g,i)=>pick[i]||'')});busy=0;if(vm.hidden)return;
+    try{const r=await api_({type:'order',no:c.no,sid:c.sid,lvl:LV[c.lvl],pick:G().slice(0,SFX[D.tier][0]).map((g,i)=>pick[i]||'')});busy=0;if(vm.hidden)return;
       if(r.stock)D=r;
       if(r.ok)return ticket(r.order,1);
       if(r.already&&r.order){REC.claims[key]={at:Date.parse(r.paid)||Date.now(),no:c.no};return ticket(r.order,0)}
