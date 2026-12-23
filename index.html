@@ -68,6 +68,7 @@ main.wide{max-width:1320px}.obh{display:flex;align-items:center;justify-content:
 .obd{display:grid;gap:18px;align-items:start}.ocol{min-width:0}.ocol h3{margin:4px 0 0;font-size:16px;display:flex;align-items:center;gap:8px}.ocol h3 b{background:var(--line);border-radius:99px;min-width:28px;padding:1px 8px;text-align:center;box-sizing:border-box}.c1 h3 b{background:var(--gold);color:#241a00}.c2 h3 b{background:#2f9e6a;color:#fff}.ocol>.mute{margin:8px 0 0}.ocol summary h3{display:inline-flex;margin:0}.od.pk{border-color:#2f9e6a}.od .row button{white-space:nowrap;word-break:keep-all}.od.nw .row .ghost{flex:1 1 auto;font-size:13px}.od.nw .row .go{flex:1.6 1 0}.ocol .pdl summary{padding:4px 0 0}#osec>#om:empty{display:none}.od.pd{opacity:.75}
 .rls{display:grid;gap:8px}.rls button{display:flex;align-items:center;gap:11px;width:100%;margin:0;padding:9px 13px;text-align:left;color:var(--ink);min-height:56px}.rls i{font-style:normal;font-size:24px}.rls span{flex:1;min-width:0}.rls b{display:block;font-size:16px}.rls small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);line-height:1.35}.rls em{font-style:normal;font-size:12px;font-weight:800;color:#7fe0ad;white-space:nowrap}
 .cs ol{margin:6px 0 0;padding-left:22px;line-height:1.6;word-break:keep-all}.csq{font-size:18px;font-weight:800;line-height:1.5;margin:4px 0 12px;word-break:keep-all}.cso{display:grid;gap:8px}.land .cso{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.cso button{width:100%;margin:0;color:var(--ink);font-size:15px;line-height:1.4;padding:10px 12px;min-height:48px;word-break:keep-all}.cso .yes{background:#1f7a50;border-color:#1f7a50;color:#fff}.cso .nope{background:#a3222b;border-color:#a3222b;color:#fff}.sid2{display:inline-block;background:#dfeaf5;color:#0b2038;border-radius:8px;padding:1px 9px;font-size:15px}
+.list .pk{outline:2px solid var(--coral);outline-offset:-2px}.list .pk em{color:var(--coral)}.snt{text-align:center}.snt .tag{text-align:left}.snt .tn{font-size:76px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}.snt .tn.w{font-size:44px;line-height:80px}.snt.hot .tn,.snt.end .tn{color:#ff8a8f}.snt .tb{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 10px}.snt .tb i{display:block;height:100%;width:100%;background:var(--gold);border-radius:5px}.snt.hot .tb i{background:#e0454a}.snt .tr{display:grid;grid-template-columns:3fr 2fr;gap:8px}.snt button{margin-top:0;width:100%}
 .snk #nq{font-size:34px;font-weight:900;letter-spacing:8px;text-align:center;min-height:68px}.snk #nq::placeholder{font-size:20px;letter-spacing:0;font-weight:700}.nb{border:2px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;text-align:center}.nb b{display:block;font-size:22px;line-height:1.35}.nb span{display:block;font-size:15px;margin-top:3px}.nb.can{border-color:var(--gold)}.nb.ok{background:#1f7a50;border-color:#1f7a50;color:#fff}.nb.no{background:#a3222b;border-color:#a3222b;color:#fff}.nli{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.nli b{font-size:18px;letter-spacing:1px}.nli small{display:block;color:var(--mute);font-size:12px}.nli .arm{background:var(--coral);color:#fff}
 @media(min-width:760px){.obd{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.board .oq{max-width:360px}}
 .stk summary,.pdl summary{cursor:pointer;font-weight:800;padding:12px 2px 4px;font-size:15px}.stk .si{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.stk .si img{width:44px;height:38px;object-fit:contain;background:#eef6fd;border-radius:7px}.stk .si b{font-size:15px;display:block;line-height:1.25}.stk .si small{color:var(--mute);font-size:12px}.stk .si small.z{color:#ffb3b5}
@@ -1625,7 +1626,7 @@ function stvTour(){
    ...(om?sec('상품 주문','아래로 내려 <b>상품 주문</b>을 찾아보세요.','<b>주문 창 열기</b>를 누르면 참가자가 고른 상품이 떠요. 포장과 지급은 모두 거기서 해요. 메뉴를 다 본 뒤에 연습할 거예요!'):[]),
    ...(om?sec('현미경 간식','조금 더 내려 <b>현미경 간식</b>을 찾아보세요.','도우미가 쓰는 곳이에요. 15초 게임에 성공한 사람의 <b>학번</b>을 넣으면 간식을 이미 받았는지 알려 줘요.'):[]),
    ...sec('문제 · 정답 · 코드 편집','아래로 내려 <b>문제 · 정답 · 코드 편집</b>을 찾아보세요.','문제나 코드를 고치는 곳이에요. 저장하면 <b>모든 참가자에게 적용</b>되니 꼭 운영진과 상의하고 고쳐요.'),
-   ...sec('축제 스토리','조금 더 내려 <b>축제 스토리 선택</b>을 찾아보세요.','범인과 결말이 통째로 바뀌어요. <b>축제 중에는 누르지 마세요!</b>'),
+   ...sec('축제 스토리','조금 더 내려 <b>축제 스토리 선택</b>을 찾아보세요.','범인과 결말이 통째로 바뀌어요. 같은 칸을 3번 눌러야 바뀌지만, <b>축제 중에는 바꾸지 마세요!</b>'),
    ...sec('깜놀 연출','계속 내려 <b>깜놀 연출 미리보기</b>를 찾아보세요.','무서운 장면을 미리 볼 수 있어요. 무서워하는 참가자에게는 게임 속 <b>⚙️ 설정</b>에서 끌 수 있다고 알려 주세요.'),
    ...(rec.length?[...sec('구글 시트 전체 기록','더 내려 <b>구글 시트 전체 기록</b>을 찾아보세요.','모든 폰의 수료·지급 기록을 보고 고치는 곳이에요. 지금은 <b>연습용 표</b>로 바꿔 뒀으니 마음껏 눌러 보세요. 실제 기록은 바뀌지 않아요.'),...rec]:[]),
    ...sec('맵 미리보기','기록은 여기까지! 아래로 내려 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 정답과 힌트가 같이 보여요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'),
@@ -1709,7 +1710,7 @@ function stvMicro(){stvCase('🔬','도우미 · 현미경 담당',['종이로 �
   {k:'say',x:'기다리는 사람과 <b>‘현미경 보는 법’</b> 종이를 같이 봐요. 바쁘면 읽어 보라고 하고, 연습은 한 사람당 <b>30초</b>쯤 해요.'},
   {k:'say',x:'표본과 조명은 맞춰 뒀어요. 참가자는 <b>조동나사와 미동나사만</b> 돌려요.'},
   {w:'게임 준비',q:'다음 도전자를 위해 게임용 현미경의 초점을 흐려 놔야 해요.',o:['렌즈를 표본에 바짝 붙인다','렌즈를 표본에서 조금 멀리 둔다'],a:1,n:'바짝 붙이면 돌리다가 <b>표본이 깨질 수 있어요.</b>',y:'맞아요! 조금 멀리 두고 시작해야 안전해요. 게임은 <b>한 대씩 번갈아</b> 해요.'},
-  {k:'say',x:'눈을 대고 나사를 잡으면 <b>“시작!”</b> 하고 15초를 재요. <b>“5초 남았어요!”</b>도 알려 줘요.'},
+  {k:'say',x:'눈을 대고 나사를 잡으면 <b>“시작!”</b> 하면서 사이트의 <b>15초 시작</b>을 눌러요. 5초 남으면 <b>삑 소리</b>가 나요.'},
   {w:'게임 중',q:'렌즈가 표본에 닿을 것 같아요!',o:['시간이 남았으니 그냥 둔다','멈추게 하고 반대로 돌린다'],a:1,n:'닿으면 렌즈와 표본이 <b>상해요.</b>',y:'좋아요! 표본 유리가 깨졌다면 아무도 만지지 않게 하고 <b>선생님께</b> 알려요.'},
   {w:'“그만!”',q:'바로 들여다보니 윤곽이 또렷하게 보여요.',o:['성공','실패'],a:0,n:'<b>윤곽이 또렷하면</b> 성공이에요.',y:'성공이에요! 실패한 사람도 <b>초점을 맞춰 주고</b> 보고 가게 해요. 이제 간식을 줘 볼까요?'}],stvSnack)}
 /* 현미경 간식 화면 연습 (가짜 서버) */
@@ -1721,7 +1722,10 @@ function stvSnack(){
     if(f)return {ok:false,already:true,at:f.at};const at=new Date().toISOString();K.push({sid:p.sid,lvl:SNK,at});return {ok:true,at}});
   const nr=()=>$('nr'),has=v=>K.some(x=>x.sid===v),un=()=>app.querySelector('[data-n="10991"]')||$('nl');
   stvRun([
-   {k:'say',x:'스태프 메뉴의 <b>현미경 간식</b>과 똑같은 연습용 화면이에요. 성공한 사람이 간식을 이미 받았는지 여기서 확인해요.<span class="sid"><span><small>학생증</small>10991 김연습</span></span>'},
+   {k:'say',x:'스태프 메뉴의 <b>현미경 간식</b>과 똑같은 연습용 화면이에요. 15초를 재고, 간식을 이미 받았는지도 여기서 확인해요.<span class="sid"><span><small>학생증</small>10991 김연습</span></span>'},
+   {k:'act',t:()=>$('nt'),x:'먼저 시간을 재 볼게요. <b>15초 시작</b>을 눌러 보세요.',ok:()=>$('nt').dataset.s!=='idle'},
+   {k:'act',t:()=>$('nt'),x:'5초 남으면 1초마다 삑, 끝나면 <b>삐―</b> 하고 울려요. 참가자가 먼저 맞췄다고 하면 <b>멈추기</b>를 눌러요.',ok:()=>$('nt').dataset.s==='end'},
+   {k:'act',t:()=>$('nt'),x:'들여다보니 윤곽이 또렷해요! <b>성공 · 학번 넣기</b>를 눌러 보세요.',ok:()=>$('nt').dataset.s==='idle'},
    {k:'act',t:()=>$('nq'),x:'성공한 사람의 학번 <b>10991</b>을 넣어 보세요.',ok:()=>$('nq').value==='10991'&&!!$('ng'),bad:()=>$('nq').value.length===5&&$('nq').value!=='10991'&&'학번이 달라요. <b>10991</b>을 넣어 보세요.'},
    {k:'show',t:nr,x:'<b>받을 수 있어요</b>! 아직 간식을 안 받은 사람이에요.'},
    {k:'act',t:nr,x:'<b>간식 지급</b>을 눌러 보세요.',ok:()=>has('10991')&&!!$('nn')},
@@ -1854,21 +1858,27 @@ function staffOpen(){
     <section class="card"><p class="tag">ADVANCED 정답</p><table><tbody>${ans('adv')}</tbody></table><p class="mute">해독 (${STORY.name}): ${FRAGS.map(s=>s.frag).join(' ')} → mRNA ${storyMRNA().join(' ')} → 암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → ${C.code} (${(SUSPECTS.find(p=>p.k===C.code)||{}).ko||''})</p></section>
     <section class="card"><p class="tag">수료증 · 상품 지급 기록 (이 기기)</p><div id="lrec"></div></section>
     <section class="card"><p class="tag">이 기기 초기화</p><p class="mute">부스 공용 기기에서 다음 사람이 시작할 때 누르세요. 진행 상황만 지워지고, 수료증과 상품 지급 기록은 남아요.</p><button class="go" id="wipe">기기 초기화</button></section>`;
-    $('wipe').onclick=()=>{st=blank();save();render()};
+    twoTap($('wipe'),()=>{st=blank();save();render()});
     localRec();
     if(C.sheet)sheetRec();
     const osec=document.createElement('section');osec.className='card';osec.id='osec';
     const es=document.createElement('section');es.className='card';
     es.innerHTML=`<p class="tag">문제 · 정답 · 코드 편집</p><p class="mute">${C.sheet?'고친 내용은 구글 시트에 저장되고, 참가자 폰에는 다음에 사이트를 열 때 적용돼요.':'시트가 연결되지 않아서 고친 내용은 이 기기에만 적용돼요.'}</p><button class="go" id="edq">편집 열기</button>`;
     const so=document.createElement('section');so.className='card';const spin2=SPIN;
-    so.innerHTML=`<p class="tag">축제 스토리 선택</p><p class="mute">지도·문제·순서는 같고 도입 글, 용의자, 장면, 노트 조각, 범인, 결말이 바뀌어요. ${C.sheet?'시트에 저장되어 참가자 폰에는 다음에 사이트를 열 때 적용돼요.':'시트가 연결되지 않아서 이 기기에만 적용돼요.'} 진행 중인 참가자가 없을 때 바꾸세요.</p>
+    so.innerHTML=`<p class="tag">축제 스토리 선택</p><p class="mute">지도·문제·순서는 같고 도입 글, 용의자, 장면, 노트 조각, 범인, 결말이 바뀌어요. ${C.sheet?'시트에 저장되어 참가자 폰에는 다음에 사이트를 열 때 적용돼요.':'시트가 연결되지 않아서 이 기기에만 적용돼요.'} 진행 중인 참가자가 없을 때 바꾸세요. 같은 칸을 <b>3번</b> 눌러야 바뀌어요.</p>
     <div class="list">${Object.entries(STORIES).map(([k,v])=>`<div style="cursor:pointer" data-st="${k}"><span><b>${v.name}</b><br><span class="mute" style="font-size:13px">범인 ${v.code} · ${v.sus.map(p=>p.ko).join(', ')}</span></span><em>${STORY===v?'사용 중':'선택'}</em></div>`).join('')}</div><div class="msg" id="stm"></div>`;
-    so.querySelectorAll('[data-st]').forEach(el=>el.onclick=async()=>{const k=el.dataset.st;if(STORIES[k]===STORY)return;
+    /* 스크롤하다 스쳐도 바뀌지 않게 같은 칸을 3번 눌러야 바뀜 (3초 쉬면 처음부터) */
+    let tk='',tn=0,tt=0,ta=0,sv=0;const tm=()=>so.querySelectorAll('[data-st]').forEach(e=>{const on=e.dataset.st===tk&&tn>0;e.classList.toggle('pk',on);e.querySelector('em').textContent=STORIES[e.dataset.st]===STORY?'사용 중':on?`${3-tn}번 더`:'선택'});
+    so.querySelectorAll('[data-st]').forEach(el=>el.onclick=async()=>{const k=el.dataset.st;if(sv||Date.now()-ta<200)return;ta=Date.now();clearTimeout(tt);
+      if(STORIES[k]===STORY){tn=0;tm();return}
+      tn=k===tk&&tn?tn+1:1;tk=k;if(tn<3){tm();tt=setTimeout(()=>{tn=0;tm()},3000);return}
+      tn=0;tm();sv=1;try{await setStory(k)}finally{sv=0}});
+    const setStory=async k=>{
       const next=Object.assign({},OV,{story:k}),m=$('stm');
       if(C.sheet){m.textContent='시트에 저장하는 중…';m.className='msg';
         try{const r=await api({type:'setConfig',pin:spin2,config:next});if(!r.ok){m.textContent=r.badPin?'시트 PIN이 달라요.':r.error==='unknown type'?'앱스 스크립트가 옛 버전이에요. 새 Code.gs를 붙여 넣고 배포 관리 → 수정 → 새 버전으로 다시 배포하세요.':'저장하지 못했어요: '+(r.error||'');m.className='msg bad';return}}
         catch(e){m.textContent='인터넷 연결을 확인해 주세요. 저장되지 않았어요.';m.className='msg bad';return}}
-      applyOV(next);try{localStorage.setItem(CK,JSON.stringify(OV))}catch(e){}if(SCR==='menu'){const y=page.scrollTop;staffOpen();page.scrollTop=y}});
+      applyOV(next);try{localStorage.setItem(CK,JSON.stringify(OV))}catch(e){}if(SCR==='menu'){const y=page.scrollTop;staffOpen();page.scrollTop=y}};
     const sp=document.createElement('section');sp.className='card';
     sp.innerHTML=`<p class="tag">깜놀 연출 미리보기</p><p class="mute">참가자 기록에는 영향이 없어요. 소리가 나니 볼륨을 확인하세요.</p>
     <div class="row" style="flex-wrap:wrap;gap:8px">${[['final','최종 현장 범인'],['ghost','보건실 얼굴'],['portrait','미술실 초상화'],['hands','CCTV 손바닥'],['drip','오답 피']].map(([k,l])=>`<button class="ghost" data-sc="${k}" style="flex:1 1 40%">${l}</button>`).join('')}</div>`;
@@ -1885,7 +1895,7 @@ function staffOpen(){
     $('info').prepend(so);
     $('info').prepend(es);$('edq').onclick=edOpen;
     if(C.sheet){
-      const ns=document.createElement('section');ns.className='card';ns.innerHTML='<p class="tag">🔬 현미경 간식</p><p class="mute">15초 게임에 성공한 사람의 학번을 넣고 간식을 줘요. 이미 받은 학번은 바로 알려 줘요.</p><button class="go" id="nso" style="margin-top:0">현미경 간식 열기</button>';
+      const ns=document.createElement('section');ns.className='card';ns.innerHTML='<p class="tag">🔬 현미경 간식</p><p class="mute">여기서 15초를 재고, 성공한 사람의 학번을 넣어 간식을 줘요. 이미 받은 학번은 바로 알려 줘요.</p><button class="go" id="nso" style="margin-top:0">현미경 간식 열기</button>';
       $('info').prepend(ns);$('nso').onclick=()=>snackOpen();
       $('info').prepend(osec);const pn=SPIN;ordersUI(osec,p=>api({...p,pin:pn}))}
 }
@@ -2663,10 +2673,29 @@ function boardOpen(){
   const pn=SPIN;ordersUI($('osec'),p=>api({...p,pin:pn}),{board:1})}
 /* 현미경 간식: 한 학번에 한 번. 시트의 '경품지급' 탭에 과정 칸을 '현미경'으로 적어 기존 지급 기능을 그대로 씀 (Code.gs를 바꾸지 않아도 됨).
    서버가 한 번에 하나씩 처리하므로 두 폰에서 동시에 눌러도 한 번만 지급. 주소 끝에 #snack을 붙이면 PIN 입력 뒤 바로 열림 */
-const SNK='현미경';
+const SNK='현미경',SNT=15;
+/* 15초 게임 타이머. 소리는 시작할 때 한꺼번에 예약하고(화면이 느려져도 정확), 게임 소리를 꺼 둔 폰에서도 나게 따로 연결 */
+function snkTimer(el,ok){
+  let end=0,iv=0,out=null,at=0,last=0;el.dataset.s='idle';
+  const quiet=()=>{clearInterval(iv);if(out){const o=out;out=null;try{o.gain.value=0;o.disconnect()}catch(e){}}};
+  const ui=(c,n,w,bar,btn)=>{el.className='card snt '+c;el.innerHTML=`<p class="tag">⏱ ${SNT}초 게임</p><div class="tn ${w?'w':''}" role="timer">${n}</div><div class="tb"><i style="width:${bar}%"></i></div>${btn}`};
+  const idle=()=>{quiet();el.dataset.s='idle';ui('',SNT,0,100,`<button class="go" id="tgo">${SNT}초 시작</button>`);$('tgo').onclick=start};
+  const stop=left=>{quiet();el.dataset.s='end';ui(left?'':'end',left?`${left.toFixed(1)}초 남김`:'그만!',1,left/SNT*100,'<div class="tr"><button class="go" id="tok">성공 · 학번 넣기</button><button class="ghost" id="tno">실패 · 다음</button></div>');
+    at=Date.now();const g=f=>()=>{if(Date.now()-at<500)return;idle();f&&f()};$('tok').onclick=g(ok);$('tno').onclick=g()};
+  const start=()=>{const ac=sndInit();at=Date.now();
+    const beep=()=>{if(out||el.dataset.s!=='run')return;const e=(performance.now()-t0)/1000,t=ac.currentTime-e;out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);
+      const b=(q,f,d,ty)=>{if(q>=e-.05)osc(ty||'sine',f,Math.max(t+q,ac.currentTime),d+.05,.6,d,out)};b(0,1047,.35);for(let i=5;i>0;i--)b(SNT-i,i>3?784:988,.16);b(SNT,440,1.1,'square')};
+    const t0=performance.now();end=t0+SNT*1000;last=0;el.dataset.s='run';ui('',SNT,0,100,'<button class="ghost" id="tst">멈추기</button>');
+    $('tst').onclick=()=>{if(Date.now()-at>600)stop(Math.max(.1,(end-performance.now())/1000))};buzzV(80);
+    if(ac){if(ac.state==='running')beep();else ac.resume().then(beep).catch(()=>{})}
+    clearInterval(iv);iv=setInterval(()=>{if(!el.isConnected)return quiet();const l=(end-performance.now())/1000;
+      if(l<=0){const o=out;out=null;stop(0);out=o;buzzV([400,100,400]);return}   /* '그만' 소리는 끝까지 울리게 둠 */
+      const n=Math.ceil(l);el.querySelector('.tn').textContent=n;el.querySelector('.tb i').style.width=l/SNT*100+'%';el.classList.toggle('hot',n<=5);if(n<=5&&n!==last){last=n;buzzV(60)}},50)};
+  idle()}
 function snackOpen(mock){   /* mock: 튜토리얼의 가짜 서버 */
   const api_=mock||api;if(!mock)stvOff();show('page');clearInterval(liveT);SCR=mock?'tour':'board';if(!edHist){try{history.pushState({ed:1},'');edHist=true}catch(e){}}
   app.classList.remove('wide');app.innerHTML=`${mock?'<b class="prac">연습용 화면이에요 · 기록에 남지 않아요</b><span id="obl" hidden></span>':'<div class="obh"><button class="ghost" id="obk">◀ 스태프 메뉴</button><span id="obl" aria-live="off"></span></div>'}
+  <section class="card snt" id="nt"></section>
   <section class="card snk" id="nsec"><p class="tag">🔬 현미경 간식</p><p class="mute" style="margin-bottom:8px">성공한 사람의 <b>학생증 학번</b>을 넣어요. 간식은 한 사람당 한 번이에요.</p>
   <input id="nq" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="학번 5자리" autocomplete="off" aria-label="학번 5자리"><div id="nr" aria-live="polite"></div></section>
   <section class="card"><p class="tag" id="nc">간식 받은 사람</p><div id="nl"></div></section>`;page.scrollTop=0;
@@ -2698,6 +2727,7 @@ function snackOpen(mock){   /* mock: 튜토리얼의 가짜 서버 */
     catch(e){if(!try_.has(v))try_.set(v,Date.now());bad=off}
     busy=0;if(sec.isConnected){nq.disabled=false;draw()}};
   nq.oninput=()=>{nq.value=nq.value.replace(/\D/g,'').slice(0,5);done=bad='';draw();if(nq.value.length===5)nq.blur()};
+  snkTimer($('nt'),()=>{done=bad='';nq.value='';draw();nq.focus();if(!mock)sec.scrollIntoView({block:'start'})});
   draw();load();const t=setInterval(()=>{if(!sec.isConnected)return clearInterval(t);load()},8000)}
 function certHTML(c){
   const d=new Date(c.at),key=c.sid+'|'+c.lvl,cl=REC.claims[key];
