@@ -2510,8 +2510,8 @@ function rankingView(){
 }
 /* ===== 상품 주문: 엔딩 뒤 급식실 쪽 자판기에서 고름 → 구글 시트 '주문' 탭 → 스태프 메뉴 '상품 주문'에서 지급 =====
    상품을 바꾸려면 여기와 Code.gs의 ITEMS·GROUPS·TIERS를 같이 고쳐야 함. 사진은 prize 폴더 */
-const GDS={haribo:'하리보',maizzu:'마이쮸',crunky:'크런키',potato:'포테이토 크리스프',jayu:'자유시간',binch:'빈츠',margaret:'마가렛트',custard:'카스타드',choco:'촉촉한 초코칩',mong:'몽쉘',couque:'쿠크다스',hershey:'허쉬 초콜릿칩 쿠키',dna:'DNA 팔찌 만들기',pencil:'친환경 연필 1세트',postit:'과학 포스트잇'};
-const SGR=[['젤리',['haribo','maizzu']],['과자',['crunky','potato','jayu']],['쿠키',['binch','margaret','custard','choco','mong','couque','hershey']]];
+const GDS={haribo:'하리보',maizzu:'마이쮸',crunky:'크런키',potato:'포테이토 크리스프',jayu:'자유시간',binch:'빈츠',margaret:'마가렛트',custard:'카스타드',choco:'촉촉한 초코칩',mong:'몽쉘',pie:'초코파이',couque:'쿠크다스',hershey:'허쉬 초콜릿칩 쿠키',dna:'DNA 팔찌 만들기',pencil:'친환경 연필 1세트',postit:'과학 포스트잇'};
+const SGR=[['젤리',['haribo','maizzu']],['과자',['crunky','potato','jayu']],['쿠키',['binch','margaret','custard','choco','mong','pie','couque','hershey']]];   // 상품을 늘릴 때는 Code.gs의 ITEMS·GROUPS도 같이. 서버에 아직 없는 상품은 화면에 안 나옴
 const SFX={브론즈:[2,[]],실버:[3,['dna']],골드:[3,['dna','pencil','postit']]};
 const gimg=k=>`<img src="prize/${k}.webp" alt="" draggable="false">`,oItems=a=>`<div class="oi">${a.map(k=>`<span>${gimg(k)}${GDS[k]||esc(k)}</span>`).join('')}</div>`;
 const VEND={id:'vend',f:1,x:1300,y:462,room:'급식실 앞 자판기'};
@@ -2531,12 +2531,12 @@ function vmOpen(c,done,mock){   /* mock: 스태프 미리보기용 가짜 서버
   const sign=t=>`<div class="sign"><img src="${LOGO}" alt=""><b>${mock?'자판기 미리보기':'상품 자판기'}</b>${t?`<em class="g${t}">${t}</em>`:''}<button class="x" id="vx" aria-label="자판기 닫기">✕</button></div>`;
   const lcd=(t,bad)=>{const l=$('vl');if(l){l.textContent=t;l.className='lcd'+(bad?' bad':'')}};
   const wait=(t,retry)=>{vm.innerHTML=`<div class="mc">${sign('')}<div class="gl"></div><div class="pn"><div class="lcd${retry?' bad':''}" id="vl" aria-live="polite">${t}</div>${retry?'<button class="go" id="vr">다시 연결</button>':''}<button class="ghost" id="vc">나중에 고르기</button></div></div>`;$('vx').onclick=$('vc').onclick=close;if(retry)$('vr').onclick=load};
-  const all=i=>SGR[i][1].every(k=>D.stock[k].so),miss=()=>{for(let i=0;i<SFX[D.tier][0];i++)if(!pick[i]&&!all(i))return i;return -1};
+  const grp=i=>SGR[i][1].filter(k=>D.stock[k]),all=i=>grp(i).every(k=>D.stock[k].so),miss=()=>{for(let i=0;i<SFX[D.tier][0];i++)if(!pick[i]&&!all(i))return i;return -1};
   const status=()=>{const m=miss(),b=$('vo');if(!b)return;b.disabled=busy||m>=0;b.textContent=busy?'주문하는 중…':chg?'이걸로 바꾸기':'주문하기';lcd(m>=0?`${SGR[m][0]}에서 1개를 골라 주세요`:pick.filter(Boolean).map(k=>GDS[k]).join(' + ')+(SFX[D.tier][1].length?' + 기본 상품':''))};
   const draw=()=>{const [n,fx]=SFX[D.tier],y=(vm.querySelector('.gl')||{}).scrollTop||0;
     const bay=(k,g)=>{const q=D.stock[k],so=q.so,lf=!so&&q.left!=null&&q.left<=5?`<span class="lf">${q.left}개 남음</span>`:'',no=so?'<span class="no">재고 없음</span>':'',b=`<span class="im">${gimg(k)}</span>${lf}${no}<span class="lb">${k==='hershey'?'허쉬 쿠키':GDS[k]}</span>`;
       return g==null?`<div class="bay fx${so?' so':''}">${b}</div>`:`<button class="bay${so?' so':''}" data-k="${k}" data-g="${g}" aria-pressed="${pick[g]===k}" ${so?'disabled aria-label="'+GDS[k]+' 재고 없음"':''}>${b}</button>`};
-    vm.innerHTML=`<div class="mc">${sign(D.tier)}<div class="gl">${SGR.slice(0,n).map(([t,a],g)=>`<section class="sh"><h3>${g+1}. ${t}<span class="${pick[g]?'ok':''}">${pick[g]?'선택 완료':all(g)?'모두 품절':'1개 선택'}</span></h3><div class="rk" style="grid-template-columns:repeat(${a.length>4?4:a.length},minmax(0,1fr))">${a.map(k=>bay(k,g)).join('')}</div></section>`).join('')}
+    vm.innerHTML=`<div class="mc">${sign(D.tier)}<div class="gl">${SGR.slice(0,n).map(([t],g)=>[t,grp(g)]).map(([t,a],g)=>`<section class="sh"><h3>${g+1}. ${t}<span class="${pick[g]?'ok':''}">${pick[g]?'선택 완료':all(g)?'모두 품절':'1개 선택'}</span></h3><div class="rk" style="grid-template-columns:repeat(${a.length>4?4:a.length},minmax(0,1fr))">${a.map(k=>bay(k,g)).join('')}</div></section>`).join('')}
     ${fx.length?`<section class="sh"><h3>기본 상품<span class="ok">모두 드려요</span></h3><div class="rk" style="grid-template-columns:repeat(3,minmax(0,1fr))">${fx.map(k=>bay(k)).join('')}</div></section>`:''}
     <p class="note">알레르기가 있으면 받을 때 포장지의 성분을 확인해 주세요.</p></div>
     <div class="pn"><div class="lcd" id="vl" aria-live="polite"></div><button class="go" id="vo">주문하기</button></div></div>`;
@@ -2623,7 +2623,7 @@ function ordersUI(sec,call,{mock,board}={}){   /* board: 주문 창(포장·지�
   const ed={},lv=k=>D.stock[k].left==null?'':String(D.stock[k].left);let sv=0;
   const sbtn=t=>{const b=q$('.ssv'),n=Object.keys(ed).length;if(!b)return;b.disabled=!!sv||!n;b.textContent=t||(n?`바꾼 ${n}개 한 번에 저장`:'바꾼 개수가 없어요')};
   const stk=()=>{if(!D)return;q$('#os').innerHTML=`<details class="stk" ${stkOpen?'open':''}><summary>재고 관리${(n=>n?` · 품절 ${n}개`:'')(Object.values(D.stock).filter(x=>x.so).length)}</summary><p class="mute" style="margin:0 0 4px"><b>남은 개수</b>를 쭉 적고 맨 아래 버튼으로 한 번에 저장해요. 주문할 때마다 줄고 0개가 되면 저절로 품절돼요. 비워 두면 개수 제한이 없어요.</p>
-    ${Object.keys(GDS).map(k=>{const x=D.stock[k];return `<div class="si" data-s="${k}">${gimg(k)}<div><b>${GDS[k]}</b><small class="${x.so?'z':''}">${x.so?'재고 없음 · ':''}주문 ${x.used}개</small></div><input type="number" inputmode="numeric" min="0" enterkeyhint="next" placeholder="제한 없음" aria-label="${GDS[k]} 남은 개수" class="${k in ed?'ch':''}" value="${k in ed?ed[k]:lv(k)}"><button class="tg ${x.off?'off':''}" aria-pressed="${x.off}">${x.off?'품절':'판매 중'}</button></div>`}).join('')}<div class="sbar"><button class="go ssv"></button></div></details>`;
+    ${Object.keys(GDS).filter(k=>D.stock[k]).map(k=>{const x=D.stock[k];return `<div class="si" data-s="${k}">${gimg(k)}<div><b>${GDS[k]}</b><small class="${x.so?'z':''}">${x.so?'재고 없음 · ':''}주문 ${x.used}개</small></div><input type="number" inputmode="numeric" min="0" enterkeyhint="next" placeholder="제한 없음" aria-label="${GDS[k]} 남은 개수" class="${k in ed?'ch':''}" value="${k in ed?ed[k]:lv(k)}"><button class="tg ${x.off?'off':''}" aria-pressed="${x.off}">${x.off?'품절':'판매 중'}</button></div>`}).join('')}<div class="sbar"><button class="go ssv"></button></div></details>`;
     q$('.stk').ontoggle=e=>{stkOpen=e.target.open};sbtn();q$('.ssv').onclick=saveAll;
     const ins=[...sec.querySelectorAll('.si input')];
     sec.querySelectorAll('.si').forEach((r,n)=>{const k=r.dataset.s,x=D.stock[k],i=ins[n];r.querySelector('.tg').onclick=e=>act(e.target,{type:'setStock',id:k,off:!x.off},`${GDS[k]}: ${x.off?'다시 판매해요.':'품절로 바꿨어요.'}`);
