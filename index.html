@@ -241,7 +241,7 @@ button.goal{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6);anima
 .rbd{color:var(--gold);font-weight:800}
 #cut{position:fixed;inset:0;z-index:1000;background:#000;cursor:pointer;-webkit-user-select:none;user-select:none}
 #ccv{position:absolute;inset:0;width:100%;height:100%}
-#ctx{position:absolute;left:6%;right:6%;bottom:13%;margin:0;color:#f3f8ff;font-size:clamp(16px,4.4vw,22px);font-weight:700;line-height:1.6;text-align:center;text-shadow:0 2px 6px #000;min-height:3.2em}
+#ctx{position:absolute;left:6%;right:6%;bottom:13%;margin:0;color:#f3f8ff;font-size:clamp(16px,4.4vw,22px);font-weight:700;line-height:1.6;text-align:center;text-shadow:0 2px 6px #000;min-height:3.2em;word-break:keep-all;text-wrap:pretty}
 #cut.bad #ctx{color:#ff9aa2}
 #chint{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:rgba(255,255,255,.4);font-size:12px}
 #cskip{position:absolute;right:14px;top:14px;min-height:38px;font-size:13px;background:rgba(255,255,255,.08);color:#cfe3ff;border:1px solid rgba(255,255,255,.25);padding:0 12px}
@@ -405,6 +405,13 @@ img.cw{display:block;max-width:220px;width:62%;margin:6px auto 10px;border-radiu
 .brand{display:inline-flex;align-items:center;gap:7px}
 #top.qtop{position:relative;z-index:70} /* 튜토리얼 어둠막 위에서도 로고를 누를 수 있게 */
 .brand.quit{cursor:pointer;-webkit-tap-highlight-color:transparent}.brand.quit:active{opacity:.6}.blogo{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(143,214,255,.6)}
+.ihero{display:block;width:100%;height:clamp(96px,25vh,210px);border-radius:18px;margin-bottom:0}
+.istart{margin-top:46px;padding-bottom:22px}.istart h1{text-align:center;word-break:keep-all;text-wrap:balance;margin:4px 0 14px}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}.irow label{display:block;margin-bottom:6px}.istart .msg:empty{display:none}.istart .go{margin-top:16px;min-height:58px;font-size:19px}
+.lvls.sm .lvl{min-height:54px;align-items:center;justify-content:center;padding:8px}.lvls.sm .lvl strong{font-size:18px}
+@media (max-height:640px){.ihero{height:84px}.istart{margin-top:40px;padding:14px 16px 14px}.istart h1{font-size:26px;margin:0 0 8px}.istart .ilogo{width:70px;height:70px;margin-top:-48px}.istart .go{margin-top:12px;min-height:52px}.istart+.ilinks{margin-top:-6px}}
+@media (max-height:480px){.ihero{display:none}.istart{margin-top:34px;padding-top:10px}.istart .ilogo{width:56px;height:56px;margin:-36px auto 2px}.istart h1{font-size:23px;margin-bottom:4px}.irow label{margin-bottom:2px}.irow input{min-height:46px}.istart .go{margin-top:10px;min-height:48px}}
+.ilinks{display:flex;justify-content:center;gap:4px}.ilinks button{flex:1;min-height:44px;padding:0 6px;background:transparent;color:var(--mute);font-size:14px;font-weight:700;margin:0;width:auto}
 .ilogo{display:block;width:96px;height:96px;margin:-62px auto 6px;border-radius:50%;box-shadow:0 0 0 4px #0b2038,0 0 24px rgba(143,214,255,.55);position:relative}
 .tlogo{width:min(34vw,150px);height:auto;border-radius:50%;margin-bottom:8px;box-shadow:0 0 30px rgba(143,214,255,.45);animation:tlogo 2.6s ease forwards}
 @keyframes tlogo{0%{transform:scale(.8);opacity:0}20%{transform:scale(1);opacity:1}}
@@ -1265,7 +1272,7 @@ function show(mode){
 
 function intro(){
   show('page');SCR='';SPIN='';
-  app.innerHTML=`<svg viewBox="0 0 400 210" role="img" aria-label="눈 내리는 학교와 크리스마스 트리" style="display:block;width:100%;height:auto;border-radius:18px;margin-bottom:14px">
+  app.innerHTML=`<svg class="ihero" viewBox="0 0 400 210" preserveAspectRatio="xMidYMax slice" role="img" aria-label="눈 내리는 학교와 크리스마스 트리">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a47"/><stop offset="1" stop-color="#3a6ea5"/></linearGradient></defs>
 <rect width="400" height="210" fill="url(#sky)"/><circle cx="350" cy="34" r="16" fill="#f3f8ff"/><circle cx="356" cy="30" r="14" fill="#1a3d63"/>
 <circle cx="0" cy="0" r="1.0" fill="#fff" opacity=".85"/><circle cx="53" cy="37" r="1.7" fill="#fff" opacity=".85"/><circle cx="106" cy="74" r="2.4" fill="#fff" opacity=".85"/><circle cx="159" cy="111" r="1.0" fill="#fff" opacity=".85"/><circle cx="212" cy="28" r="1.7" fill="#fff" opacity=".85"/><circle cx="265" cy="65" r="2.4" fill="#fff" opacity=".85"/><circle cx="318" cy="102" r="1.0" fill="#fff" opacity=".85"/><circle cx="371" cy="19" r="1.7" fill="#fff" opacity=".85"/><circle cx="24" cy="56" r="2.4" fill="#fff" opacity=".85"/><circle cx="77" cy="93" r="1.0" fill="#fff" opacity=".85"/><circle cx="130" cy="10" r="1.7" fill="#fff" opacity=".85"/><circle cx="183" cy="47" r="2.4" fill="#fff" opacity=".85"/><circle cx="236" cy="84" r="1.0" fill="#fff" opacity=".85"/><circle cx="289" cy="1" r="1.7" fill="#fff" opacity=".85"/><circle cx="342" cy="38" r="2.4" fill="#fff" opacity=".85"/><circle cx="395" cy="75" r="1.0" fill="#fff" opacity=".85"/><circle cx="48" cy="112" r="1.7" fill="#fff" opacity=".85"/><circle cx="101" cy="29" r="2.4" fill="#fff" opacity=".85"/><circle cx="154" cy="66" r="1.0" fill="#fff" opacity=".85"/><circle cx="207" cy="103" r="1.7" fill="#fff" opacity=".85"/><circle cx="260" cy="20" r="2.4" fill="#fff" opacity=".85"/><circle cx="313" cy="57" r="1.0" fill="#fff" opacity=".85"/><circle cx="366" cy="94" r="1.7" fill="#fff" opacity=".85"/><circle cx="19" cy="11" r="2.4" fill="#fff" opacity=".85"/><circle cx="72" cy="48" r="1.0" fill="#fff" opacity=".85"/><circle cx="125" cy="85" r="1.7" fill="#fff" opacity=".85"/><circle cx="178" cy="2" r="2.4" fill="#fff" opacity=".85"/><circle cx="231" cy="39" r="1.0" fill="#fff" opacity=".85"/><circle cx="284" cy="76" r="1.7" fill="#fff" opacity=".85"/><circle cx="337" cy="113" r="2.4" fill="#fff" opacity=".85"/><circle cx="390" cy="30" r="1.0" fill="#fff" opacity=".85"/><circle cx="43" cy="67" r="1.7" fill="#fff" opacity=".85"/><circle cx="96" cy="104" r="2.4" fill="#fff" opacity=".85"/><circle cx="149" cy="21" r="1.0" fill="#fff" opacity=".85"/>
@@ -1282,54 +1289,26 @@ function intro(){
 <path d="M331 82 l3 7 h7 l-6 4 2 7 -6 -4 -6 4 2 -7 -6 -4 h7z" fill="#ffd166"/>
 <rect x="300" y="160" width="14" height="11" fill="#ff5a5f"/><rect x="306" y="160" width="3" height="11" fill="#ffd166"/><rect x="346" y="158" width="15" height="13" fill="#3f8fd6"/><rect x="352" y="158" width="3" height="13" fill="#fff"/></g>
 <g fill="#fff"><circle cx="28" cy="168" r="9"/><circle cx="28" cy="152" r="7"/><rect x="25" y="149" width="6" height="2" fill="#2b1d16"/><path d="M28 154 l6 2 -6 1z" fill="#ff8a3d"/><rect x="21" y="142" width="14" height="4" fill="#c8363b"/><rect x="24" y="133" width="8" height="9" fill="#c8363b"/></g>
-</svg><section class="card" style="margin-top:40px"><img class="ilogo" src="${LOGO}" alt="생명과학 동아리 바이옴 로고">
-  <p class="tag" style="text-align:center">생명과학 동아리 바이옴 · 크리스마스 축제</p>
+</svg><section class="card istart"><img class="ilogo" src="${LOGO}" alt="생명과학 동아리 바이옴 로고">
   <h1>${STORY.title}</h1>
-  <div class="cfile">
-   <div class="cf-h"><span>CASE FILE</span><b>사건 기록 #1224</b></div>
-   <div class="cf-g">
-    <div><i>🕯️</i><small>언제</small><b>12월 24일 밤</b></div>
-    <div><i>📍</i><small>어디서</small><b>3층 화학·생명과학실1</b></div>
-    <div><i>☠️</i><small>사인</small><b>단백질 독소 R-7</b></div>
-   </div>
-   <p class="cf-v">피해자 <b>닥터 K</b> · 마지막 메시지는 <b>DNA 암호</b>로 남겼다</p>
-   <details class="cf-more"><summary>사건 개요 읽기</summary><p>${STORY.lead}</p></details>
+  <div class="irow">
+   <div><label for="sid" class="tag">학번</label><input id="sid" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="10203"></div>
+   <div><label for="nm" class="tag">이름</label><input id="nm" maxlength="10" autocomplete="off" placeholder="김바이"></div>
   </div>
-  <p class="tag" style="margin-top:16px">용의자 4명 · 범인은 이 중 한 명</p>
-  <div class="susg">${SUSPECTS.map((p,i)=>`<div class="sus"><span class="sus-a" style="--h:${[200,330,40,150][i]}">${sil0(i)}<em>?</em></span><b>${p.ko}</b><small>${p.role}</small><p>${p.why}</p></div>`).join('')}</div>
-  <p class="tag" style="margin-top:16px">수사 방법</p>
-  <div class="flow">
-   <div><i>🗺️</i><b>이동</b><small>노란 점선을 따라</small></div>
-   <div><i>🧩</i><b>문제 풀기</b><small>노트 조각 모으기</small></div>
-   <div><i>🪪</i><b>출입카드</b><small>실제 1층 중앙현관</small></div>
-   <div><i>🎯</i><b>범인 지목</b><small>암호 해독</small></div>
-   <div><i>🏅</i><b>수료증</b><small>부스에서 경품</small></div>
-  </div>
-  <p class="tipline">📍 실제 교실 앞에 붙은 <b>현장 코드</b>를 입력하면 기록 <b>−${C.siteBonus}초</b></p>
-  </section>
-  <section class="card">
-  <p class="tag">난이도 선택</p>
-  <div class="lvls">
-   <button class="lvl" data-l="basic" aria-pressed="false"><strong>BASIC</strong><span>통합과학 수준<br>1학년 추천</span></button>
-   <button class="lvl" data-l="adv" aria-pressed="false"><strong>ADVANCED</strong><span>생명과학·물질대사·융합<br>바이옴 산출물 문제<br>2학년 추천</span></button>
-  </div>
-  <div class="row" style="margin-top:16px">
-   <div style="flex:1 1 110px"><label for="sid" class="tag" style="display:block">학번</label><input id="sid" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 10203"></div>
-   <div style="flex:2 1 150px"><label for="nm" class="tag" style="display:block">이름</label><input id="nm" maxlength="10" autocomplete="off" placeholder="예: 김바이"></div>
-  </div>
-  <label class="mute" style="display:flex;gap:10px;align-items:center;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="ns" style="width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#ff5a5f"> 깜놀(점프스케어) 끄기 <span style="font-size:12px">· 갑자기 놀라게 하는 장면만 빠져요</span></label>
-  <div class="msg" id="m"></div>
-  <button class="go" id="go">수사 시작</button>
-  ${!fsReq&&!standalone&&/iPhone|iPod/.test(navigator.userAgent)?'<p class="mute" style="font-size:13px;margin-top:8px">아이폰은 Safari 아래 공유 버튼 → "홈 화면에 추가"로 열면 전체화면으로 즐길 수 있어요.</p>':''}
-  <p class="mute">힌트 +${C.hintPen}초 · 오답 +${C.wrongPen}초 · 기록이 빠를수록 좋은 경품</p>
-  </section>
-  <div class="row"><button class="ghost" id="box">내 수료증 보관함</button><button class="ghost" id="rank">랭킹</button><button class="ghost" id="staff">스태프 메뉴</button></div>`;
+  <div id="lvw" hidden><p class="tag" style="margin:14px 0 6px">과정 고르기</p><div class="lvls sm">
+   <button class="lvl" data-l="basic" aria-pressed="false"><strong>BASIC</strong></button>
+   <button class="lvl" data-l="adv" aria-pressed="false"><strong>ADVANCED</strong></button>
+  </div></div>
+  <div class="msg" id="m" aria-live="polite"></div>
+  <button class="go" id="go">수사 시작</button></section>
+  <div class="ilinks"><button id="box">내 수료증</button><button id="rank">랭킹</button><button id="staff">스태프 메뉴</button></div>`;
   let lvl=st.lvl||'basic';
-  const nm=$('nm'),sid=$('sid');nm.value=st.name||'';sid.value=st.sid||'';$('ns').checked=!!st.noScare;
-  const mark=()=>{const d=sid.value.trim(),h=homeLvl(d);if(h&&lvlLocked(d,lvl))lvl=h;
+  const nm=$('nm'),sid=$('sid');nm.value=st.name||'';sid.value=st.sid||'';
+  /* 1학년은 BASIC, 2학년은 ADVANCED로 자동 선택. 고를 수 있을 때(수료증이 있거나 1·2학년이 아닐 때)만 과정 버튼을 보여 줌 */
+  const mark=()=>{const d=sid.value.trim(),h=homeLvl(d),both=/^\d{5}$/.test(d)&&!['basic','adv'].some(l=>lvlLocked(d,l));if(h&&(lvlLocked(d,lvl)||mark.d!==d))lvl=h;mark.d=d;$('lvw').hidden=!both;
     app.querySelectorAll('.lvl').forEach(b=>{const lk=lvlLocked(d,b.dataset.l);b.setAttribute('aria-pressed',b.dataset.l===lvl);b.classList.toggle('lk',lk);
       let t=b.querySelector('.lkt');if(lk&&!t){t=document.createElement('em');t.className='lkt';b.append(t)}if(t){t.hidden=!lk;t.textContent=`🔒 ${h==='basic'?'BASIC':'ADVANCED'} 수료증을 받으면 열려요`}})};
-  let ckT=0;mark();sid.addEventListener('input',()=>{mark();clearTimeout(ckT);const d=sid.value.trim();if(/^\d{5}$/.test(d))ckT=setTimeout(()=>checkCertRemote(d).then(mark),350)});
+  let ckT=0;mark();nm.addEventListener('input',()=>{$('m').textContent=''});sid.addEventListener('input',()=>{$('m').textContent='';mark();clearTimeout(ckT);const d=sid.value.trim();if(/^\d{5}$/.test(d))ckT=setTimeout(()=>checkCertRemote(d).then(mark),350)});
   if(/^\d{5}$/.test(sid.value.trim()))checkCertRemote(sid.value.trim()).then(mark);
   app.querySelectorAll('.lvl').forEach(b=>b.onclick=async()=>{const d=sid.value.trim();if(lvlLocked(d,b.dataset.l)&&/^\d{5}$/.test(d)){$('m').className='msg';$('m').textContent='수료증 기록을 확인하는 중…';delete CERTOK[d+'|'+homeLvl(d)];await checkCertRemote(d);$('m').textContent=''}if(lvlLocked(d,b.dataset.l)){const m=$('m');m.className='msg bad';m.textContent=`${d[0]}학년은 먼저 ${homeLvl(d)==='basic'?'BASIC':'ADVANCED'}에 도전해요. 수료증을 받으면 다른 과정도 열려요.`;return}lvl=b.dataset.l;$('m').textContent='';mark()});
   $('go').onclick=()=>{
@@ -1337,8 +1316,9 @@ function intro(){
     if(!/^\d{5}$/.test(d)){m.textContent='학번을 숫자 5자리로 입력해 주세요. (예: 10203)';return sid.focus()}
     if(v.length<2){m.textContent='이름을 입력해 주세요.';return nm.focus()}
     mark();if(lvlLocked(d,lvl)){m.textContent='이 과정은 아직 잠겨 있어요.';return}
-    const ns=$('ns').checked;sndInit();goFS();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.noScare=ns;st.ns1=ns?1:0;st.start=Date.now();st.phase='play';save();render();
-    tutBegin();
+    const ns=!!st.noScare;sndInit();goFS();if(document.activeElement)document.activeElement.blur();st=blank();st.sid=d;st.name=v;st.lvl=lvl;st.noScare=ns;st.ns1=ns?1:0;
+    /* 배경 이야기 컷씬 → 튜토리얼. 컷씬이 끝난 뒤에 게임 상태로 바꿔서 도중에 새로고침해도 첫 화면으로 돌아옴 */
+    playCut(openScript(),()=>{st.start=Date.now();st.phase='play';save();render();tutBegin()});
   };
   $('staff').onclick=staffMenu;$('box').onclick=()=>certBox(sid.value.trim());$('rank').onclick=rankingView;
 }
@@ -1547,7 +1527,7 @@ function stvDrill(){
    {k:'show',t:()=>app.querySelector('.cdl'),x:'먼저 학생증과 <b>학번·이름이 같은지</b> 봐요. 다르면 주지 않아요. 본인이 직접 와야 해요.<span class="sid"><span><small>학생증</small>10991 김연습</span></span>'},
    {k:'scroll',t:live,x:'더 내려 <b>움직이는 띠</b>를 찾아보세요.'},
    {k:'show',t:live,x:'<b>띠가 움직이고 현재 시각이 흐르면</b> 진짜 수료증이에요.'},
-   {k:'show',t:live,x:'이렇게 <b>멈춰 있으면 캡처</b>예요! 주지 말고, 게임을 한 폰의 첫 화면에서 「내 수료증 보관함」을 열어 달라고 하세요.',on:freeze(true),off:freeze(false)},
+   {k:'show',t:live,x:'이렇게 <b>멈춰 있으면 캡처</b>예요! 주지 말고, 게임을 한 폰의 첫 화면에서 「내 수료증」을 열어 달라고 하세요.',on:freeze(true),off:freeze(false)},
    {k:'scroll',t:()=>$('spn'),x:'확인했으면 더 내려 <b>경품 지급</b> 칸을 찾아보세요.'},
    {k:'act',t:()=>$('sp'),x:'부원 <b>PIN</b>을 넣어 보세요. 참가자가 보지 못하게 가리고요!',ok:()=>$('sp').value===SPIN,bad:()=>$('sp').value.length>=SPIN.length&&'PIN이 달라요. 스태프 메뉴에 들어올 때 쓴 PIN을 넣어 주세요.'},
    {k:'act',t:()=>$('sg'),x:'좋아요! 이제 <b>경품 지급 확인</b>을 눌러요.',on:()=>{$('sp').blur();$('sg').onclick=()=>{$('sg').dataset.d=1}},ok:()=>$('sg').dataset.d},
@@ -3816,6 +3796,14 @@ const CUTS={
   clue:'닥터 K는 범인의 얼굴을 보지 못했다. 대신 범인의 이름을 DNA 암호로 바꿔 학교 곳곳에 숨겼다.',
   line:'명단에는… 아직 이름이 남아 있어.'}
 };
+/* ===== 시작 컷씬: 장면마다 한두 문장만 ===== */
+const OPEN={
+ grace:['12월 24일 밤. 바이옴 연구소의 불이 꺼졌다.','수석 연구원 닥터 K가 숨진 채 발견됐다. 찻잔에는 단백질 독소 R-7이 남아 있었다.'],
+ dylan:['12월 24일 밤. 크리스마스 파티가 한창일 때, 학교 전체가 정전됐다.','30초 뒤 불이 켜지자 닥터 K가 쓰러져 있었다. 찻잔에는 단백질 독소 R-7이 남아 있었다.'],
+ helen:['10년 전 크리스마스이브. 바이옴 실험실에 불이 나 동아리 부원 헬렌이 사라졌다.','그리고 오늘 밤, 같은 실험실에서 닥터 K가 숨진 채 발견됐다. 찻잔에는 단백질 독소 R-7이 남아 있었다.'],
+ teddy:['축제 전날 밤. 교무실 문에 "나쁜 아이 명단"이 붙었다. 첫 번째 이름은 닥터 K.','그날 밤 닥터 K가 숨진 채 발견됐다. 찻잔에는 단백질 독소 R-7이 남아 있었다.']};
+function openScript(){const id=storyId(),o=OPEN[id]||OPEN.grace,fire=id==='helen';
+  return [{k:'o1',t:o[0],fire},{k:'o2',t:o[1]},{k:'o3',t:'용의자는 네 명. 범인은 이 안에 있다.'},{k:'o4',t:'닥터 K는 범인의 이름을 DNA 암호로 바꾼 뒤, 조각내어 학교 곳곳에 숨겼다.'},{k:'o5',t:'수사관, 조각을 모아 범인의 이름을 밝혀라!'}]}
 let CUT=null;
 function cutScript(id){id=id||(OV&&OV.story)||Object.keys(STORIES).find(k=>STORIES[k]===STORY)||'grace';const S=STORIES[id]||STORIES.grace,c=CUTS[id]||CUTS.grace,who=(S.sus.find(p=>p.k===S.code)||{ko:'범인'}).ko,fr=FRAGS.map(f=>(S.spots[f.id]&&S.spots[f.id].frag)||f.frag);
   return [['key',c.key],['tea',c.tea],['clue',c.clue],['trace','그리고 오늘 밤, 한 수사관이 흩어진 단서를 따라 그 이름에 닿았다.'],['turn',`${who}: "${c.line}"`],['stamp','사건 종결. 닥터 K가 DNA 속에 남긴 이름이 진실을 밝혔다.']].map(([k,t])=>({k,t,look:c.look,fr}))}
@@ -3851,10 +3839,46 @@ function drawCut(g,W,H,sc,t){
   const k=sc.k,s=Math.min(W/340,H*.62/300),cx=W/2,cy=H*.37;
   g.fillStyle='#030407';g.fillRect(0,0,W,H);
   const vg=g.createRadialGradient(cx,cy,10,cx,cy,Math.max(W,H)*.6);
-  const tint={key:'rgba(60,120,190,.30)',tea:'rgba(90,160,90,.22)',clue:'rgba(255,210,140,.22)',trace:'rgba(143,214,255,.18)',turn:'rgba(170,20,30,.35)',stamp:'rgba(0,0,0,0)',bad:'rgba(170,20,30,.30)'}[k]||'rgba(0,0,0,0)';
+  const tint={key:'rgba(60,120,190,.30)',tea:'rgba(90,160,90,.22)',clue:'rgba(255,210,140,.22)',trace:'rgba(143,214,255,.18)',turn:'rgba(170,20,30,.35)',stamp:'rgba(0,0,0,0)',o1:'rgba(60,110,180,.30)',o2:'rgba(200,60,50,.22)',o3:'rgba(120,130,160,.14)',o4:'rgba(143,214,255,.22)',o5:'rgba(255,209,102,.20)',bad:'rgba(170,20,30,.30)'}[k]||'rgba(0,0,0,0)';
   vg.addColorStop(0,tint);vg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=vg;g.fillRect(0,0,W,H);
   g.save();g.translate(cx,cy);g.scale(s,s);
   const fl=Math.random()<.04?.5:1;g.globalAlpha=fl;
+  if(k==='o1'){
+    const off=t>1.5;g.fillStyle='#f3f8ff';g.beginPath();g.arc(130,-130,15,0,7);g.fill();g.fillStyle='#0a1626';g.beginPath();g.arc(137,-135,14,0,7);g.fill();
+    g.fillStyle=off?'#121d2b':'#2a4058';g.fillRect(-120,-60,240,150);g.fillStyle='#dfe9f3';g.fillRect(-128,-68,256,10);
+    for(let r=0;r<3;r++)for(let c=0;c<7;c++){const x=-104+c*31,y=-44+r*36,last=r===0&&c===4,fl=t>1.2+((r*7+c*5)%9)*.09;
+      g.fillStyle=last&&sc.fire?`rgb(255,${110+Math.sin(t*17)*50},40)`:last&&t>2.3?(Math.sin(t*9)>-.3?'#d0303a':'#3a0d12'):fl&&off?'#0b131e':fl&&Math.floor(t*14)%2?'#0b131e':'#ffe9b0';g.fillRect(x,y,20,20)}
+    if(sc.fire)for(let i=0;i<10;i++){const p=(t*.7+i*.1)%1;g.fillStyle=`rgba(255,${150-p*90},50,${.5*(1-p)})`;g.beginPath();g.arc(30+Math.sin(i*4+t*3)*10,-40-p*60,7*(1-p)+2,0,7);g.fill()}
+    g.fillStyle='#0b131e';g.fillRect(-16,56,32,34);g.fillStyle='#e9f1f9';g.beginPath();g.ellipse(0,100,230,18,0,0,7);g.fill();
+    g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<46;i++){const x=((i*73)%360)-180+Math.sin(t+i)*6,y=((i*47+t*(22+i%5*7))%270)-160;g.beginPath();g.arc(x,y,1+i%3*.6,0,7);g.fill()}
+  }
+  if(k==='o2'){
+    g.fillStyle='rgba(255,235,190,.10)';g.beginPath();g.moveTo(-16,-170);g.lineTo(16,-170);g.lineTo(150,80);g.lineTo(-150,80);g.fill();
+    g.fillStyle='#2a1d14';g.beginPath();g.ellipse(0,66,175,30,0,0,7);g.fill();
+    const sp=Math.min(1,t/1.6);g.fillStyle='#7a4d28';g.beginPath();g.ellipse(38,62,18+50*sp,5+9*sp,0,0,7);g.fill();g.fillStyle=`rgba(110,255,130,${.35+.25*Math.sin(t*4)})`;g.beginPath();g.ellipse(52,62,(12+30*sp)*.7,(3+6*sp)*.7,0,0,7);g.fill();
+    g.save();g.translate(-34,34);g.rotate(1.25);g.fillStyle='#f1efe9';g.beginPath();g.moveTo(-34,-24);g.lineTo(34,-24);g.quadraticCurveTo(32,24,0,26);g.quadraticCurveTo(-32,24,-34,-24);g.fill();g.fillStyle='#5a3a20';g.beginPath();g.ellipse(0,-24,33,8,0,0,7);g.fill();g.strokeStyle='#f1efe9';g.lineWidth=6;g.beginPath();g.arc(0,34,11,.2,2.9);g.stroke();g.restore();
+    g.strokeStyle='#c9d6e4';g.lineWidth=3;g.beginPath();g.arc(-118,58,13,0,7);g.arc(-88,60,13,0,7);g.stroke();
+    if(t>1.2){const p=Math.min(1,(t-1.2)/.3);g.globalAlpha=p*fl;g.fillStyle='#ffd166';g.beginPath();g.moveTo(104,14);g.lineTo(130,14);g.lineTo(140,58);g.lineTo(94,58);g.fill();g.fillStyle='#241a00';g.font='900 26px sans-serif';g.textAlign='center';g.fillText('1',117,47);
+      g.save();g.rotate(-.06);g.fillStyle='#ffd166';g.fillRect(-260,-104,520*p,22);g.fillStyle='#241a00';g.font='900 13px sans-serif';g.fillText('수사 중 · DO NOT CROSS · 수사 중 · DO NOT CROSS',0,-88);g.restore();g.textAlign='left'}
+  }
+  if(k==='o3'){
+    const L=['none','bun','hood','long'];SUSPECTS.forEach((p,i)=>{const x=-126+i*84,q=Math.min(1,Math.max(0,t*1.5-i*.7));if(!q)return;g.globalAlpha=q;
+      const lg=g.createLinearGradient(0,-150,0,90);lg.addColorStop(0,`hsla(${[200,330,40,150][i]},60%,60%,.05)`);lg.addColorStop(1,`hsla(${[200,330,40,150][i]},60%,60%,.55)`);g.fillStyle=lg;g.beginPath();g.moveTo(x-10,-150);g.lineTo(x+10,-150);g.lineTo(x+40,76);g.lineTo(x-40,76);g.fill();
+      sil(g,x,14,.72,p.k==='TEDDY'?'bear':L[i],0);g.textAlign='center';g.fillStyle='#ffffff';g.font='800 15px "Gothic A1",sans-serif';g.fillText(p.ko.split(' ')[0],x,100);g.fillStyle='#ffd166';g.font='900 22px sans-serif';g.fillText('?',x,-52)});g.globalAlpha=1;g.textAlign='left';
+  }
+  if(k==='o4'){
+    const sp=Math.min(1,Math.max(0,(t-1.4)/1.6)),A='ACGT';for(let i=0;i<14;i++){const seg=Math.floor(i/3),dx=[-95,70,-70,100,-20][seg]*sp,dy=[-30,-45,35,30,10][seg]*sp,y=-110+i*15+dy,a=i*.55+t*1.5,x1=Math.cos(a)*42+dx,x2=-Math.cos(a)*42+dx;
+      g.strokeStyle='rgba(207,227,255,.45)';g.lineWidth=2;g.beginPath();g.moveTo(x1,y);g.lineTo(x2,y);g.stroke();
+      [[x1,'#8fd6ff',i],[x2,'#ffd166',i+2]].forEach(([x,c,n])=>{g.fillStyle=c;g.shadowColor=c;g.shadowBlur=8;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#0b2038';g.font='900 9px sans-serif';g.textAlign='center';g.fillText(A[(n*7)%4],x,y+3.2)})}
+    g.textAlign='left';
+  }
+  if(k==='o5'){
+    const pz=Math.min(1,t/.6),mx=Math.sin(t*1.1)*26,my=-14+Math.cos(t*.9)*10;g.strokeStyle='rgba(143,214,255,.3)';g.lineWidth=2;for(let i=0;i<7;i++){g.fillStyle=`rgba(143,214,255,${Math.min(.5,Math.max(0,t*1.4-i*.25))})`;const x=-150+i*48,y=74-(i%2)*22;g.beginPath();g.ellipse(x,y,6,10,.9,0,7);g.fill()}
+    g.save();g.translate(mx,my);g.scale(.6+.4*pz,.6+.4*pz);g.strokeStyle='#8a2630';g.lineWidth=17;g.lineCap='round';g.beginPath();g.moveTo(50,50);g.lineTo(98,98);g.stroke();
+    g.fillStyle='rgba(200,230,255,.14)';g.beginPath();g.arc(0,0,64,0,7);g.fill();g.strokeStyle='#ffd166';g.lineWidth=10;g.stroke();
+    g.strokeStyle='#cfe6fa';g.lineWidth=3.2;for(let i=1;i<6;i++){g.beginPath();g.ellipse(0,4,i*7.5,i*9.5,0,Math.PI*(.95+i*.02),Math.PI*(2.15+i*.03));g.stroke()}
+    g.restore();
+  }
   if(k==='key'){
     g.fillStyle='#1d2c3d';g.fillRect(40,-90,110,170);g.strokeStyle='#5d86b3';g.lineWidth=3;g.strokeRect(40,-90,110,170);
     const op=Math.min(1,Math.max(0,(t-1)/1.6));g.save();g.translate(40,-90);g.transform(1-op*.7,0,-op*.15,1,0,0);g.fillStyle='#2a4157';g.fillRect(0,0,110,170);g.fillStyle='#cfe3ff';g.font='bold 15px sans-serif';g.fillText('☣ R-7',30,40);g.restore();
@@ -3969,6 +3993,11 @@ function drawCut(g,W,H,sc,t){
   }
 }
 function cutSound(k){const ac=SND.ac;if(!ac||!SND.on||ac.state!=='running')return;const t=ac.currentTime+.02;
+  if(k==='o1'){noiseHit(t,.10,4,'lowpass',420);impact(t+1.5,.7);osc('sawtooth',52,t+1.5,2.4,.04,2.2)}
+  if(k==='o2'){osc('sine',1500,t+.05,.5,.08,.45);osc('sine',2100,t+.1,.4,.05,.35);impact(t+1.2,.6)}
+  if(k==='o3'){for(let i=0;i<4;i++)impact(t+.05+i*.47,.45)}
+  if(k==='o4'){for(let i=0;i<8;i++)osc('triangle',520+i*70,t+.2+i*.3,.4,.05,.35)}
+  if(k==='o5'){impact(t+.2,.9);[60,63,67].forEach((m,i)=>osc('sine',mf(m),t+.3+i*.15,1.8,.07,1.5))}
   if(k==='key'){noiseHit(t+.8,.25,.08,'highpass',3000);osc('sine',1800,t+.85,.25,.06,.2);noiseHit(t+1.1,.18,1.4,'lowpass',900)}
   if(k==='tea'){osc('sine',1200,t+1.75,.4,.12,.35);osc('sine',820,t+1.8,.6,.08,.5)}
   if(k==='clue'){for(let i=0;i<7;i++)osc('triangle',660+i*60,t+.4+i*.35,.4,.05,.35)}
