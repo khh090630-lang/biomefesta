@@ -36,6 +36,35 @@ button,input,textarea,select{font:inherit}
 .ed .pv{margin-top:10px;padding:12px;border-radius:12px;border:1px dashed var(--line);background:rgba(0,0,0,.15)}
 #qno,#qyes{margin:0;min-height:54px}
 /* 스태프 튜토리얼: 비오 말풍선 · 강조 · 스크롤 안내 (참가자 튜토리얼과 같은 모양) */
+/* ===== 상품 자판기 ===== */
+#vm{position:fixed;inset:0;z-index:900;background:radial-gradient(120% 80% at 50% 0,#1c3f66,#071627);display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)}#vm[hidden]{display:none}
+#vm .mc{width:min(520px,100%);display:flex;flex-direction:column;min-height:0;background:linear-gradient(90deg,#a3222b,#d6404b 12%,#c8363b 88%,#8d1c25);border-radius:22px 22px 14px 14px;border:3px solid #6d141b;box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35);padding:10px 12px 12px;gap:10px}
+#vm .sign{display:flex;align-items:center;gap:10px;color:#fff}#vm .sign img{width:38px;height:38px;border-radius:50%;background:#fff}#vm .sign b{font-family:'Black Han Sans','Gothic A1',sans-serif;font-weight:400;font-size:23px;line-height:1.1;flex:1;min-width:0;white-space:nowrap}
+#vm .sign em{font-style:normal;font-weight:800;font-size:14px;color:#241a00;background:#ffd166;border-radius:99px;padding:5px 12px;white-space:nowrap}#vm .sign em.g실버{background:#d4dbe3}#vm .sign em.g브론즈{background:#e0a878}
+#vm .x{min-height:40px;width:40px;padding:0;margin:0;background:rgba(0,0,0,.25);color:#fff;border-radius:50%;font-size:17px;flex:none}
+#vm .gl{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:4px solid #3b0c11;background:linear-gradient(#f7fcff,#dcebf7);box-shadow:inset 0 0 26px rgba(120,180,230,.55);padding:0 0 8px;color:#0f2a47}
+#vm .sh{padding:9px 8px 0}#vm .sh h3{margin:0 2px 2px;font-size:14px;font-weight:800;color:#0f2a47;display:flex;justify-content:space-between;align-items:center;gap:6px}#vm .sh h3 span{font-size:12px;color:#a3222b;white-space:nowrap}#vm .sh h3 span.ok{color:#1d7a50}
+#vm .rk{display:grid;gap:0 6px}#vm .bay{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;padding:6px 2px 0;margin:0;background:none;color:#0f2a47;border-radius:10px 10px 0 0;font-weight:700}
+#vm .bay .im{height:var(--h,72px);display:flex;align-items:flex-end;justify-content:center;padding:0 4px}#vm .bay img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(20,40,70,.35));transition:transform .18s}
+#vm .bay .lb{margin-top:0;background:#33485f;color:#fff;font-size:12px;line-height:1.2;min-height:33px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 3px;border-top:3px solid #9fb6cc;word-break:keep-all;border-radius:0 0 5px 5px}
+#vm .bay[aria-pressed=true]{background:rgba(255,209,102,.45)}#vm .bay[aria-pressed=true] .lb{background:#ffd166;color:#241a00;border-top-color:#e0a92c;font-weight:800}#vm .bay[aria-pressed=true] img{transform:translateY(-3px) scale(1.06)}
+#vm .bay[aria-pressed=true]::after{content:'✓';position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#1d7a50;color:#fff;font-size:14px;font-weight:900;display:grid;place-items:center}
+#vm .bay.so{opacity:1;cursor:not-allowed}#vm .bay.so img{filter:grayscale(1) brightness(1.1);opacity:.35}#vm .bay.so .lb{background:#8b98a6}#vm .bay .no{position:absolute;left:50%;top:calc(var(--h,72px)*.55);transform:translate(-50%,-50%) rotate(-8deg);background:#c8363b;color:#fff;font-size:12px;font-weight:800;padding:3px 8px;border-radius:5px;white-space:nowrap}
+#vm .bay .lf{position:absolute;left:4px;top:4px;background:#fff;border:1.5px solid #c8363b;color:#c8363b;font-size:11px;font-weight:800;border-radius:6px;padding:0 5px;line-height:17px}
+#vm .bay[aria-pressed=true] .lf{display:none}#vm .bay.fx{cursor:default}#vm .note{margin:8px 10px 0;font-size:12px;color:#40597a;line-height:1.45}
+#vm .pn{flex:none;background:#2a070b;border-radius:12px;padding:10px}#vm .lcd{background:#0d2417;color:#9dffb8;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:700;line-height:1.4;min-height:37px;display:flex;align-items:center;word-break:keep-all}#vm .lcd.bad{color:#ffb3a8}
+#vm .pn .go{margin:8px 0 0;min-height:52px;background:#ffd166;color:#241a00}#vm .pn .go:disabled{background:#6b4a4e;color:#d9c3c5}#vm .pn .ghost{width:100%;margin-top:6px;color:#f1d9db;border-color:#6d2a31;min-height:42px}
+#vm .tray{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;border-radius:12px;border:4px solid #3b0c11;background:linear-gradient(#0c1622 0 60%,#1d2f45)}
+#vm .drop{flex:1;min-height:90px;width:100%;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:4px 8px;padding:10px 14px 0}#vm .drop img{width:calc(33% - 12px);max-width:120px;height:84px;object-fit:contain;object-position:bottom;animation:vmd .55s cubic-bezier(.5,0,.8,.6) backwards}
+@keyframes vmd{0%{transform:translateY(-110vh) rotate(-25deg)}72%{transform:none}84%{transform:translateY(-12px) rotate(4deg)}100%{transform:none}}
+#vm .tk{width:calc(100% - 24px);margin:10px 12px 12px;background:#fffdf3;color:#0f2a47;border-radius:10px;padding:12px 14px;box-sizing:border-box;text-align:center;border-top:3px dashed #c9b98a;overflow-y:auto}#vm .tk h2{margin:0;font-size:24px;color:#a3222b}#vm .tk .n{font-size:30px;font-weight:900;letter-spacing:2px;line-height:1.2}#vm .tk ul{list-style:none;margin:6px 0;padding:6px 0;border:solid #d8cba0;border-width:1px 0;font-size:15px;font-weight:700;line-height:1.5}#vm .tk p{margin:4px 0 0;font-size:14px;line-height:1.5;word-break:keep-all}
+@media(max-height:660px){#vm .tk{padding:8px 12px;margin-top:6px}#vm .tk h2{font-size:20px}#vm .tk .n{font-size:24px}#vm .tk ul{font-size:14px}#vm .tk li{display:inline}#vm .tk li+li::before{content:' · '}#vm .drop{min-height:70px}#vm .drop img{height:58px}}
+.land #vm .mc{width:min(980px,100%);display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr)}.land #vm .sign{grid-column:1/-1}.land #vm .pn{align-self:end}.land #vm .rk{--h:62px}
+/* 주문 목록 (스태프) · 내 주문 (수료증) */
+.oi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.oi span{display:flex;align-items:center;gap:6px;background:#eef6fd;color:#0f2a47;border-radius:9px;padding:4px 10px 4px 5px;font-size:14px;font-weight:800}.oi img{width:38px;height:34px;object-fit:contain}
+.od{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:10px;background:rgba(11,32,56,.45)}.od.nw{border-color:var(--gold)}.od .odh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px}.od .odh b{font-size:23px;letter-spacing:1px}.od .odh small{color:var(--mute);font-size:13px}.od .odh i{font-style:normal;margin-left:auto;font-size:13px;color:var(--mute)}.od .row button{margin:0;min-height:46px}.od .row .go{flex:2 1 0;font-size:16px}.od .row .ghost{flex:1 1 0;padding:0 6px;font-size:14px}.od .arm,.stk .arm{background:var(--coral)!important;color:#fff!important}
+.stk summary,.pdl summary{cursor:pointer;font-weight:800;padding:12px 2px 4px;font-size:15px}.stk .si{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.stk .si img{width:44px;height:38px;object-fit:contain;background:#eef6fd;border-radius:7px}.stk .si b{font-size:15px;display:block;line-height:1.25}.stk .si small{color:var(--mute);font-size:12px}.stk .si small.z{color:#ffb3b5}
+.stk .si .tg{min-height:40px;padding:0 12px;font-size:14px;background:transparent;border:1px solid var(--mint);color:var(--mint);margin:0}.stk .si .tg.off{background:var(--coral);border-color:var(--coral);color:#fff}.stk .sq{grid-column:2/-1;display:flex;gap:6px}.stk .sq input{font-size:16px;font-weight:600;flex:1;min-width:0;min-height:40px;margin:0;padding:0 10px}.stk .sq button{margin:0;min-height:40px}
 #stv{position:fixed;inset:0;z-index:60;pointer-events:none}
 #stv .rg{position:fixed;border-radius:18px;border:2.5px solid #ffd166;box-shadow:0 0 0 200vmax rgba(3,8,16,.66);animation:tring 1.1s ease-in-out infinite}
 #stv .rg.none{width:2px!important;height:2px!important;left:50%!important;top:50%!important;border-color:transparent;animation:none}
@@ -450,6 +479,7 @@ table.rank td,table.rank th{padding:7px 6px}table.rank tr.meRow td{background:rg
 </style>
 <div id="sheet" hidden><div id="sbox" role="dialog" aria-modal="true"></div></div>
 <div id="scare" hidden aria-hidden="true"></div>
+<div id="vm" hidden role="dialog" aria-label="상품 자판기"></div>
 <div id="tov" hidden><div class="tring" id="tring"></div><div class="tblk" id="tb1"></div><div class="tblk" id="tb2"></div><div class="tblk" id="tb3"></div><div class="tblk" id="tb4"></div><div class="tblk" id="tb5"></div></div>
 <div id="gbub" hidden><div class="gh"><svg class="gbot" viewBox="-20 -26 40 46" aria-hidden="true"><circle r="15" fill="rgba(143,214,255,.35)"/><circle r="11" fill="#eaf4ff" stroke="#5a8ac4" stroke-width="1.5"/><rect x="-7.5" y="-5" width="15" height="9" rx="3" fill="#0b2038"/><circle cx="-3.5" cy="-.5" r="1.8" fill="#8fd6ff"/><circle cx="3.5" cy="-.5" r="1.8" fill="#8fd6ff"/><path d="M0 -11V-17" stroke="#5a8ac4" stroke-width="1.2"/><circle cy="-18" r="2.2" fill="#ff5a5f"/><path d="M-8 -8Q0 -20 9 -13L8 -7Z" fill="#c8363b"/><circle cx="9" cy="-13" r="2" fill="#fff"/></svg><b>조교 로봇 비오</b></div><p id="gtx"></p><span id="gmore"></span></div>
 <div id="tcard" hidden><img class="tlogo" alt="바이옴 로고"><small>BIOME INVESTIGATOR TRAINING</small><h1>TUTORIAL</h1><p>바이옴 수사관 훈련 실험실</p><em>출동 전, 기본 조작을 익혀요</em></div>
@@ -1368,8 +1398,8 @@ const when=v=>{const t=new Date(v);if(!v||isNaN(t))return '';const k=new Date(t.
 function localRec(){
   const box=$('lrec');if(!box)return;
   if(!REC.certs.length){box.innerHTML='<p class="mute">아직 발급된 수료증이 없어요.</p>';return}
-  box.innerHTML=`<table><thead><tr><th>참가자</th><th>경품</th><th></th></tr></thead><tbody>${REC.certs.map((c,i)=>[c,i]).reverse().map(([c,i])=>`<tr><td><b>${esc(c.sid)}</b> ${esc(c.name)}<br><span class="mute" style="font-size:12px">${LV[c.lvl]} · ${mmss(c.secs)} · ${c.tier}</span>${when(c.at)?`<br><span style="font-size:12px;color:var(--ink)">🕒 수료 ${when(c.at)}</span>`:''}</td><td>${REC.claims[c.sid+'|'+c.lvl]?'<b style="color:var(--coral)">지급</b>':'-'}</td><td><button class="mini" data-i="${i}">삭제</button></td></tr>`).join('')}</tbody></table>
-  <p class="mute">이 기기에 남은 기록만 지워져요.${C.sheet?' 시트 기록은 위 「구글 시트 전체 기록」에서 지우세요.':' 지우면 이 기기에서 그 학번에게 경품을 다시 줄 수 있게 돼요.'} 버튼은 두 번 눌러야 실행돼요.</p>`;
+  box.innerHTML=`<table><thead><tr><th>참가자</th><th>상품</th><th></th></tr></thead><tbody>${REC.certs.map((c,i)=>[c,i]).reverse().map(([c,i])=>`<tr><td><b>${esc(c.sid)}</b> ${esc(c.name)}<br><span class="mute" style="font-size:12px">${LV[c.lvl]} · ${mmss(c.secs)} · ${c.tier}</span>${when(c.at)?`<br><span style="font-size:12px;color:var(--ink)">🕒 수료 ${when(c.at)}</span>`:''}</td><td>${REC.claims[c.sid+'|'+c.lvl]?'<b style="color:var(--coral)">지급</b>':'-'}</td><td><button class="mini" data-i="${i}">삭제</button></td></tr>`).join('')}</tbody></table>
+  <p class="mute">이 기기에 남은 기록만 지워져요.${C.sheet?' 시트 기록은 위 「구글 시트 전체 기록」에서 지우세요.':' 지우면 이 기기에서 그 학번에게 상품을 다시 줄 수 있게 돼요.'} 버튼은 두 번 눌러야 실행돼요.</p>`;
   box.querySelectorAll('[data-i]').forEach(b=>twoTap(b,()=>{
     const i=+b.dataset.i,c=REC.certs[i];if(!c)return;REC.certs.splice(i,1);
     if(!REC.certs.some(x=>x.sid===c.sid&&x.lvl===c.lvl))delete REC.claims[c.sid+'|'+c.lvl];
@@ -1390,16 +1420,16 @@ function sheetRec(){
     const certs=data.certs.filter(hit),have=new Set(data.certs.map(x=>x.sid+'|'+x.lvl));
     const orphan=data.claims.filter(x=>!have.has(x.sid+'|'+x.lvl)&&hit(x));
     const row=(x,paid,hasCert)=>`<tr><td><b>${esc(x.sid)}</b> ${esc(x.name)}<br><span class="mute" style="font-size:12px">${esc(x.lvl)} · ${hasCert?esc(x.time)+' · '+esc(x.tier):'수료 기록 없음'}</span>${hasCert&&when(x.at)?`<br><span style="font-size:12px;color:var(--ink)">🕒 수료 ${when(x.at)}</span>`:''}</td>
-      <td>${paid?`<b style="color:var(--coral)">지급</b>${when((ck.get(x.sid+'|'+x.lvl)||x).at)?`<br><span class="mute" style="font-size:11px">${when((ck.get(x.sid+'|'+x.lvl)||x).at)}</span>`:''}<br><button class="mini" data-a="unclaim" data-sid="${esc(x.sid)}" data-lvl="${esc(x.lvl)}">지급 취소</button>`:'-'}</td>
+      <td>${paid?`<b style="color:var(--coral)">지급</b>${when((ck.get(x.sid+'|'+x.lvl)||x).at)?`<br><span class="mute" style="font-size:11px">${when((ck.get(x.sid+'|'+x.lvl)||x).at)}</span>`:''}<br><button class="mini" data-a="unclaim" data-sid="${esc(x.sid)}" data-lvl="${esc(x.lvl)}">지급 취소</button>`:`-<br><button class="mini" data-a="claim" data-no="${esc(x.no)}" data-sid="${esc(x.sid)}" data-lvl="${esc(x.lvl)}" data-name="${esc(x.name)}" data-tier="${esc(x.tier)}" data-time="${esc(x.time)}">지급</button>`}</td>
       <td>${hasCert?`<button class="mini" data-a="del" data-no="${esc(x.no)}" data-sid="${esc(x.sid)}" data-lvl="${esc(x.lvl)}">삭제</button>`:''}</td></tr>`;
-    $('sh').innerHTML=`<p class="mute">수료 ${data.certs.length}건 · 경품 지급 ${data.claims.length}건${q?` · 검색 결과 ${certs.length+orphan.length}건`:''}</p>
-    <div style="overflow-x:auto"><table><thead><tr><th>참가자</th><th>경품</th><th></th></tr></thead><tbody>
+    $('sh').innerHTML=`<p class="mute">수료 ${data.certs.length}건 · 상품 지급 ${data.claims.length}건${q?` · 검색 결과 ${certs.length+orphan.length}건`:''}</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>참가자</th><th>상품</th><th></th></tr></thead><tbody>
     ${certs.map(x=>row(x,ck.has(x.sid+'|'+x.lvl),1)).join('')}${orphan.map(x=>row(x,1,0)).join('')}</tbody></table></div>
-    <p class="mute"><b>지급 취소</b>: 경품 기록만 지워서 다시 줄 수 있게 해요. <b>삭제</b>: 그 과정의 수료 기록과 경품 기록을 모두 지워요.</p>
+    <p class="mute"><b>지급</b>: 자판기로 주문하지 못한 참가자에게 직접 줄 때 써요. <b>지급 취소</b>: 지급 기록만 지워서 다시 줄 수 있게 해요. <b>삭제</b>: 그 과정의 수료·주문·지급 기록을 모두 지워요.</p>
     <section class="card" style="margin-top:12px;border-color:var(--coral)"><p class="tag" style="color:var(--coral)">시트 전체 삭제</p>
     <p class="mute">축제가 끝난 뒤 개인정보(학번·이름)를 지울 때 쓰세요. 되돌릴 수 없어요.</p>
     <input id="wq" placeholder="전체삭제 라고 입력" autocomplete="off" aria-label="전체 삭제 확인"><button class="go" id="wall" style="background:var(--coral)">모든 기록 삭제</button></section>`;
-    $('sh').querySelectorAll('[data-a]').forEach(b=>twoTap(b,()=>act(b.dataset.a==='del'?{type:'del',no:b.dataset.no,sid:b.dataset.sid,lvl:b.dataset.lvl}:{type:'unclaim',sid:b.dataset.sid,lvl:b.dataset.lvl},b)));
+    $('sh').querySelectorAll('[data-a]').forEach(b=>twoTap(b,()=>act(b.dataset.a==='claim'?{type:'claim',no:b.dataset.no,sid:b.dataset.sid,lvl:b.dataset.lvl,name:b.dataset.name,tier:b.dataset.tier,time:b.dataset.time}:b.dataset.a==='del'?{type:'del',no:b.dataset.no,sid:b.dataset.sid,lvl:b.dataset.lvl}:{type:'unclaim',sid:b.dataset.sid,lvl:b.dataset.lvl},b)));
     $('wall').onclick=()=>{if($('wq').value.trim()!=='전체삭제'){say('확인 칸에 「전체삭제」를 정확히 입력하세요.','bad');return}act({type:'wipe',confirm:'전체삭제'},$('wall'))};
   };
   const load=async()=>{say('불러오는 중…');
@@ -1409,7 +1439,7 @@ function sheetRec(){
     catch(e){say('인터넷 연결 또는 시트 주소를 확인해 주세요.','bad');return false}};
   const act=async(p,b)=>{b.disabled=true;say('처리하는 중…');
     try{const r=await api({...p,pin});
-      if(r.ok){const m=p.type==='wipe'?'시트의 모든 기록을 지웠어요.':p.type==='unclaim'?`${p.sid} ${p.lvl} 경품 지급을 취소했어요.`:`${p.sid} ${p.lvl} 기록을 지웠어요.`;if(await load())say(m,'ok');return}
+      if(r.ok){const m=p.type==='wipe'?'시트의 모든 기록을 지웠어요.':p.type==='claim'?`${p.sid} ${p.lvl} 지급 처리했어요. (${r.tier||p.tier} 상품)`:p.type==='unclaim'?`${p.sid} ${p.lvl} 상품 지급을 취소했어요.`:`${p.sid} ${p.lvl} 기록을 지웠어요.`;if(await load())say(m,'ok');return}
       say(r.badPin?'시트 PIN이 달라요.':r.error==='unknown type'?'Apps Script가 옛 버전이에요. 새 Code.gs를 붙여 넣고 다시 배포하세요.':'처리하지 못했어요: '+(r.error||'알 수 없음'),'bad')}
     catch(e){say('인터넷 연결을 확인해 주세요.','bad')}
     if(b.isConnected)b.disabled=false};
@@ -1518,7 +1548,7 @@ function edOpen(){menuY=page.scrollTop;if(!edHist){try{history.pushState({ed:1},
 addEventListener('popstate',()=>{if(SCR==='tour'){edHist=false;return stvEnd()}if(SCR!=='ed')return;edHist=false;
   if(edDirty()){try{history.pushState({ed:1},'');edHist=true}catch(e){}}
   edBack()});
-/* ===== 스태프 튜토리얼: 비오 말풍선으로 메뉴 안내 → 경품 지급 연습 (서버·기록에 아무것도 남기지 않음) =====
+/* ===== 스태프 튜토리얼: 비오 말풍선으로 메뉴 안내 → 상품 지급 연습 (서버·기록에 아무것도 남기지 않음) =====
    단계 k: say(설명) · scroll(직접 내려서 찾기) · show(밝혀서 설명) · act(직접 해 보기) */
 const STVK=C.key+'-stv';let STV=null;
 const stvDone=()=>{try{return localStorage.getItem(STVK)==='1'}catch(e){return false}};
@@ -1527,51 +1557,55 @@ const stvOff=()=>{STV=null;for(const k of ['stv','stvk']){const o=$(k);if(o)o.re
 function stvIn(){SCR='tour';if(!edHist){try{history.pushState({ed:1},'');edHist=true}catch(e){}}}
 function stvEnd(){edLeave();staffOpen();page.scrollTop=0}
 const stvSec=t=>()=>[...app.querySelectorAll('.card')].find(c=>{const g=c.querySelector('.tag');return g&&g.textContent.includes(t)});
-const PRIZE={골드:'초코칩 쿠키 + 연필 세트 + 포스트잇',실버:'초코칩 쿠키 또는 감자칩',브론즈:'초코바 한 개'};
 function stvTour(){
   if(!$('info'))staffOpen();page.scrollTop=0;
-  const real=C.sheet&&stvSec('구글 시트 전체 기록')(),rec=real?stvMock(real):[];   /* 튜토리얼 동안만 연습용 표로 바꿈. 끝나면 메뉴를 새로 그려 진짜 표로 돌아감 */
+  const real=C.sheet&&stvSec('구글 시트 전체 기록')(),rec=real?stvMock(real):[],om=C.sheet&&$('osec');if(om){const n=om.cloneNode(false);om.replaceWith(n);ordersUI(n,stvShop().call,1)}   /* 튜토리얼 동안만 연습용 표로 바꿈. 끝나면 메뉴를 새로 그려 진짜 표로 돌아감 */
   const sec=(t,find,...xs)=>[{k:'scroll',t:stvSec(t),x:find},...xs.map(x=>({k:'show',t:stvSec(t),x}))];
   stvRun([
    {k:'say',x:'반가워요! 저는 조교 로봇 <b>비오</b>예요. 부스에서 할 일을 알려 드릴게요.'},
-   {k:'say',x:'할 일은 세 가지예요. <b>접수</b>, 막힌 참가자 <b>돕기</b>, <b>경품</b> 주기!'},
+   {k:'say',x:'할 일은 세 가지예요. <b>접수</b>, 막힌 참가자 <b>돕기</b>, <b>상품</b> 주기!'},
    {k:'say',x:'접수할 때는 QR을 찍고 <b>학번 5자리와 이름</b>을 정확히 쓰게 해 주세요. 1학년은 BASIC, 2학년은 ADVANCED예요.'},
-   {k:'say',x:'처음부터 끝까지 <b>같은 폰</b>으로 하고, 끝나면 수료증 화면을 <b>끄지 말고</b> 가져오라고 말해 주세요.'},
+   {k:'say',x:'처음부터 끝까지 <b>같은 폰</b>으로 하고, 끝나면 게임 속 <b>자판기에서 상품을 고른 뒤</b> 부스로 오라고 말해 주세요.'},
    {k:'say',x:'이제 스태프 메뉴를 볼까요? 화면은 <b>직접 내리면서</b> 따라와 주세요.'},
+   ...(om?sec('상품 주문','아래로 내려 <b>상품 주문</b>을 찾아보세요.','참가자가 자판기에서 고른 상품이 여기에 떠요. 상품을 주고 확인하는 일을 <b>모두 여기서</b> 해요. 메뉴를 다 본 뒤에 연습할 거예요!'):[]),
    ...sec('문제 · 정답 · 코드 편집','아래로 내려 <b>문제 · 정답 · 코드 편집</b>을 찾아보세요.','문제나 코드를 고치는 곳이에요. 저장하면 <b>모든 참가자에게 적용</b>되니 꼭 운영진과 상의하고 고쳐요.'),
    ...sec('축제 스토리','조금 더 내려 <b>축제 스토리 선택</b>을 찾아보세요.','범인과 결말이 통째로 바뀌어요. <b>축제 중에는 누르지 마세요!</b>'),
    ...sec('깜놀 연출','계속 내려 <b>깜놀 연출 미리보기</b>를 찾아보세요.','무서운 장면을 미리 볼 수 있어요. 무서워하는 참가자에게는 게임 속 <b>⚙️ 설정</b>에서 끌 수 있다고 알려 주세요.'),
-   ...(rec.length?[...sec('구글 시트 전체 기록','더 내려 <b>구글 시트 전체 기록</b>을 찾아보세요.','모든 폰의 수료·경품 기록을 보고 고치는 곳이에요. 지금은 <b>연습용 표</b>로 바꿔 뒀으니 마음껏 눌러 보세요. 실제 기록은 바뀌지 않아요.'),...rec]:[]),
+   ...(rec.length?[...sec('구글 시트 전체 기록','더 내려 <b>구글 시트 전체 기록</b>을 찾아보세요.','모든 폰의 수료·지급 기록을 보고 고치는 곳이에요. 지금은 <b>연습용 표</b>로 바꿔 뒀으니 마음껏 눌러 보세요. 실제 기록은 바뀌지 않아요.'),...rec]:[]),
    ...sec('맵 미리보기','기록은 여기까지! 아래로 내려 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 정답과 힌트가 같이 보여요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'),
    ...sec('3층 CCTV 코드 (실제','조금 더 내려 <b>3층 CCTV 코드</b> 표를 찾아보세요.','실제 3층 복도에 붙인 카드의 코드예요. 카드가 떨어졌다고 하면 여기서 보고 다시 붙여요.','참가자는 5곳 중 <b>2곳을 꼭</b> 찾아야 게임을 끝낼 수 있어요. 어디 있는지 물으면 게임 속 📹 지도를 보라고 알려 주세요.'),
    ...sec('BASIC 정답','더 내려 <b>BASIC 정답</b>을 찾아보세요.','막힌 참가자를 도울 때 봐요. <b>정답은 말하지 말고</b> 힌트 버튼을 알려 주세요. ADVANCED 정답은 이 아래에 있어요.'),
    ...sec('이 기기 초기화','맨 아래까지 내려 <b>이 기기 초기화</b>를 찾아보세요.','이 폰의 게임 진행이 지워져요. <b>참가자 폰에서는 누르지 마세요!</b>'),
-   {k:'say',x:'메뉴는 여기까지예요. 이제 제일 중요한 <b>경품 지급</b>을 연습해요!'}],()=>stvDrill())}
+   {k:'say',x:'메뉴는 여기까지예요. 이제 제일 중요한 <b>상품 지급</b>을 연습해요!'}],()=>stvDrill())}
+/* 연습용 가짜 주문 서버 */
+function stvShop(){
+  const now=Date.now(),O=[{sid:'20993',lvl:'ADVANCED',name:'박연습',no:'P2',tier:'브론즈',items:['maizzu','potato'],at:now-6e5,paid:new Date(now-3e5).toISOString()},{sid:'10991',lvl:'BASIC',name:'김연습',no:'P1',tier:'골드',items:['haribo','crunky','mong','dna','pencil','postit'],at:now-9e4,paid:null},{sid:'10992',lvl:'BASIC',name:'이연습',no:'P3',tier:'실버',items:['maizzu','jayu','binch','dna'],at:now-3e4,paid:null}],S=Object.fromEntries(Object.keys(GDS).map(k=>[k,{n:null,used:0,left:null,off:false,so:false}]));
+  return {O,S,call:async p=>{const i=O.findIndex(o=>o.sid===p.sid);
+    if(p.type==='orders')return JSON.parse(JSON.stringify({ok:true,orders:O,stock:S}));
+    if(p.type==='claim'){O[i].paid=new Date().toISOString();return {ok:true,tier:O[i].tier}}
+    if(p.type==='unclaim')O[i].paid=null;if(p.type==='cancelOrder')O.splice(i,1);
+    if(p.type==='setStock'){const x=S[p.id];if(p.off!=null)x.off=p.off;if(p.left!==undefined)x.left=p.left;x.so=x.off||x.left===0}
+    return {ok:true}}}}
 function stvDrill(){
   stvOff();stvIn();show('page');clearInterval(liveT);
-  const c={no:'연습',sid:'10991',name:'김연습',lvl:'basic',secs:342,tier:'골드',lim:360,hints:1,site:5,at:Date.now(),bd:[]};
-  app.innerHTML=`<div class="stp"><b class="prac">연습용 화면이에요 · 기록에 남지 않아요</b>${certHTML(c)}
-  <section class="card" id="spn"><p class="tag">스태프 전용 · 경품 지급</p><p class="mute">수료증의 학번·이름을 학생증과 확인한 뒤 PIN을 입력하세요.</p>
-  <input id="sp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="부원 PIN"><button class="go" id="sg">경품 지급 확인</button><div class="msg" id="sm2"></div></section></div>`;
-  page.scrollTop=0;let stop='';
-  const tk=()=>{const e=$('lt');if(!e)return;const t=stop||new Date().toLocaleTimeString('ko-KR');e.textContent='현재 시각 '+t;$('lb').textContent=`★ 실시간 인증 · 연습 · BASIC · ${t} ★ 바이옴 연구소 ★ 캡처 화면은 인정되지 않아요 `.repeat(2)};tk();liveT=setInterval(tk,1000);
-  const band=()=>app.querySelector('.lband'),freeze=v=>()=>{stop=v?new Date().toLocaleTimeString('ko-KR'):'';band().classList.toggle('off',v);tk()};
-  const live=()=>{const a=band().getBoundingClientRect(),b=$('lt').getBoundingClientRect();return {getBoundingClientRect:()=>({left:a.left,right:a.right,top:a.top,bottom:b.bottom,width:a.width,height:b.bottom-a.top})}};
-  const msg=(t,k)=>()=>{const m=$('sm2');m.textContent=t;m.className='msg '+k};
+  app.innerHTML=`<div class="stp"><b class="prac">연습용 화면이에요 · 기록에 남지 않아요</b><section class="card" id="osec"></section></div>`;page.scrollTop=0;
+  const M=stvShop(),P=M.O[1],sec=$('osec');ordersUI(sec,M.call,1);
+  const od=k=>()=>sec.querySelector(`.od[data-o="${k}"]`)||sec.querySelector('#ol'),bt=()=>sec.querySelector('.od[data-o="10991"] [data-a="claim"]')||sec.querySelector('#ol'),tg=()=>sec.querySelector('[data-s="mong"] .tg')||sec.querySelector('#os');
   stvRun([
-   {k:'say',x:'경품은 스태프 메뉴가 아니라 <b>참가자 폰의 수료증 화면</b>에서 줘요. 지금 참가자가 수료증을 들고 왔어요!'},
-   {k:'scroll',t:()=>app.querySelector('.cdl'),x:'수료증을 내려 <b>학번과 이름</b>을 찾아보세요.'},
-   {k:'show',t:()=>app.querySelector('.cdl'),x:'먼저 학생증과 <b>학번·이름이 같은지</b> 봐요. 다르면 주지 않아요. 본인이 직접 와야 해요.<span class="sid"><span><small>학생증</small>10991 김연습</span></span>'},
-   {k:'scroll',t:live,x:'더 내려 <b>움직이는 띠</b>를 찾아보세요.'},
-   {k:'show',t:live,x:'<b>띠가 움직이고 현재 시각이 흐르면</b> 진짜 수료증이에요.'},
-   {k:'show',t:live,x:'이렇게 <b>멈춰 있으면 캡처</b>예요! 주지 말고, 게임을 한 폰의 첫 화면에서 「내 수료증」을 열어 달라고 하세요.',on:freeze(true),off:freeze(false)},
-   {k:'scroll',t:()=>$('spn'),x:'확인했으면 더 내려 <b>경품 지급</b> 칸을 찾아보세요.'},
-   {k:'act',t:()=>$('sp'),x:'부원 <b>PIN</b>을 넣어 보세요. 참가자가 보지 못하게 가리고요!',ok:()=>$('sp').value===SPIN,bad:()=>$('sp').value.length>=SPIN.length&&'PIN이 달라요. 스태프 메뉴에 들어올 때 쓴 PIN을 넣어 주세요.'},
-   {k:'act',t:()=>$('sg'),x:'좋아요! 이제 <b>경품 지급 확인</b>을 눌러요.',on:()=>{$('sp').blur();$('sg').onclick=()=>{$('sg').dataset.d=1}},ok:()=>$('sg').dataset.d},
-   {k:'show',t:()=>$('sm2'),x:'이 안내가 나온 <b>다음에</b> 경품을 줘요. 이 참가자는 골드니까 <b>'+PRIZE.골드+'</b>!',on:msg('지급 처리했어요. 시트에 기록됐어요.','ok')},
-   {k:'show',t:()=>$('sm2'),x:'실버는 <b>'+PRIZE.실버+'</b>, 브론즈는 <b>'+PRIZE.브론즈+'</b>예요. 재고에 따라 바뀔 수 있어요.'},
-   {k:'show',t:()=>$('sm2'),x:'이렇게 나오면 <b>이미 받은 사람</b>이에요. 주지 않아요. 경품은 과정마다 한 번이에요.',on:msg('이 학번은 BASIC 과정 경품을 이미 받았어요.','bad')},
-   {k:'show',t:()=>$('sm2'),x:'이렇게 나오면 수료증이 골드여도 <b>안내에 나온 등급</b>(브론즈) 경품을 줘요. 처음 기록만 인정하거든요.',on:msg('지급 처리했어요. 이 학번은 다시 도전한 기록이라, 첫 기록 기준 등급 [브론즈 · 09:10](으)로 경품을 주세요.','bad')},
+   {k:'say',x:'참가자가 게임을 끝내면 <b>자판기에서 상품을 골라 주문</b>해요. 주문은 「상품 주문」 칸에 바로 떠요.'},
+   {k:'say',x:'브론즈는 <b>젤리 1개 + 과자 1개</b>, 실버는 거기에 <b>쿠키 1개 + DNA 팔찌</b>, 골드는 실버에 <b>연필 1세트 + 포스트잇</b>이 더해져요.'},
+   {k:'say',x:'참가자가 상품을 받으러 왔어요! 먼저 <b>학생증</b>을 보여 달라고 해요.<span class="sid"><span><small>학생증</small>10991 김연습</span></span>'},
+   {k:'act',t:()=>$('oq'),x:'검색칸에 학번 <b>10991</b>을 넣어 보세요.',off:()=>$('oq').blur(),ok:()=>$('oq').value.trim()==='10991'},
+   {k:'show',t:od('10991'),x:'찾았어요! 학생증과 <b>학번·이름이 같은지</b> 봐요. 다르면 주지 않아요. 본인이 직접 와야 해요.'},
+   {k:'show',t:()=>od('10991')().querySelector('.oi')||sec,x:'<b>여기 적힌 상품만</b> 챙겨 줘요. 품절이었던 상품은 목록에 없어요.'},
+   {k:'act',t:bt,x:'상품을 다 줬으면 <b>지급 완료</b>를 눌러요.',ok:()=>P.paid,bad:()=>bt().dataset.arm&&'버튼이 <b>한 번 더</b>로 바뀌었죠? 3초 안에 한 번 더 눌러요!'},
+   {k:'show',t:od('10991'),x:'지급 완료로 옮겨졌어요! 여기에 있는 학번은 <b>이미 받은 사람</b>이에요. 다시 주지 않아요.'},
+   {k:'show',t:od('10991'),x:'실수로 눌렀다면 <b>지급 취소</b>를 눌러요. 대기 주문으로 다시 돌아가요.'},
+   {k:'scroll',t:()=>sec.querySelector('.stk summary')||sec,x:'이번엔 품절이에요. 아래로 내려 <b>재고 관리</b>를 찾아보세요.'},
+   {k:'act',t:()=>sec.querySelector('.stk summary')||sec,x:'<b>재고 관리</b>를 눌러 펼쳐 보세요.',ok:()=>{const d=sec.querySelector('.stk');return d&&d.open}},
+   {k:'scroll',t:()=>sec.querySelector('[data-s="mong"]')||sec,x:'몽쉘이 다 떨어졌어요! 내려서 <b>몽쉘</b>을 찾아보세요.'},
+   {k:'act',t:tg,x:'<b>판매 중</b>을 눌러 품절로 바꿔 보세요.',ok:()=>M.S.mong.off},
+   {k:'show',t:()=>sec.querySelector('[data-s="mong"]')||sec,x:'이제 자판기에 <b>재고 없음</b>이 떠요. 남은 개수를 적어 두면 주문할 때마다 줄고, 0개가 되면 저절로 품절돼요.'},
    {k:'show',t:()=>brandEl,x:'참가자 폰에서 스태프 메뉴를 열었다면 <b>이 로고를 눌러 종료</b>하고 돌려줘요. 안 그러면 참가자가 메뉴를 볼 수 있어요!'},
    STVBYE],stvDoneAll)}
 const STVBYE={k:'say',x:'훈련 끝! 헷갈리면 메뉴 맨 위 <b>스태프 튜토리얼</b>에서 다시 볼 수 있어요. 축제 잘 부탁해요!'};
@@ -1589,25 +1623,25 @@ function stvMock(sec){
   <input id="tq" placeholder="학번이나 이름으로 찾기" autocomplete="off" aria-label="기록 검색 (연습)"><button class="go" id="tl">불러오기</button><div class="msg" id="tm"></div><div id="th"></div>`;
   const say=(t,c)=>{$('tm').textContent=t;$('tm').className='msg '+(c||'')},row=k=>()=>app.querySelector(`tr[data-r="${k}"]`),btn=(k,a)=>()=>app.querySelector(`tr[data-r="${k}"] [data-a="${a}"]`);
   const draw=()=>{const q=$('tq').value.trim(),L=D.filter(x=>!q||x.s.includes(q)||x.n.includes(q));
-    $('th').innerHTML=`<p class="mute">수료 ${D.length}건 · 경품 지급 ${D.filter(x=>x.p).length}건${q?` · 검색 결과 ${L.length}건`:''}</p><table><thead><tr><th>참가자</th><th>경품</th><th></th></tr></thead><tbody>${L.map(x=>`<tr data-r="${x.s}"><td><b>${x.s}</b> ${x.n}<br><span class="mute" style="font-size:12px">${x.l} · ${x.t} · ${x.g}</span></td><td>${x.p?'<b style="color:var(--coral)">지급</b><br><button class="mini" data-a="un">지급 취소</button>':'-'}</td><td><button class="mini" data-a="del">삭제</button></td></tr>`).join('')}</tbody></table>
+    $('th').innerHTML=`<p class="mute">수료 ${D.length}건 · 상품 지급 ${D.filter(x=>x.p).length}건${q?` · 검색 결과 ${L.length}건`:''}</p><table><thead><tr><th>참가자</th><th>상품</th><th></th></tr></thead><tbody>${L.map(x=>`<tr data-r="${x.s}"><td><b>${x.s}</b> ${x.n}<br><span class="mute" style="font-size:12px">${x.l} · ${x.t} · ${x.g}</span></td><td>${x.p?'<b style="color:var(--coral)">지급</b><br><button class="mini" data-a="un">지급 취소</button>':'-'}</td><td><button class="mini" data-a="del">삭제</button></td></tr>`).join('')}</tbody></table>
     <section class="card" id="tw" style="margin-top:12px;border-color:var(--coral)"><p class="tag" style="color:var(--coral)">시트 전체 삭제</p><p class="mute">축제가 끝난 뒤 개인정보(학번·이름)를 지울 때 쓰세요. 되돌릴 수 없어요.</p><button class="go" style="background:var(--coral)" disabled>모든 기록 삭제</button></section>`;
     $('th').querySelectorAll('[data-a]').forEach(b=>twoTap(b,()=>{const k=b.closest('tr').dataset.r,i=D.findIndex(x=>x.s===k);
-      if(b.dataset.a==='un'){D[i].p=0;un=1;say(`${k} ${D[i].l} 경품 지급을 취소했어요.`,'ok')}else{const l=D[i].l;D.splice(i,1);del=1;say(`${k} ${l} 기록을 지웠어요.`,'ok')}draw()}))};
+      if(b.dataset.a==='un'){D[i].p=0;un=1;say(`${k} ${D[i].l} 상품 지급을 취소했어요.`,'ok')}else{const l=D[i].l;D.splice(i,1);del=1;say(`${k} ${l} 기록을 지웠어요.`,'ok')}draw()}))};
   $('tl').onclick=()=>{say('불러오는 중…');setTimeout(()=>{if(!$('tl'))return;say('');draw();on=1},350)};$('tq').oninput=()=>{if(on)draw()};
   const arm=(k,a)=>()=>{const b=btn(k,a)();return b&&b.dataset.arm&&'버튼이 <b>한 번 더</b>로 바뀌었죠? 3초 안에 한 번 더 눌러요!'};
   const find=(v,x,f)=>({k:'act',t:()=>$('tq'),x,on:f,off:()=>$('tq').blur(),ok:()=>$('tq').value.trim()===v});
   return [
    {k:'act',t:()=>$('tl'),x:'먼저 <b>불러오기</b>를 눌러요.',ok:()=>on},
-   find('10991','골드 경품을 실수로 다른 사람에게 줬다고 해 볼게요. 검색칸에 학번 <b>10991</b>을 넣어 보세요.'),
+   find('10991','상품을 실수로 다른 사람에게 줬다고 해 볼게요. 검색칸에 학번 <b>10991</b>을 넣어 보세요.'),
    {k:'scroll',t:row('10991'),x:'조금 내려 <b>김연습</b> 기록을 찾아보세요.'},
-   {k:'show',t:row('10991'),x:'빨간 <b>지급</b>은 경품을 이미 줬다는 표시예요. 이게 있으면 다시 줄 수 없어요.'},
-   {k:'act',t:btn('10991','un'),x:'경품을 다시 줄 수 있게 <b>지급 취소</b>를 눌러 보세요.',ok:()=>un,bad:arm('10991','un')},
-   {k:'show',t:row('10991'),x:'지급 표시가 사라졌어요! <b>수료 기록은 그대로</b>라서 수료증 화면에서 경품을 다시 줄 수 있어요.'},
+   {k:'show',t:row('10991'),x:'빨간 <b>지급</b>은 상품을 이미 줬다는 표시예요. 이게 있으면 다시 줄 수 없어요.'},
+   {k:'act',t:btn('10991','un'),x:'상품을 다시 줄 수 있게 <b>지급 취소</b>를 눌러 보세요.',ok:()=>un,bad:arm('10991','un')},
+   {k:'show',t:row('10991'),x:'지급 표시가 사라졌어요! <b>수료와 주문은 그대로</b>라서 「상품 주문」에서 다시 줄 수 있어요.'},
    find('99999','이번엔 <b>삭제</b>예요. 부원이 테스트한 기록을 지울 때 써요. 검색칸에 <b>99999</b>를 넣어 보세요.',()=>{$('tq').value='';say('');draw();page.scrollTop+=$('tq').getBoundingClientRect().top-topBar()-150}),
    {k:'scroll',t:row('99999'),x:'조금 내려 <b>테스트</b> 기록을 찾아보세요.'},
    {k:'show',t:row('99999'),x:'지우기 전에 <b>학번과 이름</b>을 꼭 확인해요. 지우면 되돌릴 수 없어요!'},
    {k:'act',t:btn('99999','del'),x:'맞게 찾았으면 <b>삭제</b>를 눌러 보세요.',ok:()=>del,bad:arm('99999','del')},
-   {k:'show',t:()=>$('tm'),x:'지워졌어요! 삭제하면 <b>수료 기록과 경품 기록이 모두</b> 사라져요. 경품만 잘못 줬을 때는 삭제 말고 <b>지급 취소</b>를 써요.'},
+   {k:'show',t:()=>$('tm'),x:'지워졌어요! 삭제하면 <b>수료·주문·지급 기록이 모두</b> 사라져요. 상품만 잘못 줬을 때는 삭제 말고 <b>지급 취소</b>를 써요.'},
    {k:'scroll',t:()=>$('tw'),x:'조금 더 내려 <b>시트 전체 삭제</b>를 찾아보세요.'},
    {k:'show',t:()=>$('tw'),x:'모든 참가자의 기록이 한꺼번에 지워져요. 축제가 끝난 뒤 운영진만 써요. <b>축제 중에는 절대 누르지 마세요!</b>'}]}
 function stvRun(list,fin){
@@ -1682,8 +1716,8 @@ function staffMenu(){
 function staffOpen(){
     show('page');SCR='menu';stvOff();clearInterval(liveT);
     app.innerHTML=`<section class="card"><p class="tag">스태프 전용</p><h2>운영 정보</h2><p class="mute" style="margin-bottom:0">왼쪽 위 바이옴 로고를 누르면 스태프 화면을 종료해요.</p></section>
-    <section class="card"><p class="tag">스태프 튜토리얼</p><p class="mute">비오가 메뉴, 경품 지급, 기록 고치기를 알려 줘요. 연습은 실제 기록에 남지 않아요.</p>
-    <div class="row"><button class="ghost" id="stv1" style="flex:1 1 100%;color:var(--ink)">처음부터 보기</button><button class="ghost" id="stv2" style="flex:1 1 45%;color:var(--ink)">경품 지급 연습</button>${C.sheet?'<button class="ghost" id="stv3" style="flex:1 1 45%;color:var(--ink)">기록 고치기 연습</button>':''}</div></section>
+    <section class="card"><p class="tag">스태프 튜토리얼</p><p class="mute">비오가 메뉴, 상품 지급, 기록 고치기를 알려 줘요. 연습은 실제 기록에 남지 않아요.</p>
+    <div class="row"><button class="ghost" id="stv1" style="flex:1 1 100%;color:var(--ink)">처음부터 보기</button><button class="ghost" id="stv2" style="flex:1 1 45%;color:var(--ink)">상품 지급 연습</button>${C.sheet?'<button class="ghost" id="stv3" style="flex:1 1 45%;color:var(--ink)">기록 고치기 연습</button>':''}</div></section>
     <div id="info"></div><button class="ghost" id="back" style="width:100%">스태프 화면 종료</button>`;
     $('back').onclick=staffAsk;$('stv1').onclick=stvTour;$('stv2').onclick=()=>stvDrill();if($('stv3'))$('stv3').onclick=stvRec;
     const rows=CAMS.map(s=>`<tr><td>${s.n}. ${s.room}</td><td class="code">${C.site[s.id]}</td><td>−${C.siteBonus}초</td></tr>`).join('');
@@ -1692,11 +1726,12 @@ function staffOpen(){
     <p class="mute">5곳 중 ${C.camNeed}곳을 찾아야 사건 현장에 들어갈 수 있어요.</p></section>
     <p class="mute" style="margin:0 4px 8px">장소마다 문제가 여러 개 있고, 참가자는 "보관"이 아닌 문제 중 하나를 무작위로 받아요. 번호는 편집 화면의 문제 번호와 같아요.</p><section class="card"><p class="tag">BASIC 정답</p><table><tbody>${ans('basic')}</tbody></table></section>
     <section class="card"><p class="tag">ADVANCED 정답</p><table><tbody>${ans('adv')}</tbody></table><p class="mute">해독 (${STORY.name}): ${FRAGS.map(s=>s.frag).join(' ')} → mRNA ${storyMRNA().join(' ')} → 암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → ${C.code} (${(SUSPECTS.find(p=>p.k===C.code)||{}).ko||''})</p></section>
-    <section class="card"><p class="tag">수료증 · 경품 지급 기록 (이 기기)</p><div id="lrec"></div></section>
-    <section class="card"><p class="tag">이 기기 초기화</p><p class="mute">부스 공용 기기에서 다음 사람이 시작할 때 누르세요. 진행 상황만 지워지고, 수료증과 경품 지급 기록은 남아요.</p><button class="go" id="wipe">기기 초기화</button></section>`;
+    <section class="card"><p class="tag">수료증 · 상품 지급 기록 (이 기기)</p><div id="lrec"></div></section>
+    <section class="card"><p class="tag">이 기기 초기화</p><p class="mute">부스 공용 기기에서 다음 사람이 시작할 때 누르세요. 진행 상황만 지워지고, 수료증과 상품 지급 기록은 남아요.</p><button class="go" id="wipe">기기 초기화</button></section>`;
     $('wipe').onclick=()=>{st=blank();save();render()};
     localRec();
     if(C.sheet)sheetRec();
+    const osec=document.createElement('section');osec.className='card';osec.id='osec';
     const es=document.createElement('section');es.className='card';
     es.innerHTML=`<p class="tag">문제 · 정답 · 코드 편집</p><p class="mute">${C.sheet?'고친 내용은 구글 시트에 저장되고, 참가자 폰에는 다음에 사이트를 열 때 적용돼요.':'시트가 연결되지 않아서 고친 내용은 이 기기에만 적용돼요.'}</p><button class="go" id="edq">편집 열기</button>`;
     const so=document.createElement('section');so.className='card';const spin2=SPIN;
@@ -1722,6 +1757,7 @@ function staffOpen(){
     $('info').prepend(sp);sp.after(cp);
     $('info').prepend(so);
     $('info').prepend(es);$('edq').onclick=edOpen;
+    if(C.sheet){$('info').prepend(osec);const pn=SPIN;ordersUI(osec,p=>api({...p,pin:pn}))}
 }
 
 /* ===== 시트(팝업) ===== */
@@ -1783,7 +1819,8 @@ sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
 function shakeBox(){sndWrong();drips();sbox.classList.remove('shake');void sbox.offsetWidth;sbox.classList.add('shake')}
 
 function bag(){
-  const got=frags();
+  $('nbb').hidden=$('camb').hidden=!!st.shop;$('mapb').textContent=st.shop?'수료증 보기':'미션 목록';$('fl').textContent=FLOORS[st.f].name;
+  if(st.shop){const c=REC.certs.find(x=>x.no===st.certNo);$('bag').innerHTML=`<em class="on">🎁 ${esc(c?c.tier:'상품')} 상품</em>`;return}
   $('bag').innerHTML=FRAGS.map(s=>`<i class="${st.solved[s.id]?'on':''}">${st.solved[s.id]?s.frag:'···'}</i>`).join('')+`<em class="${st.solved.dig?'on':''}">문서</em>`;
   $('camb').textContent=`📹 ${camsN()}/${camOK()?CAMS.length:C.camNeed}`;$('camb').classList.toggle('need',!camOK());$('camb').setAttribute('aria-label',`3층 CCTV ${camsN()}곳 확인${camOK()?'':', '+camLeft()+'곳 더 필요'}`);
   $('fl').textContent=FLOORS[st.f].name;
@@ -1806,11 +1843,11 @@ function missionList(){
 function resetAsk(){
   openSheet(`<p class="tag">진행 초기화</p><h2>처음부터 다시 할까요?</h2>
   <p>모은 조각, CCTV 단서, 기록 시간이 모두 지워지고 시작 화면으로 돌아가요.</p>
-  <p class="mute">이미 받은 수료증과 경품 수령 이력은 지워지지 않아요. 같은 학번은 같은 과정에서 경품을 다시 받을 수 없어요.</p>
+  <p class="mute">이미 받은 수료증과 상품 수령 이력은 지워지지 않아요. 같은 학번은 같은 과정에서 상품을 다시 받을 수 없어요.</p>
   <button class="go" id="rsy" style="background:var(--coral);color:#fff">초기화하기</button>`);
   $('rsy').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();render()};
 }
-$('mapb').onclick=missionList;$('nbb').onclick=()=>notebook();
+$('mapb').onclick=()=>st.shop?shopEnd():missionList();$('nbb').onclick=()=>notebook();
 /* 튜토리얼 안내(말풍선·어둠막·손가락)를 모두 내림. 게임을 나갈 때 화면에 남지 않게 */
 function coachOff(){TG={mode:null};TL=0;TCARD=0;GUIDE=null;['gbub','tov','tfinger','tskip','coach','tcard'].forEach(id=>{const e=$(id);if(e)e.hidden=true})}
 /* ===== 설정: 게임 중에도 소리·깜놀·이동 방식·내비를 바로 바꿈 ===== */
@@ -1833,10 +1870,10 @@ function settingsView(){if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0
 $('setb').onclick=settingsView;
 /* 왼쪽 위 BIOME LAB 로고: 게임 중에 누르면 중단 여부를 묻고 시작 화면으로 */
 const brandEl=document.querySelector('#top .brand');
-function quitAsk(){if(SCR||PREV)return staffAsk();if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0;
+function quitAsk(){if(SCR||PREV)return staffAsk();if(st.phase!=='play')return;if(st.shop)return shopEnd();keys.clear();joyV.x=joyV.y=0;
   openSheet(`<p class="tag">게임 중단</p><h2>게임을 중단하시겠습니까?</h2>
   <p>진행 사항이 초기화돼요. 모은 조각, CCTV 단서, 기록 시간이 모두 지워지고 시작 화면으로 돌아가요.</p>
-  <p class="mute">이미 받은 수료증과 경품 수령 이력은 지워지지 않아요.</p>
+  <p class="mute">이미 받은 수료증과 상품 수령 이력은 지워지지 않아요.</p>
   <div class="row"><button class="ghost" id="qno">계속하기</button><button class="go" id="qyes" style="background:var(--coral);color:#fff">중단하기</button></div>`);
   sheet.style.zIndex='80'; /* 튜토리얼 어둠막보다 위 */
   const sx=$('sx');if(sx)sx.remove(); /* '계속하기'가 닫기 역할 */
@@ -2222,7 +2259,7 @@ function finalDoor(s){
   sbox.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
     if(norm($('dc').value)!==C.code){addWrong('dc');m.textContent='원판으로 푼 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';return shakeBox()}
     if(b.dataset.k===C.code){st.end=Date.now();checkBadges(true);save();closeSheet();
-      return playCut(cutScript(),()=>{sndClear();if(PREV)return pvDone();st.phase='clear';save();render()})}
+      return playCut(cutScript(),()=>{sndClear();if(PREV)return pvDone();shopStart()})}
     addWrong('sus');save();badEnding(()=>{m.textContent='엉뚱한 사람에게 누명을 씌웠다! 진범은 아직 이 학교에 있다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()})});
 }
 
@@ -2310,6 +2347,112 @@ function rankingView(){
   };
   draw();
 }
+/* ===== 상품 주문: 엔딩 뒤 급식실 쪽 자판기에서 고름 → 구글 시트 '주문' 탭 → 스태프 메뉴 '상품 주문'에서 지급 =====
+   상품을 바꾸려면 여기와 Code.gs의 ITEMS·GROUPS·TIERS를 같이 고쳐야 함. 사진은 prize 폴더 */
+const GDS={haribo:'하리보',maizzu:'마이쮸',crunky:'크런키',potato:'포테이토 크리스프',jayu:'자유시간',binch:'빈츠',margaret:'마가렛트',custard:'카스타드',choco:'촉촉한 초코칩',mong:'몽쉘',couque:'쿠크다스',hershey:'허쉬 초콜릿칩 쿠키',dna:'DNA 팔찌 만들기',pencil:'친환경 연필 1세트',postit:'과학 포스트잇'};
+const SGR=[['젤리',['haribo','maizzu']],['과자',['crunky','potato','jayu']],['쿠키',['binch','margaret','custard','choco','mong','couque','hershey']]];
+const SFX={브론즈:[2,[]],실버:[3,['dna']],골드:[3,['dna','pencil','postit']]};
+const gimg=k=>`<img src="prize/${k}.webp" alt="" draggable="false">`,oItems=a=>`<div class="oi">${a.map(k=>`<span>${gimg(k)}${GDS[k]||esc(k)}</span>`).join('')}</div>`;
+const VEND={id:'vend',f:1,x:1300,y:462,room:'급식실 앞 자판기'};
+const oKey=c=>c.sid+'|'+c.lvl,oldGS=r=>r&&r.error==='unknown type';
+const thud=()=>{if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.35,.12,'lowpass',500)};
+/* 엔딩 뒤: 수료증을 먼저 발급해 두고 자판기 앞 복도로 */
+function shopStart(){
+  const c=issueCert();if(!C.sheet||REC.claims[oKey(c)]){st.phase='clear';save();return render()}
+  st.phase='play';st.shop=1;st.f=VEND.f;st.x=1200;st.y=380;SHADOW=null;npcReady=0;near=null;save();render();bag();NAV.t=0;
+  openSheet(`<p class="tag">사건 해결</p><h2>상품을 고르러 가요!</h2><p><b>${esc(c.tier)}</b> 상품을 받을 수 있어요. 복도 끝 <b>급식실 앞 자판기</b>에서 직접 골라 주세요.</p><button class="go" id="vgo">자판기로 가기</button><button class="ghost" id="vla" style="width:100%;margin-top:8px">바로 수료증 보기</button>`);
+  const sx=$('sx');if(sx)sx.remove();$('vgo').onclick=closeSheet;$('vla').onclick=()=>{closeSheet();shopEnd()}}
+function shopEnd(){delete st.shop;st.phase='clear';keys.clear();joyV.x=joyV.y=0;save();bag();render()}
+/* 자판기 화면 */
+function vmOpen(c,done){
+  const vm=$('vm'),key=oKey(c);let D=null,pick=[],busy=0,chg=0;keys.clear();joyV.x=joyV.y=0;layoutMode();
+  const close=()=>{vm.hidden=true;vm.innerHTML='';done()};
+  const sign=t=>`<div class="sign"><img src="${LOGO}" alt=""><b>상품 자판기</b>${t?`<em class="g${t}">${t}</em>`:''}<button class="x" id="vx" aria-label="자판기 닫기">✕</button></div>`;
+  const lcd=(t,bad)=>{const l=$('vl');if(l){l.textContent=t;l.className='lcd'+(bad?' bad':'')}};
+  const wait=(t,retry)=>{vm.innerHTML=`<div class="mc">${sign('')}<div class="gl"></div><div class="pn"><div class="lcd${retry?' bad':''}" id="vl" aria-live="polite">${t}</div>${retry?'<button class="go" id="vr">다시 연결</button>':''}<button class="ghost" id="vc">나중에 고르기</button></div></div>`;$('vx').onclick=$('vc').onclick=close;if(retry)$('vr').onclick=load};
+  const all=i=>SGR[i][1].every(k=>D.stock[k].so),miss=()=>{for(let i=0;i<SFX[D.tier][0];i++)if(!pick[i]&&!all(i))return i;return -1};
+  const status=()=>{const m=miss(),b=$('vo');if(!b)return;b.disabled=busy||m>=0;b.textContent=busy?'주문하는 중…':chg?'이걸로 바꾸기':'주문하기';lcd(m>=0?`${SGR[m][0]}에서 1개를 골라 주세요`:pick.filter(Boolean).map(k=>GDS[k]).join(' + ')+(SFX[D.tier][1].length?' + 기본 상품':''))};
+  const draw=()=>{const [n,fx]=SFX[D.tier],y=(vm.querySelector('.gl')||{}).scrollTop||0;
+    const bay=(k,g)=>{const q=D.stock[k],so=q.so,lf=!so&&q.left!=null&&q.left<=5?`<span class="lf">${q.left}개 남음</span>`:'',no=so?'<span class="no">재고 없음</span>':'',b=`<span class="im">${gimg(k)}</span>${lf}${no}<span class="lb">${k==='hershey'?'허쉬 쿠키':GDS[k]}</span>`;
+      return g==null?`<div class="bay fx${so?' so':''}">${b}</div>`:`<button class="bay${so?' so':''}" data-k="${k}" data-g="${g}" aria-pressed="${pick[g]===k}" ${so?'disabled aria-label="'+GDS[k]+' 재고 없음"':''}>${b}</button>`};
+    vm.innerHTML=`<div class="mc">${sign(D.tier)}<div class="gl">${SGR.slice(0,n).map(([t,a],g)=>`<section class="sh"><h3>${g+1}. ${t}<span class="${pick[g]?'ok':''}">${pick[g]?'선택 완료':all(g)?'모두 품절':'1개 선택'}</span></h3><div class="rk" style="grid-template-columns:repeat(${a.length>4?4:a.length},minmax(0,1fr))">${a.map(k=>bay(k,g)).join('')}</div></section>`).join('')}
+    ${fx.length?`<section class="sh"><h3>기본 상품<span class="ok">모두 드려요</span></h3><div class="rk" style="grid-template-columns:repeat(3,minmax(0,1fr))">${fx.map(k=>bay(k)).join('')}</div></section>`:''}
+    <p class="note">알레르기가 있으면 받을 때 포장지의 성분을 확인해 주세요.</p></div>
+    <div class="pn"><div class="lcd" id="vl" aria-live="polite"></div><button class="go" id="vo">주문하기</button></div></div>`;
+    vm.querySelector('.gl').scrollTop=y;$('vx').onclick=close;$('vo').onclick=order;
+    vm.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(busy)return;pick[+b.dataset.g]=b.dataset.k;tutBlip();draw()});status()};
+  const ticket=(o,first)=>{REC.orders=REC.orders||{};REC.orders[key]=o;saveRec();
+    vm.innerHTML=`<div class="mc">${sign(D.tier)}<div class="tray"><div class="drop">${first?o.items.map((k,i)=>`<img src="prize/${k}.webp" alt="" style="animation-delay:${i*.32}s">`).join(''):o.items.map(k=>`<img src="prize/${k}.webp" alt="" style="animation:none">`).join('')}</div>
+    <div class="tk"><h2>${D.paid?'상품을 받았어요':'주문 완료!'}</h2><div class="n">${esc(c.sid)}</div><b>${esc(c.name)} · ${LV[c.lvl]}</b><ul>${o.items.map(k=>`<li>${GDS[k]}</li>`).join('')}</ul>${D.paid?'':'<p><b>3층 바이옴 부스 경품 책상</b>에서 학생증을 보여 주고 받아요.</p>'}</div></div>
+    <div class="pn"><button class="go" id="vk" style="margin-top:0">수료증 보기</button>${D.paid?'':'<button class="ghost" id="vg">다시 고르기</button>'}</div></div>`;
+    if(first){o.items.forEach((k,i)=>setTimeout(()=>{if(!vm.hidden)thud()},i*320+400));setTimeout(sndRight,o.items.length*320+400)}
+    $('vx').onclick=$('vk').onclick=close;if($('vg'))$('vg').onclick=()=>{chg=1;pick=SGR.map(g=>o.items.find(k=>g[1].includes(k)));draw()}};
+  const order=async()=>{if(busy||miss()>=0)return;busy=1;status();
+    try{const r=await api({type:'order',no:c.no,sid:c.sid,lvl:LV[c.lvl],pick:SGR.slice(0,SFX[D.tier][0]).map((g,i)=>pick[i]||'')});busy=0;if(vm.hidden)return;
+      if(r.stock)D=r;
+      if(r.ok)return ticket(r.order,1);
+      if(r.already&&r.order){REC.claims[key]={at:Date.parse(r.paid)||Date.now(),no:c.no};return ticket(r.order,0)}
+      if(r.already){draw();$('vo').disabled=true;return lcd('이미 상품을 받은 학번이에요.',1)}
+      if(r.out){pick=pick.map(k=>r.out.includes(k)?undefined:k);draw();return lcd(`방금 품절됐어요: ${r.out.map(k=>GDS[k]).join(', ')}. 다른 걸 골라 주세요.`,1)}
+      draw();lcd(r.error&&!r.nocert?r.error:'주문하지 못했어요. 다시 눌러 주세요.',1)}
+    catch(e){busy=0;if(!vm.hidden){status();lcd('인터넷 연결을 확인하고 다시 눌러 주세요.',1)}}};
+  const load=async()=>{wait('자판기를 켜는 중…');
+    try{if(!await syncCertP(c))throw 0;const r=await api({type:'shop',no:c.no,sid:c.sid,lvl:LV[c.lvl]});if(vm.hidden)return;
+      if(oldGS(r))return wait('자판기를 준비하고 있어요. 부스 경품 책상에서 학번을 말해 주세요.',1);
+      if(!r.ok)return wait(r.error||'연결하지 못했어요.',1);
+      D=r;if(r.order)return ticket(r.order,0);draw();
+      if(r.paid){$('vo').disabled=true;lcd('이미 상품을 받은 학번이에요.',1)}
+      else if(r.tier!==c.tier)lcd(`상품은 첫 기록 기준이라 ${r.tier} 상품을 골라요.`)}
+    catch(e){if(!vm.hidden)wait('인터넷 연결을 확인해 주세요.',1)}};
+  vm.hidden=false;load()}
+/* 수료증 아래 '내 상품' 칸 */
+let OCT=0;
+function orderCard(c,again){
+  const key=oKey(c),oc=$('oc');clearInterval(OCT);if(!oc)return;
+  const draw=(o,old)=>{const p=REC.claims[key];oc.innerHTML=`<p class="tag">내 상품 · ${LV[c.lvl]}</p>${p?`<h2>상품을 받았어요</h2>${o?oItems(o.items):''}<p class="mute" style="margin:0">${new Date(p.at).toLocaleString('ko-KR')}</p>`:
+    o?`<h2>주문 완료</h2>${oItems(o.items)}<p>3층 바이옴 부스 경품 책상에서 <b>학생증</b>을 보여 주고 받아요.</p><button class="ghost" id="ocb" style="width:100%">다시 고르기</button>`:
+    old?'<p>부스 경품 책상에서 학번을 말하고 상품을 받아 주세요.</p>':`<h2>아직 상품을 고르지 않았어요</h2><p>자판기에서 받을 상품을 골라 주세요.</p><button class="go" id="ocb">🥤 상품 고르기</button>`}`;
+    if($('ocb'))$('ocb').onclick=()=>vmOpen(c,()=>orderCard(c,again))};
+  draw((REC.orders||{})[key]);if(!C.sheet)return;
+  const pull=async()=>{if(!oc.isConnected)return clearInterval(OCT);if(document.hidden||!$('vm').hidden)return;
+    try{const r=await api({type:'shop',no:c.no,sid:c.sid,lvl:LV[c.lvl]});if(!oc.isConnected||!$('vm').hidden)return;if(oldGS(r))return draw(null,1);if(!r.ok)return;
+      REC.orders=REC.orders||{};if(r.order)REC.orders[key]=r.order;else delete REC.orders[key];
+      const was=!!REC.claims[key];if(r.paid)REC.claims[key]={at:Date.parse(r.paid)||Date.now(),no:c.no};else delete REC.claims[key];saveRec();
+      if(was!==!!r.paid)return again();draw(r.order)}catch(e){}};
+  syncCertP(c).then(pull);OCT=setInterval(pull,20000)}
+/* 스태프 '상품 주문' 칸. call(payload)은 서버 요청 (튜토리얼에서는 가짜 서버) */
+function ordersUI(sec,call,mock){
+  let D=null,seen=null,stkOpen=false,pdOpen=false;
+  sec.innerHTML=`<p class="tag">상품 주문${mock?' <span style="color:var(--gold)">· 연습용</span>':''}</p><p class="mute">참가자가 자판기에서 고른 상품이에요. 학생증을 확인하고 상품을 준 다음 「지급 완료」를 누르세요.${mock?'':' 10초마다 새로 불러와요.'}</p>
+  <input class="oq" id="oq" placeholder="학번이나 이름으로 찾기" autocomplete="off" aria-label="주문 검색"><div class="msg" id="om" aria-live="polite"></div><div id="ol"></div><div id="os"></div>`;
+  const q$=x=>sec.querySelector(x),say=(t,c)=>{q$('#om').textContent=t;q$('#om').className='msg '+(c||'')};
+  const card=o=>`<div class="od${o.paid?'':' nw'}" data-o="${esc(o.sid)}"><div class="odh"><b>${esc(o.sid)}</b> ${esc(o.name)} <small>${esc(o.lvl)} · ${esc(o.tier)}</small><i>${when(o.paid||o.at)}</i></div>${oItems(o.items)}<div class="row">${o.paid?`<button class="ghost" data-a="unclaim">지급 취소</button>`:`<button class="ghost" data-a="cancelOrder">주문 취소</button><button class="go" data-a="claim">지급 완료</button>`}</div></div>`;
+  const list=()=>{if(!D)return;const q=q$('#oq').value.trim(),L=D.orders.filter(o=>!q||o.sid.includes(q)||o.name.includes(q)),w=L.filter(o=>!o.paid),p=L.filter(o=>o.paid).reverse();
+    q$('#ol').innerHTML=`<p style="margin:10px 0 0;font-weight:800">대기 ${w.length}건</p>${w.map(card).join('')||`<p class="mute" style="margin:6px 0 0">${q&&!p.length?'이 학번의 주문이 없어요. 참가자 폰에서 상품을 먼저 고르게 해 주세요.':'기다리는 주문이 없어요.'}</p>`}
+    <details class="pdl" ${pdOpen||q&&p.length?'open':''}><summary>지급 완료 ${p.length}건</summary>${p.slice(0,q?99:30).map(card).join('')}</details>`;
+    q$('.pdl').ontoggle=e=>{if(!q$('#oq').value.trim())pdOpen=e.target.open};
+    q$('#ol').querySelectorAll('[data-a]').forEach(b=>{const el=b.closest('.od'),o=L.find(x=>x.sid===el.dataset.o&&el.querySelector('small').textContent.startsWith(x.lvl));twoTap(b,()=>act(b,{type:b.dataset.a,sid:o.sid,lvl:o.lvl,no:o.no,name:o.name,tier:o.tier},{claim:`${o.sid} ${o.name} 지급 완료!`,unclaim:`${o.sid} 지급을 취소했어요. 다시 대기로 돌아가요.`,cancelOrder:`${o.sid} 주문을 취소했어요. 참가자가 다시 고를 수 있어요.`}[b.dataset.a]))})};
+  const stk=()=>{if(!D)return;q$('#os').innerHTML=`<details class="stk" ${stkOpen?'open':''}><summary>재고 관리${(n=>n?` · 품절 ${n}개`:'')(Object.values(D.stock).filter(x=>x.so).length)}</summary><p class="mute" style="margin:0">품절로 바꾸면 자판기에 「재고 없음」이 떠요. 남은 개수를 적어 두면 주문할 때마다 줄고, 0개가 되면 자동으로 품절돼요.</p>
+    ${Object.keys(GDS).map(k=>{const x=D.stock[k];return `<div class="si" data-s="${k}">${gimg(k)}<div><b>${GDS[k]}</b><small class="${x.so?'z':''}">${x.left==null?'개수 제한 없음':`남은 ${x.left}개`} · 주문 ${x.used}개</small></div><button class="tg ${x.off?'off':''}" aria-pressed="${x.off}">${x.off?'품절':'판매 중'}</button><div class="sq"><input type="number" inputmode="numeric" min="0" placeholder="남은 개수" aria-label="${GDS[k]} 남은 개수"><button class="mini">저장</button></div></div>`}).join('')}</details>`;
+    q$('.stk').ontoggle=e=>{stkOpen=e.target.open};
+    sec.querySelectorAll('.si').forEach(r=>{const k=r.dataset.s,x=D.stock[k],i=r.querySelector('input');r.querySelector('.tg').onclick=e=>act(e.target,{type:'setStock',id:k,off:!x.off},`${GDS[k]}: ${x.off?'다시 판매해요.':'품절로 바꿨어요.'}`);
+      r.querySelector('.mini').onclick=e=>{const v=i.value.trim();act(e.target,{type:'setStock',id:k,left:v===''?null:+v},v===''?`${GDS[k]}: 개수 제한을 없앴어요.`:`${GDS[k]}: 남은 개수를 ${+v}개로 바꿨어요.`)}})};
+  const err=r=>r.badPin?'시트 PIN이 달라요.':oldGS(r)?'앱스 스크립트가 옛 버전이라 주문을 받을 수 없어요. 새 Code.gs를 붙여 넣고 배포 관리 → 수정 → 새 버전으로 배포하세요.':r.already?'이미 지급된 주문이에요.':'처리하지 못했어요: '+(r.error||'알 수 없음');
+  const load=async quiet=>{
+    if(quiet&&(document.hidden||sec.querySelector('.arm')||sec.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)))return;
+    if(!quiet&&!D)say('불러오는 중…');
+    try{const r=await call({type:'orders'});if(!sec.isConnected)return;if(!r.ok){if(!quiet||!D)say(err(r),'bad');return}
+      if(quiet&&sec.querySelector('.arm'))return;
+      const ks=new Set(r.orders.filter(o=>!o.paid).map(o=>o.sid+o.lvl+o.at)),nw=seen&&[...ks].some(k=>!seen.has(k));seen=ks;const same=D&&JSON.stringify(D)===JSON.stringify(r);D=r;if(!quiet&&q$('#om').textContent==='불러오는 중…')say('');
+      if(!same){list();stk()}if(nw)tutDing()}
+    catch(e){if(!D)say('인터넷 연결을 확인해 주세요.','bad')}};
+  const act=async(b,p,ok)=>{b.disabled=true;say('처리하는 중…');
+    try{const r=await call(p);if(!sec.isConnected)return;await load();say(r.ok?(r.tier&&p.tier&&r.tier!==p.tier?`${ok} (첫 기록 기준 ${r.tier})`:ok):err(r),r.ok?'ok':'bad')}
+    catch(e){say('인터넷 연결을 확인해 주세요. 처리되지 않았어요.','bad')}
+    if(b.isConnected)b.disabled=false};
+  q$('#oq').oninput=list;load();
+  if(!mock){const t=setInterval(()=>{if(!sec.isConnected)return clearInterval(t);load(1)},10000)}
+}
 function certHTML(c){
   const d=new Date(c.at),key=c.sid+'|'+c.lvl,cl=REC.claims[key];
   return `<section class="cert"><div class="ci">
@@ -2323,7 +2466,7 @@ function certHTML(c){
   <p class="cbody">위 사람은 학교를 한 바퀴 돌며 닥터 K가 남긴 단서를 모두 풀고, DNA 암호를 해독하여 범인을 정확히 지목하였으므로 바이옴 연구소 ${LV[c.lvl]} 수사 과정을 수료하였음을 증명합니다.</p>
   <p class="cdate">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</p>
   <div class="csign"><span>생명과학 동아리 바이옴</span><svg viewBox="0 0 70 70" class="seal" aria-label="바이옴 직인"><rect x="4" y="4" width="62" height="62" rx="6" fill="none" stroke="#c8363b" stroke-width="4"/><rect x="10" y="10" width="50" height="50" rx="3" fill="none" stroke="#c8363b" stroke-width="1.5"/><text x="35" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">바이옴</text><text x="35" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">之印</text></svg></div>
-  ${cl?`<div class="cpaid">경품 지급 완료<small>${new Date(cl.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${esc(cl.no)}</small></div>`:''}
+  ${cl?`<div class="cpaid">상품 지급 완료<small>${new Date(cl.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${esc(cl.no)}</small></div>`:''}
   <div class="lband" aria-hidden="true"><span id="lb"></span></div>
   <p class="live" id="lt"></p></div></section>`;
 }
@@ -2367,7 +2510,7 @@ async function certImage(c){
   g.fillStyle='rgba(255,255,255,.08)';rrect(150,1640,W-300,150,30);g.fill();
   g.fillStyle='#ffffff';g.font=F(800,40);g.fillText('너도 범인을 찾을 수 있을까?',W/2,1702);
   g.fillStyle='#8fd6ff';g.font=F(700,32);g.fillText(location.host?location.host+location.pathname.replace(/index\.html$/,''):'바이옴 부스에서 도전하기',W/2,1758);
-  g.fillStyle='rgba(255,255,255,.45)';g.font=F(500,24);g.fillText('공유용 이미지 · 경품은 부스에서 실시간 수료증 화면으로 확인해요',W/2,1838);
+  g.fillStyle='rgba(255,255,255,.45)';g.font=F(500,24);g.fillText('공유용 이미지 · 상품은 부스에서 학생증으로 확인하고 받아요',W/2,1838);
   return cv2}
 async function shareCert(c){
   const b=$('shr');b.disabled=true;b.textContent='이미지 만드는 중…';
@@ -2393,44 +2536,18 @@ async function shareCert(c){
   b.disabled=false;b.textContent='수료증 이미지로 공유·저장'}
 function certView(c,fromBox){
   show('page');clearInterval(liveT);
-  const key=c.sid+'|'+c.lvl,cl=REC.claims[key];
   app.innerHTML=`${certHTML(c)}${fromBox?'':`<section class="card"><p class="tag">사건 해결</p><h2>${STORY.reveal.h}</h2>
   <p>${storyMRNA().join(' ')} → ${cipherOf().split('').join(' ')} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → <b>${C.code.split('').join(' ')}</b></p>
   <p class="mute">${STORY.reveal.p}</p></section>${truthCard(c)}`}
+  <section class="card" id="oc"></section>
   <button class="go" id="shr" style="width:100%;margin:4px 0 14px">수료증 이미지로 공유·저장</button>
   <section class="card"><p class="tag">랭킹 · ${LV[c.lvl]}</p><div id="rk"><p class="mute">랭킹을 불러오는 중…</p></div><button class="ghost" id="rkall" style="width:100%;margin-top:8px">전체 랭킹 보기</button></section>
-  <section class="card"><p class="tag">스태프 전용 · 경품 지급</p>
-  ${cl?`<p class="bad msg">이 학번은 ${LV[c.lvl]} 과정 경품을 이미 받았어요. (${new Date(cl.at).toLocaleString('ko-KR')})</p>`:`<p class="mute">수료증의 학번·이름을 학생증과 확인한 뒤 PIN을 입력하세요.</p>
-  <input id="pin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="부원 PIN">
-  <button class="go" id="cl">경품 지급 확인</button>`}<div class="msg" id="pm"></div></section>
   <div class="row"><button class="ghost" id="again">${fromBox?'보관함으로':'다른 과정 도전하기'}</button><button class="ghost" id="home">처음 화면</button></div>`;
   const live=()=>{const e=$('lt'),b=$('lb'),t=new Date().toLocaleTimeString('ko-KR');if(e)e.textContent='현재 시각 '+t;if(b)b.textContent=`★ 실시간 인증 · ${c.no} · ${LV[c.lvl]} · ${t} ★ 바이옴 연구소 ★ 캡처 화면은 인정되지 않아요 `.repeat(2)};live();liveT=setInterval(live,1000);
   $('rkall').onclick=()=>{clearInterval(liveT);rankingView()};
   $('shr').onclick=()=>shareCert(c);truthBind(c);
   syncCertP(c).then(()=>getRank(c.lvl,c.sid)).then(r=>{if($('rk'))$('rk').innerHTML=rankTable(r,c.lvl)});
-  const done=(at,no,msg,cls)=>{REC.claims[key]={at,no:no||c.no};saveRec();certView(c,fromBox);if(msg){$('pm').textContent=msg;$('pm').className='msg '+cls}};
-  if(C.sheet){
-    api({type:'status',sid:c.sid,lvl:LV[c.lvl]}).then(r=>{if(!r||!r.ok||!$('pm'))return;
-      if(r.claimed&&!REC.claims[key])done(Date.parse(r.at)||Date.now(),r.no,'다른 기기에서 이미 지급된 학번이에요.','bad');
-      else if(!r.claimed&&REC.claims[key]){delete REC.claims[key];saveRec();certView(c,fromBox);$('pm').textContent='스태프가 지급 기록을 취소했어요. 다시 받을 수 있어요.';$('pm').className='msg ok'}
-    }).catch(()=>{});
-  }
-  if($('cl'))$('cl').onclick=async()=>{
-    const pm=$('pm'),pin=$('pin').value;
-    if(REC.claims[key]){pm.textContent='이미 지급된 기록이에요.';pm.className='msg bad';return}
-    if(!C.sheet){
-      if(!C.pin||pin!==C.pin){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
-      return done(Date.now(),c.no,'지급 처리했어요.','ok');
-    }
-    $('cl').disabled=true;pm.textContent='시트에서 확인하는 중…';pm.className='msg';
-    try{
-      const r=await api({type:'claim',pin,no:c.no,sid:c.sid,name:c.name,lvl:LV[c.lvl],tier:c.tier,time:mmss(c.secs)});
-      if(r.ok){if(r.tier&&r.no&&r.no!==c.no)return done(Date.parse(r.at)||Date.now(),r.no,`지급 처리했어요. 이 학번은 다시 도전한 기록이라, 첫 기록 기준 등급 [${r.tier}${r.time?' · '+r.time:''}](으)로 경품을 주세요.`,'bad');return done(Date.parse(r.at)||Date.now(),c.no,'지급 처리했어요. 시트에 기록됐어요.','ok')}
-      if(r.already)return done(Date.parse(r.at)||Date.now(),r.no,'이 학번은 이미 경품을 받았어요. (시트 기록)','bad');
-      pm.textContent=r.badPin?'PIN이 틀렸어요.':'시트 오류: '+(r.error||'알 수 없음');pm.className='msg bad';
-    }catch(e){pm.textContent='인터넷 연결을 확인해 주세요. 시트에 기록할 수 없어서 지금은 지급할 수 없어요.';pm.className='msg bad'}
-    if($('cl'))$('cl').disabled=false;
-  };
+  orderCard(c,()=>certView(c,fromBox));
   const toIntro=()=>{clearInterval(liveT);const keep={sid:st.sid||c.sid,name:st.name||c.name,lvl:c.lvl==='basic'?'adv':'basic'};st=Object.assign(blank(),keep);save();render()};
   $('again').onclick=fromBox?()=>certBox(c.sid):toIntro;
   $('home').onclick=()=>{clearInterval(liveT);if(st.phase==='clear'){const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save()}render()};
@@ -2440,7 +2557,7 @@ function certBox(sid){
   show('page');clearInterval(liveT);
   const list=REC.certs.filter(c=>!sid||c.sid===sid).slice().reverse();
   app.innerHTML=`<section class="card"><p class="tag">내 수료증 보관함</p><h2>${sid?esc(sid)+' 의 수료증':'이 기기의 수료증'}</h2>
-  ${list.length?`<div class="list">${list.map((c,i)=>`<div style="cursor:pointer" data-i="${i}"><span><b>${LV[c.lvl]}</b> · ${esc(c.name)} · ${mmss(c.secs)} · ${c.tier}</span><em>${REC.claims[c.sid+'|'+c.lvl]?'경품 받음':'보기'}</em></div>`).join('')}</div>`:'<p class="mute">발급된 수료증이 없어요. 시작 화면에서 학번을 입력한 뒤 다시 눌러 보세요.</p>'}
+  ${list.length?`<div class="list">${list.map((c,i)=>`<div style="cursor:pointer" data-i="${i}"><span><b>${LV[c.lvl]}</b> · ${esc(c.name)} · ${mmss(c.secs)} · ${c.tier}</span><em>${REC.claims[c.sid+'|'+c.lvl]?'상품 받음':'보기'}</em></div>`).join('')}</div>`:'<p class="mute">발급된 수료증이 없어요. 시작 화면에서 학번을 입력한 뒤 다시 눌러 보세요.</p>'}
   <p class="mute">진행 상황을 초기화해도 수료증은 여기에 남아요.</p></section>
   <button class="ghost" id="back" style="width:100%">처음 화면</button>`;
   app.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>certView(list[+el.dataset.i],true));
@@ -2473,7 +2590,7 @@ const inWalk=(F,x,y)=>F.walk.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h);
 function step(dt){
   if(DEPART||TCARD||(st.tut&&TG.mode&&TG.mode!=='walk')){if(TG.mode==='touch'&&keys.size)tgNextLine();joyV.x=joyV.y=0;st.moving=false;return}
   if(SPAWN){joyV.x=joyV.y=0;st.moving=false;return}
-  if(!sheet.hidden)return;
+  if(!sheet.hidden||!$('vm').hidden)return;
   let vx=joyV.x+padV.x,vy=joyV.y+padV.y;
   if(keys.has('ArrowLeft')||keys.has('a'))vx-=1;if(keys.has('ArrowRight')||keys.has('d'))vx+=1;
   if(keys.has('ArrowUp')||keys.has('w'))vy-=1;if(keys.has('ArrowDown')||keys.has('s'))vy+=1;
@@ -2484,11 +2601,11 @@ function step(dt){
   st.face=vx<-.1?-1:vx>.1?1:(st.face||1);st.moving=len>.1;
   if(!npcReady){placeNPCs();placeEgg();placeRecs();npcReady=1}
   if(st.tut===1&&st.f===TUTF&&TG.mode==='walk'&&Math.hypot(TSPOTS[0].x-st.x,TSPOTS[0].y-st.y)<32){tutNext(2)}
-  const cands=[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...(F.tut?[]:CAMS.filter(c=>c.f===st.f).map(c=>({...c,t:'cam',room:'CCTV '+c.n}))),...npcCands(st.f),...recCands(st.f),...(st.egg&&st.egg.f===st.f&&!(st.bd&&st.bd.xmas)&&!st.tut?[{t:'egg',x:st.egg.x,y:st.egg.y,room:'피 묻은 무언가'}]:[])];
+  const cands=st.shop?[...(st.f===VEND.f?[{...VEND,t:'vend'}]:[]),...F.stairs.map(s=>({...s,t:'stairs'}))]:[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...(F.tut?[]:CAMS.filter(c=>c.f===st.f).map(c=>({...c,t:'cam',room:'CCTV '+c.n}))),...npcCands(st.f),...recCands(st.f),...(st.egg&&st.egg.f===st.f&&!(st.bd&&st.bd.xmas)&&!st.tut?[{t:'egg',x:st.egg.x,y:st.egg.y,room:'피 묻은 무언가'}]:[])];
   near=null;let best=46;
   for(const c of cands){const d=Math.hypot(c.x-st.x,c.y-st.y);if(d<best&&(c.t==='cam'||reachLine(F,st.x,st.y,c.x,c.y))){best=d;near=c}}
   const act=$('act'),tip=$('tip');
-  if(near){act.hidden=false;act.textContent=near.t==='npc'?'말 걸기':near.t==='talk'?'대화에 끼어들기':near.t!=='stairs'?'조사하기':near.to!=null?(near.dir==='up'?'올라가기':'내려가기'):'계단 이용';tip.hidden=false;tip.textContent=near.t!=='stairs'?near.room:near.to!=null?`${near.name} → ${FLOORS[near.to].name}`:(near.label||'계단실')}
+  if(near){act.hidden=false;act.textContent=near.t==='vend'?'상품 고르기':near.t==='npc'?'말 걸기':near.t==='talk'?'대화에 끼어들기':near.t!=='stairs'?'조사하기':near.to!=null?(near.dir==='up'?'올라가기':'내려가기'):'계단 이용';tip.hidden=false;tip.textContent=near.t!=='stairs'?near.room:near.to!=null?`${near.name} → ${FLOORS[near.to].name}`:(near.label||'계단실')}
   else{act.hidden=true;tip.hidden=true}
   if(near&&near.t==='tut'){act.textContent=near.kind==='npc'?'말 걸기':near.kind==='exit'?'이송 장치 조사':'조사하기'}
 }
@@ -2969,7 +3086,7 @@ function stairPlan(cf,from,T){
       else for(const s2 of FLOORS[nf].stairs){if(!sameArea(nf,L,[s2.x,s2.y]))continue;const L2=landing(s2,nf,T.f);if(L2&&sameArea(T.f,L2,tgt)){ok2.push(s);break}}}}
   return ok.length?ok:ok2;
 }
-const navTarget=()=>st.tut&&st.f===TUTF?TSPOTS[st.tut-1]:nextStep()||SPOTS.find(s=>s.kind==='final');
+const navTarget=()=>st.shop?VEND:st.tut&&st.f===TUTF?TSPOTS[st.tut-1]:nextStep()||SPOTS.find(s=>s.kind==='final');
 const shortRoom=T=>T.room.replace(/^\d층 /,'').replace(/ \(.*\)$/,'');
 function updateNav(){
   const T=navTarget(),b=$('navb');
@@ -3299,7 +3416,7 @@ function drips(){const el=$('drip');clearTimeout(drips.t);el.className='';const 
   drips.t=setTimeout(()=>{el.className='out';drips.t=setTimeout(()=>{el.hidden=true;el.className=''},820)},2300)}
 /* 복도의 그림자: 계단 이동 뒤 가끔 복도 끝에 서 있다가 다가가면 사라짐 (한 판에 최대 3번) */
 function shadowMaybe(){
-  if(st.phase!=='play'||(st.shadow||0)>=3||!Object.keys(st.solved).length||Math.random()>.55)return;
+  if(st.shop||st.phase!=='play'||(st.shadow||0)>=3||!Object.keys(st.solved).length||Math.random()>.55)return;
   const F=FLOORS[st.f];
   for(let i=0;i<250;i++){const a=Math.random()*Math.PI*2,d=115+Math.random()*110,x=st.x+Math.cos(a)*d,y=st.y+Math.sin(a)*d;
     if(Math.abs(x-st.x)>112||Math.abs(y-st.y)>210||!canStand(F,x,y)||!sameArea(st.f,[x,y],[st.x,st.y])||SPOTS.some(s=>s.f===st.f&&Math.hypot(s.x-x,s.y-y)<50))continue;
@@ -3317,6 +3434,7 @@ function drawShadow(now){
 /* 다음 장소에 가까워지면 화면 가장자리가 붉게 맥박치고, 가끔 형광등이 깜빡인다 */
 let flkAt=performance.now()+6000;
 function horrorFX(now){
+  if(st.shop)return sndFrame(now,0);
   const T=st.tut?null:navTarget();let I=0;
   if(T&&T.f===st.f){const d=Math.hypot(T.x-st.x,T.y-st.y);I=Math.max(0,Math.min(1,(250-d)/190))}
   if(!$('scare').hidden)SND.lastStep=now;
@@ -3375,7 +3493,7 @@ function draw(now){
     }
     ctx.restore();
   }
-  drawCams(now);drawNPCs(now);drawEgg(now);drawRecs(now);drawShadow(now);
+  if(st.shop)drawVend(now);else drawCams(now);drawNPCs(now);drawEgg(now);drawRecs(now);drawShadow(now);
   const SP=DEPART?departFX(now,'under'):spawnFX(now,'under');if(SP.hide){ctx.restore();horrorFX(now);spawnScreen(now);drawEdgeArrow();return}
   ctx.save();if(SP.t){ctx.globalAlpha=SP.a;ctx.translate(st.x,st.y+13);ctx.scale(SP.sx,SP.sy);ctx.translate(-st.x,-(st.y+13)+SP.dy)}
   const bob=st.moving?Math.sin(now/90)*2:0,px=st.x,py=st.y+bob,f=st.face||1;
@@ -3718,7 +3836,7 @@ function setCtrl(m){CTRL=m==='pad'?'pad':'joy';try{localStorage.setItem('biome_c
   stageEl.classList.toggle('pad',CTRL==='pad');joyV.x=joyV.y=0;padSet(0,0)}
 setCtrl(CTRL);
 let npcReady=0;
-function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='egg')return eggView();if(near.t==='cam')return camPanel();if(near.t==='rec')return recView(near.i);if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
+function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='vend'){const c=REC.certs.find(x=>x.no===st.certNo);return c?vmOpen(c,()=>{if((REC.orders||{})[oKey(c)]||REC.claims[oKey(c)])shopEnd()}):shopEnd()}if(near.t==='egg')return eggView();if(near.t==='cam')return camPanel();if(near.t==='rec')return recView(near.i);if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
 $('act').onclick=interact;
 
 /* ===== 도전과제 (배지) ===== */
@@ -4128,7 +4246,7 @@ function interlude(kind,done,preview){
   playCut(ivScenes(kind,preview),()=>{done&&done()},{pause:!preview,title:IVT[kind]});
 }
 function ivCheck(){ /* 시트를 닫을 때 확인 */
-  if(st.tut||st.phase!=='play')return;st.iv=st.iv||{};const n=frags().length;
+  if(st.tut||st.shop||st.phase!=='play')return;st.iv=st.iv||{};const n=frags().length;
   if(n>=5&&!st.iv.back)return interlude('back');
   if(n>=2&&!st.iv.call)return interlude('call');
 }
@@ -4150,6 +4268,9 @@ function placeRecs(){
   while(out.length<3&&pts.length)out.push(pts[Math.floor(Math.random()*pts.length)]);
   st.recs=out.map((p,i)=>({...p,i}));st.recGot=st.recGot||{};save();
 }
+function drawVend(now){if(st.f!==VEND.f)return;const x=VEND.x,y=410,b=Math.sin(now/220)*4,p=(Math.sin(now/300)+1)/2;
+  ctx.strokeStyle=`rgba(255,209,102,${.5+p*.5})`;ctx.lineWidth=3;rr(ctx,x-15,y-4,30,46,6);ctx.stroke();ctx.fillStyle=`rgba(255,209,102,${.15+p*.15})`;ctx.beginPath();ctx.ellipse(x,y+52,26,9,0,0,7);ctx.fill();
+  ctx.fillStyle='#ffd166';ctx.strokeStyle='#0f2a47';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-8+b);ctx.lineTo(x-10,y-23+b);ctx.lineTo(x+10,y-23+b);ctx.closePath();ctx.fill();ctx.stroke()}
 function drawCams(now){
   for(const c of CAMS){if(c.f!==st.f)continue;const d=st.site[c.id],x=c.x,y=c.y,p=(Math.sin(now/300+c.n)+1)/2;
     ctx.fillStyle=d?'rgba(47,158,106,.18)':`rgba(255,209,102,${.16+p*.14})`;ctx.beginPath();ctx.moveTo(x,y-20);ctx.lineTo(x-26,y+14);ctx.lineTo(x+26,y+14);ctx.closePath();ctx.fill();
