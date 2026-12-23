@@ -2299,7 +2299,7 @@ function bindOX(L,A,note,show,send){
 /* 작은 화면에서 자료가 다 안 보이면 알려 줌 */
 function oxCue(){const q=sbox.querySelector('.qL');if(q)q.classList.toggle('mo',sbox.classList.contains('ox')&&!document.documentElement.classList.contains('land')&&q.scrollHeight-q.clientHeight-q.scrollTop>14)}
 function bindPick(q,ok,bad,note){
-  const L=oxCut(q).L,k=st.lvl+q.t+q.hint,ql=sbox.querySelector('.qL'),im=ql&&ql.querySelector('img[src^="data:image/jpeg"]');if(OXP.k!==k)OXP={k,a:{}};
+  const L=oxCut(q).L,k=[st.sid,st.start,st.lvl,q.t,q.hint].join('|'),ql=sbox.querySelector('.qL'),im=ql&&ql.querySelector('img[src^="data:image/jpeg"]');if(OXP.k!==k)OXP={k,a:{}};
   /* 옛글: 그림을 잘라 그 구절만 크게 (누르면 전체) */
   let z=null;if(im&&q.fx&&q.fx.some(Array.isArray)){z=document.createElement('div');z.className='ozm';im.before(z);z.append(im);im.removeAttribute('style');z.insertAdjacentHTML('beforeend','<i></i>')}
   let first=1;const show=c=>{const go=!first;first=0;const f=(q.fx||[])[c]||{};if(!ql)return;
