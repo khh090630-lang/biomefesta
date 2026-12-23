@@ -1573,7 +1573,7 @@ function stvRun(list,fin){
   const frame=once=>{if(STV!==T)return;const s=T.s,W=innerWidth,H=innerHeight,tb=topBar(),bw=bb.offsetWidth,bh=bb.offsetHeight,el=s.t&&s.t();
     if(s.k==='scroll'){
       const r=el&&el.getBoundingClientRect(),av=H-tb;let up=false,ok=!r;
-      if(r){const tall=r.height>av-20;up=r.top<tb-6&&!(tall&&r.bottom>tb+av*.6);ok=!up&&(r.bottom<=H-8||r.top<=tb+av*.36)}
+      if(r){const tall=r.height>av-20;up=r.top<tb-6&&!(tall&&r.bottom>tb+av*.6);ok=!up&&(r.bottom<=H-8&&r.top-tb>=150||r.top<=tb+av*(av<420?.14:.36))}
       /* 스크롤을 멈춘 뒤에 다음으로 (지나가는 중에는 넘어가지 않음) */
       if(page.scrollTop!==T.y){T.y=page.scrollTop;T.still=Date.now()}
       ar.textContent=up?'▲':'▼';const top=up?tb+70:H-bh-84;Object.assign(bb.style,{left:(W-bw)/2+'px',top:top+'px'});bb.classList.remove('up','down');ar.style.top=(up?tb+12:H-66)+'px';
