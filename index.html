@@ -475,6 +475,9 @@ table.rank td,table.rank th{padding:7px 6px}table.rank tr.meRow td{background:rg
 .seg .on{background:var(--mint);color:#06233d}
 .lts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}.lt{width:56px;height:56px;border-radius:14px;border:2px solid var(--line);background:var(--deep);font-size:23px;font-weight:900;color:var(--ink);padding:0}.lt.on{background:var(--gold);border-color:var(--gold);color:#06233d}
 .opt{text-align:left;background:var(--deep);border:2px solid var(--line);padding:10px 14px;line-height:1.4;font-weight:600}
+.qt{font-size:21px!important;margin:2px 0 6px!important}.scn{margin:0 0 10px}.scn summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--mute);padding:3px 0;width:max-content}.scn p{margin:4px 0 0!important;font-size:14.5px;line-height:1.6;color:var(--mute)}.scn[open]{border:1px dashed var(--line);border-radius:10px;padding:4px 11px 9px}
+.qq{margin:0 0 12px!important;padding:11px 14px;border-radius:12px;background:var(--deep);font-size:17.5px;line-height:1.55;word-break:keep-all}.qq small{display:block;font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:2px}.qm{margin:0 0 12px!important;font-size:21px;font-weight:700;line-height:1.5;word-break:keep-all}
+#sbox.qs{font-size:17.5px;line-height:1.55;word-break:keep-all}#sbox.qs .bogi{font-size:17px!important;line-height:1.55}html:not(.land) #sbox.qs svg[role=img]{max-height:23vh}.land #sbox.qs svg[role=img]{max-height:46vh}html:not(.land) #sbox.qs .qL img[src^="data:image/jpeg"]{max-height:38vh;width:auto!important;max-width:100%!important}#sbox.more::after{content:'▼ 아래로 내려서 답하기';position:sticky;bottom:-8px;display:block;width:max-content;margin:-34px auto 0;padding:6px 16px;border-radius:99px;background:#ffd166;color:#241a00;font-size:13px;font-weight:800;pointer-events:none;box-shadow:0 3px 12px rgba(0,0,0,.45);z-index:3}.qrow{gap:8px;margin-top:10px}.qrow button{margin:0!important;flex:1 1 0;width:auto!important}.qrow #hb{flex:1.7 1 0}
 .bogi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--deep);font-size:15px;line-height:1.65}
 .hint{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--deep);border:1px dashed var(--mute);color:var(--mute)}
 .frags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -1901,10 +1904,14 @@ function fitOne(box,avail,minZ){
     if(f.offsetHeight*z<=avail||z<=minZ)break;
     z=Math.max(minZ,Math.min(z-.03,z*Math.sqrt(avail/(f.offsetHeight*z))))}
   f.style.marginBottom=z<1?(-f.offsetHeight*(1-z))+'px':''}
+/* 아래에 내용이 더 있으면 알려 줌 */
+function moreCue(){sbox.classList.toggle('more',sbox.classList.contains('qs')&&!document.documentElement.classList.contains('land')&&sbox.scrollHeight-sbox.clientHeight-sbox.scrollTop>40)}
+sbox.addEventListener('scroll',moreCue,{passive:true});
 function fitSheet(){
   if(sheet.hidden)return;const land=layoutMode(),cs=getComputedStyle(sbox),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
-  const minZ=land?.55:$('esl')?.86:.6;   /* 마지막 해독 화면은 글씨가 작아지지 않게, 넘치면 스크롤 */
-  if(sbox.classList.contains('split')&&land){sbox.querySelectorAll('.qL,.qR').forEach(c=>fitOne(c,c.clientHeight,minZ))}
+  const minZ=sbox.classList.contains('qs')?(land?.66:.76):land?.55:$('esl')?.86:.6;   /* 문제와 해독 화면은 글씨가 너무 작아지지 않게, 넘치면 스크롤 */
+  setTimeout(moreCue,0);
+  if(sbox.classList.contains('split')&&land){const qa=sbox.querySelector('.qa');qa.classList.remove('fit');qa.style.transform=qa.style.width=qa.style.marginBottom='';sbox.classList.remove('tight');sbox.querySelectorAll('.qL,.qR').forEach(c=>fitOne(c,c.clientHeight,minZ))}
   else if(sbox.classList.contains('split')){sbox.querySelectorAll('.qL,.qR').forEach(c=>{const f=c.querySelector(':scope > .fit');if(f){f.style.transform='';f.style.width='';f.style.marginBottom=''}});
     const qa=sbox.querySelector('.qa');qa.classList.add('fit');qa.style.transform='';sbox.classList.add('tight');
     const p1=parseFloat(getComputedStyle(sbox).paddingTop)+parseFloat(getComputedStyle(sbox).paddingBottom);fitOne(sbox,sheet.clientHeight*.99-p1,minZ)}
@@ -1930,7 +1937,7 @@ function groupImgs(){
 }
 function openSheet(html,onClose){
   const X=`<button class="ghost" id="sx" style="width:100%;margin-top:14px">닫기</button>`,sp=html.includes('<!--R-->');
-  layoutMode();
+  layoutMode();sbox.classList.remove('qs','more');
   if(sp){const i=html.indexOf('<!--R-->');let L=html.slice(0,i),Rt=html.slice(i+8);
     /* ㄱㄴㄷ 보기 상자부터는 답 칸으로: 왼쪽엔 장면·그림, 오른쪽엔 보기·버튼 */
     let bi=L.indexOf('<!--T-->');if(bi<0)bi=L.lastIndexOf('<div class="bogi">');if(bi>0){Rt=L.slice(bi)+Rt;L=L.slice(0,bi)}
@@ -2234,8 +2241,7 @@ const LETS='ㄱㄴㄷㄹㅁ';
 const isPick=q=>q.type==='mc'&&q.opts.every(o=>/^[ㄱㄴㄷㄹㅁ](, [ㄱㄴㄷㄹㅁ])*$/.test(o));
 const pickLetters=t=>[...LETS].filter(l=>t.includes(l+'. '));
 const qText=q=>isPick(q)?q.q.replace(/옳은 것만을 있는 대로 고른 것은\?/g,'옳은 것을 모두 고르시오.'):q.q;
-const pickHTML=q=>`<div class="lts">${pickLetters(q.q).map(l=>`<button class="lt" data-l="${l}" aria-pressed="false">${l}</button>`).join('')}</div>
-  <p class="mute" style="font-size:13px;margin:6px 0 0;text-align:center">옳은 것을 모두 눌러 고른 뒤 제출하세요. 다시 누르면 취소돼요.</p><button class="go" id="ck">제출</button>`;
+const pickHTML=q=>`<div class="lts">${pickLetters(q.q).map(l=>`<button class="lt" data-l="${l}" aria-pressed="false">${l}</button>`).join('')}</div><button class="go" id="ck">제출</button>`;
 function bindPick(q,ok,bad,note){
   sbox.querySelectorAll('.lt').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
   $('ck').onclick=()=>{const sel=[...sbox.querySelectorAll('.lt.on')].map(b=>b.dataset.l);if(!sel.length)return note('하나 이상 골라 주세요.');sel.join(', ')===q.ans?ok():bad()};
@@ -2255,6 +2261,22 @@ function ansBox(id,go){const b=$('ab');if(!b||PREV||st.tut||((st.aw||{})[id]||0)
   const ask=()=>{b.innerHTML=`<div class="site anq"><b>정답을 볼까요?</b><p>기록에 <b>${C.ansPen}초</b>가 더해지고, ${st.ans?'최종 등급은 이미 한 단계 내려가서 더 내려가지 않아요.':'최종 등급이 <b>한 단계</b> 내려가요. (골드 → 실버, 실버 → 브론즈)'}</p><div class="row"><button class="ghost" id="abn">더 풀어 볼래요</button><button class="go" id="aby">정답 보기</button></div></div>`;
     $('abn').onclick=btn;$('aby').onclick=()=>{st.ans=(st.ans||0)+1;st.av=st.av||{};st.av[id]=1;addPen(C.ansPen);go()};fitSheet()};
   const btn=()=>{b.innerHTML=`<button class="ghost" id="abb" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">정답 보기 (+${C.ansPen}초${st.ans?'':' · 등급 한 단계 ↓'})</button>`;$('abb').onclick=ask;fitSheet()};btn()}
+/* 문제창 꾸미기: 배경 이야기는 접어 두고(수첩 '사건 일지'에도 있음) 문제를 크게 */
+const QBG=/<p class="mute"[^>]*>엽서 뒷면[\s\S]*?<\/p>/;
+function qBody(q){let h=qText(q),bg='';
+  for(const t of [ART_INTRO,PD_INTRO])if(h.includes(t)){h=h.replace(t,'');bg+=`<p>${t}</p>`}
+  h=h.replace(QBG,m=>{bg+=m;return ''}).replace(/^(\s|<br>)+/,'');
+  if(q.type!=='text')return [h,bg];
+  const nw=t=>t.replace(/\(([^()<>]{1,12})\)/g,'<span style="white-space:nowrap">($1)</span>');   /* (두 글자) 가 줄 끝에서 갈라지지 않게 */
+  /* '어디에 적힌 글: "…" 질문' 꼴이면 자료와 질문을 나눔 */
+  const m=h.match(/^([^":<]{2,30}):\s*"([\s\S]*?)"\s*([\s\S]{4,})$/);
+  if(m)return [`<p class="qq"><small>${m[1]}</small>${m[2]}</p><p class="qm">${nw(m[3])}</p>`,bg];
+  /* 그 밖의 긴 문제는 마지막 문장만 질문으로 크게 */
+  const i=h.lastIndexOf('다. ')+2,a=h.slice(0,i),b=h.slice(i).trim(),even=t=>t.split('<b>').length===t.split('</b>').length;
+  return [i>12&&b.length>5&&even(a)&&even(b)?`<p class="qq">${a}</p><p class="qm">${nw(b)}</p>`:`<p class="qm">${nw(h)}</p>`,bg]}
+const qHead=(where,q,scene,bg)=>`<p class="tag">${where}</p><h2 class="qt">${q.t}</h2><details class="scn"><summary>🔍 현장 이야기 보기</summary><p>${scene}</p>${bg}</details>`;
+/* 힌트와 닫기를 한 줄에 놓고, 이야기를 펼치면 크기를 다시 맞춤 */
+function qFix(){const h=$('hb'),x=$('sx'),d=sbox.querySelector('.scn');if(h&&x){const w=document.createElement('div');w.className='row qrow';h.before(w);w.append(h,x)}if(d)d.ontoggle=()=>fitSheet();sbox.classList.toggle('qs',!sbox.querySelector('.qm'));fitSheet()}
 function openSpot(s){
   if(s.id==='arts'&&!st.solved.arts&&!st.artPick&&!st.tut&&(PREV||(()=>{const nx=nextStep();return !nx||nx.id===s.id})())&&artChoose(s))return;
   if(s.kind==='final')return finalDoor(s);
@@ -2272,15 +2294,15 @@ function openSpot(s){
     <div class="pal">${q.shapes.map(id=>`<button class="pick" data-s="${id}" aria-label="${SHAPES[id].n}">${shp(id,30)}</button>`).join('')}</div>
     <p class="mute" style="font-size:13px;margin:4px 0 0">모양을 누르면 빈칸에 차례로 들어가요. 칸을 누르면 빠져요.</p><button class="go" id="ck">제출</button>`;
   else body=`<input id="a" autocomplete="off" placeholder="${q.ph}" aria-label="정답 입력"><button class="go" id="ck">제출</button>`;
-  openSheet(`<p class="tag">단서 ${s.n}</p><h2>${s.room}</h2><p class="mute">${q.scene||s.scene}</p>
-  <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · ${q.tag?`<span style="color:var(--gold)">${q.tag}</span>`:s.doc?'<span style="color:var(--gold)">국어 융합 · 고난도</span>':q.type==='mc'?'<span style="color:var(--gold)">고난도</span>':'개념 확인'}</p><p>${qText(q)}</p><!--R-->${body}
+  const [qb,bg]=qBody(q);
+  openSheet(`${qHead(`단서 ${s.n} · ${s.room}`,q,q.scene||s.scene,bg)}${qb}<!--R-->${body}
   <div class="msg" id="m"></div>
   ${PREV?pvPanel(s.id,q):used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}<div id="ab"></div>`);
   if(PREV)pvBind(s.id,()=>openSpot(s));
   const m=$('m');
   const wrong=()=>{addWrong(s.id);m.textContent='틀렸다! 노트 글씨가 더 번졌다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox();ansBox(s.id,right)};
   const right=()=>{st.solved[s.id]=1;save();bag();solvedView(s,true)};
-  ansBox(s.id,right);
+  qFix();ansBox(s.id,right);
   if($('hb'))$('hb').onclick=()=>{st.used[s.id]=1;st.hints++;payHint();openSpot(s)};
   if(isPick(q))bindPick(q,right,wrong,t=>{m.textContent=t;m.className='msg'});
   else if(q.type==='mc')sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.o===q.ans?right():wrong());
@@ -2326,7 +2348,7 @@ function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(f
   ${st.av&&st.av[s.id]?`<div class="hint" style="margin:0 0 12px">공개한 정답: <b style="color:var(--gold)">${ansShow(curQ(s.id))}</b></div>`:''}
   ${s.frag?`<div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">${s.frag}</span></div>
   <div class="rotc">조각 뒷면의 화살표 <b>${rotTxt(s.rot)}</b></div>
-  <p class="mute">닥터 K의 글씨로 적힌, 뜻을 알 수 없는 세 글자다. 뒷면에는 원판을 돌리라는 화살표가 있다. 둘 다 챙겨 두자.</p>`:s.art?`<p class="mute">${pd?'닥터 K가 엽서 뒤에 숨겨 둔 다음 길을 찾았다.':'닥터 K의 마지막 작품을 확인했다. 범인의 DNA를 읽는 감각이 생겼다.'}</p>`:`<p class="mute">해독 지침 문서를 챙겼다. 사건 현장에서 다시 볼 수 있다.</p>`}
+  <p class="mute">닥터 K가 적은 세 글자다. 뒷면의 화살표와 함께 챙겨 두자.</p>`:s.art?`<p class="mute">${pd?'닥터 K가 엽서 뒤에 숨겨 둔 다음 길을 찾았다.':'닥터 K의 마지막 작품을 확인했다. 범인의 DNA를 읽는 감각이 생겼다.'}</p>`:`<p class="mute">해독 지침 문서를 챙겼다. 사건 현장에서 다시 볼 수 있다.</p>`}
   <!--R--><p style="margin-top:0">${(pd&&aq.next)||s.next}</p>
   <div class="site" style="border-color:var(--mint);background:rgba(143,214,255,.08)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?`<b>${nx.room}</b>`:`<b>${camOK()?'':`CCTV ${camLeft()}곳을 더 찾은 뒤 `}3층 화학·생명과학실1 (사건 현장)</b>`}</p></div>
   `);
@@ -2342,9 +2364,7 @@ function finalDoor(s){
   if(!(st.iv&&st.iv.cctv)&&!st.tut)return interlude('cctv',()=>finalDoor(s));
   if(!st.lastOk){
     const q=curQ('door'),used=st.used.door;
-    openSheet(`<p class="tag">최종 단계 · ${s.room}</p><h2>마지막 질문</h2>
-    <p class="mute">CCTV 기록을 내밀자 봉쇄가 풀렸다. 닥터 K의 컴퓨터가 켜졌다. 화면에 남은 마지막 파일이 암호로 잠겨 있다. "이 질문에 답할 수 있는 사람만 내 메시지를 읽을 수 있다."</p>
-    <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · <span style="color:var(--gold)">${q.tag||'최종 융합 문제'}</span></p><p>${qText(q)}</p><!--R-->
+    openSheet(`${qHead('최종 단계 · 마지막 질문',q,'CCTV 기록을 내밀자 봉쇄가 풀렸다. 닥터 K의 컴퓨터가 켜졌다. 화면에 남은 마지막 파일이 암호로 잠겨 있다. "이 질문에 답할 수 있는 사람만 내 메시지를 읽을 수 있다."','')}${qBody(q)[0]}<!--R-->
     ${isPick(q)?pickHTML(q):`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`}
     <div class="msg" id="m"></div>
     ${PREV?pvPanel('door',q)+'<button class="ghost" id="pvsk" style="width:100%;margin-top:8px">⏭ 해독 단계 바로 보기</button>':used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}<div id="ab"></div>`);
@@ -2352,7 +2372,7 @@ function finalDoor(s){
     if($('hb'))$('hb').onclick=()=>{st.used.door=1;st.hints++;payHint();finalDoor(s)};
     const ok=()=>{st.lastOk=1;save();finalDoor(s)},bad=()=>{addWrong('door');$('m').textContent='틀렸다! (+'+C.wrongPen+'초)';$('m').className='msg bad';shakeBox();ansBox('door',show)},
       show=()=>{st.lastOk=1;save();openSheet(`<p class="tag">최종 단계</p><h2>마지막 질문의 정답</h2><div class="hint" style="margin:0 0 12px">공개한 정답: <b style="color:var(--gold)">${ansShow(q)}</b></div><p>이제 닥터 K의 메시지를 해독할 수 있다.</p><button class="go" id="dgo">해독하러 가기</button>`);const sx=$('sx');if(sx)sx.remove();$('dgo').onclick=()=>finalDoor(s)};
-    ansBox('door',show);
+    qFix();ansBox('door',show);
     if(isPick(q))bindPick(q,ok,bad,t=>{$('m').textContent=t;$('m').className='msg'});
     else sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.o===q.ans?ok():bad());
     return;
