@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="BIOME LAB">
-<meta name="claude:search" content="생명과학 동아리 바이옴의 축제 부스용 모바일 방탈출 게임. 학교 1~3층 평면도 위에서 조이스틱으로 연구원 캐릭터를 움직여 도서관, 보건실, 급식실, 과학실 등에 있는 미션을 풀고 코드 조각과 출입카드를 모아 격리문을 연다. BASIC(통합과학)과 ADVANCED(생명과학·융합) 두 난이도, 실제 장소에 붙은 현장 코드, 타이머와 등수, 스태프 경품 확인 기능이 있다. 눈 내리는 겨울 파란 색감에 크리스마스 트리와 전구 장식이 있는 탑뷰 학교 맵 게임으로, 교실·도서관·과학실·급식실마다 바닥과 가구가 그려져 있다.">
+<meta name="claude:search" content="생명과학 동아리 바이옴의 축제 부스용 모바일 방탈출 게임. 학교 1~3층 평면도 위에서 조이스틱으로 연구원 캐릭터를 움직여 도서관, 보건실, 급식실, 과학실 등에 있는 미션을 풀고 코드 조각과 CCTV 단서를 모아 격리문을 연다. BASIC(통합과학)과 ADVANCED(생명과학·융합) 두 난이도, 실제 3층에 붙은 CCTV 코드, 타이머와 등수, 스태프 경품 확인 기능이 있다. 눈 내리는 겨울 파란 색감에 크리스마스 트리와 전구 장식이 있는 탑뷰 학교 맵 게임으로, 교실·도서관·과학실·급식실마다 바닥과 가구가 그려져 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -160,6 +160,10 @@ th{color:var(--mute);font-weight:600}
 .recbox .reel{display:flex;gap:6px;flex:none}.recbox .reel i{width:26px;height:26px;border-radius:50%;border:5px solid #c9ced6;border-top-color:#555;animation:spin 1.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}.recbox p{margin:0;font-size:15px;line-height:1.55;color:#e8eef6;min-height:3em;font-style:italic}
 .evl{margin:8px 0}.evl>div{background:rgba(255,248,231,.07);border-left:3px solid var(--gold);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:14px}.evl small{color:var(--mute);display:block;font-size:12px}
+#camb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--mint);color:var(--mint);font-size:14px;padding:0 12px;margin-top:6px}#camb.need{border-color:var(--coral);color:#ffb3b5}#sndb[hidden]{display:none}
+.cmap{display:block;width:100%;height:auto;max-height:46vh;border-radius:12px;margin:8px 0}.camin{display:flex;gap:10px}.camin input{flex:1;min-width:0}.camin .go{flex:none;width:auto;margin:0;padding:0 24px}.camrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.camrow button{flex:1 1 30%;min-height:44px;padding:0 8px;font-size:14px;color:var(--ink)}
+.land .cmap{max-height:52vh}
+@media(max-width:350px){.hud #nbb,.hud #camb,.hud #setb,.hud #fsb{padding:0 6px!important}.hud #nbb{font-size:13px}.hud #setb,.hud #fsb{min-width:36px}}
 #nbb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--gold);color:var(--gold);font-size:14px;padding:0 12px;margin-top:6px}
 #toast{position:absolute;left:50%;top:58px;transform:translate(-50%,-30px);opacity:0;display:flex;gap:10px;align-items:center;background:rgba(11,32,56,.96);border:2px solid var(--gold);border-radius:16px;padding:8px 14px;z-index:30;pointer-events:none;transition:transform .35s,opacity .35s;max-width:88vw}
 #toast.in{transform:translate(-50%,0);opacity:1}
@@ -266,7 +270,7 @@ button.goal{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6);anima
   <div id="joyzone" aria-hidden="true"></div>
   <div class="hud">
     <div><div class="pill" id="fl">1층</div><button id="mapb">미션 목록</button></div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end"><div class="pill" id="bag"></div><div style="display:flex;gap:6px"><button id="nbb" aria-label="증거 수첩">📓 수첩</button><button id="sndb" aria-pressed="true" aria-label="소리 끄기">🔊</button><button id="setb" aria-label="설정">⚙️</button><button id="fsb" aria-label="전체화면" hidden>⛶</button></div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end"><div class="pill" id="bag"></div><div style="display:flex;gap:6px"><button id="nbb" aria-label="증거 수첩">📓 수첩</button><button id="camb">📹 0/2</button><button id="sndb" hidden aria-pressed="true" aria-label="소리 끄기">🔊</button><button id="setb" aria-label="설정">⚙️</button><button id="fsb" aria-label="전체화면" hidden>⛶</button></div></div>
   </div>
   <button id="navb" aria-pressed="true">내비</button>
   <div id="tip" hidden></div>
@@ -459,12 +463,13 @@ const C={
   pin:'',                // 시트를 쓰지 않을 때만 쓰는 스태프 PIN. 시트 연동 중에는 비워 두세요 (PIN은 Apps Script의 STAFF_PIN으로만 확인해요. 이 파일은 공개라 여기 적으면 누구나 볼 수 있어요)
   hintPen:30,            // 힌트 감점(초)
   wrongPen:10,           // 오답 감점(초)
-  siteBonus:20,          // 현장 코드 1개당 단축(초)
-  onsite:true,           // false면 현장 코드 없이 출입카드 자동 발급(테스트용)
+  siteBonus:20,          // CCTV 1대 확인할 때마다 단축(초)
+  camNeed:2,             // 사건 현장에 들어가려면 꼭 확인해야 하는 CCTV 수
+  onsite:true,           // false면 CCTV를 찾지 않아도 사건 현장에 들어갈 수 있음(테스트용)
   code:'GRACE',           // 범인 (주형 가닥 → mRNA → 아미노산 기호)
   tiers:{basic:[[360,'골드'],[480,'실버']],adv:[[360,'골드'],[480,'실버']]},  // 초 이내 → 인증 (넘으면 last 등급)
   last:'브론즈',
-  site:{lib:'3150',arts:'2580',health:'8264',meal:'5091',phys:'4417',club1:'6628',dig:'1593',card:'7351'},  // 실제 장소에 붙일 4자리 코드
+  site:{cam1:'4827',cam2:'9316',cam3:'2754',cam4:'6083',cam5:'7149'},  // 실제 3층 복도에 붙일 CCTV 카드의 4자리 코드
   key:'biome-escape-v4'
 };
 
@@ -518,14 +523,13 @@ const SPOTS=[
   next:'일지 마지막 줄: "범인의 이름을 적어 둔 내 연구 노트를 찾아. 분자생물학 책이 꽂힌 곳이다."'},
  {id:'lib',n:5,f:0,x:813,y:344,room:'1층 도서관(책마루)',stage:'핵 · 설계도 보관소',frag:'CTT',
   scene:'분자생물학 서가에 닥터 K의 연구 노트 첫 장이 꽂혀 있다. 여백에 떨리는 글씨: "범인의 이름은 설계도에 새겨 두었다. 지금까지 모은 조각이 바로 그 설계도다."',
-  next:'노트 뒷면: "중앙현관에서 출입카드를 챙긴 다음, 채움마당 큰 계단 앞을 찾아봐. 해독하는 법은 범인이 읽지 못하게 옛말로 적어 숨겨 두었다."'},
+  next:'노트 뒷면: "채움마당 큰 계단 앞을 찾아봐. 해독하는 법은 범인이 읽지 못하게 옛말로 적어 숨겨 두었다."'},
  {id:'dig',n:6,f:0,x:166,y:410,room:'1층 채움마당 앞',stage:'발견 · 숨겨진 글월',doc:1,
   scene:'채움마당 큰 계단 밑 틈에서 낡은 나무 상자가 나왔다. 안에는 15세기 언해본처럼 꾸민 종이 한 장이 들어 있다. 닥터 K가 범인이 읽지 못하도록 옛말로 적어 둔 해독 지침이다.',
-  next:'상자 바닥의 쪽지: "이제 3층 미술실로 가라. 내 마지막 작품이 거기 걸려 있다. 출입카드도 잊지 말고."'},
+  next:'상자 바닥의 쪽지: "이제 3층 미술실로 가라. 내 마지막 작품이 거기 걸려 있다."'},
  {id:'arts',n:7,f:2,x:131,y:488,room:'3층 미술실',stage:'예체능 · 마지막 작품',art:1,
   scene:'불 꺼진 미술실, 이젤 위에 천이 덮인 캔버스가 있다. 천을 걷자 그림 대신 오선지가 붙어 있다. 닥터 K는 바이옴에 들어오기 전 오케스트라 단원이었다.',
   next:'악보 아래 서명: "이제 사건 현장으로 가라. 숨겨진 글월이 마지막 메시지를 읽게 해 줄 것이다."'},
- {id:'card',f:0,x:774,y:560,room:'1층 중앙현관',kind:'card'},
  {id:'door',f:2,x:1057,y:248,room:'3층 화학·생명과학실1 (사건 현장)',kind:'final'}
 ];
 /* 용의자 (모두 가상 인물) */
@@ -547,9 +551,42 @@ const TSPOTS=[
  {id:'t2',kind:'text',x:700,y:248,room:'연습 단말기 1'},
  {id:'t3',kind:'pick',x:990,y:248,room:'연습 단말기 2'},
  {id:'t4',kind:'npc',x:990,y:566,room:'홀로그램 사상가'},
- {id:'t5',kind:'code',x:700,y:568,room:'현장 코드 포스터'},
+ {id:'t5',kind:'code',x:700,y:568,room:'CCTV'},
  {id:'t6',kind:'exit',x:1110,y:410,room:'이송 장치'}].map(t=>({...t,f:TUTF}));
 const STEPS=SPOTS.filter(s=>s.n),FRAGS=STEPS.filter(s=>s.frag);
+/* ===== 3층 CCTV 5대: 실제 3층 복도의 카드에서 4자리 코드를 찾아 넣으면 단서 영상이 열림. 위치를 바꾸려면 x·y·room만 고치면 됨 ===== */
+const CAMS=[
+ {id:'cam1',n:1,f:2,x:1395,y:250,room:'과학동아리실2 앞'},
+ {id:'cam2',n:2,f:2,x:1330,y:488,room:'2-9·2-10 사이'},
+ {id:'cam3',n:3,f:2,x:872,y:620,room:'2-5·2-6 사이'},
+ {id:'cam4',n:4,f:2,x:470,y:488,room:'정독실2 앞'},
+ {id:'cam5',n:5,f:2,x:195,y:620,room:'2-1·2-2 사이'}];
+/* 스토리별 영상 단서 (k: 관련 용의자 · look: 실루엣 · p: 손에 든 것 · t: 한두 문장) */
+const CLIPS={
+ grace:[
+  {tm:'18:20',k:'HENRY',look:'none',p:'bag',t:'헨리가 가방을 메고 계단을 내려간다. 그 뒤로 3층에 다시 오지 않았다.'},
+  {tm:'17:48',k:'GRACE',look:'bun',p:'key',t:'흰 가운을 입은 누군가가 독소 냉동고 쪽으로 걸어간다. 손에서 열쇠가 반짝인다.'},
+  {tm:'18:30',k:'CLARA',look:'long',p:'box',t:'클라라가 시료 상자를 내려놓고 서둘러 떠난다. 찻잔 근처에는 가지 않았다.'},
+  {tm:'21:10',k:'DANTE',look:'cap',p:'torch',t:'단테가 손전등을 들고 순찰한다. 문이 잠겼는지만 확인하고 지나간다.'},
+  {tm:'18:05',k:'GRACE',look:'bun',p:'cup',t:'머리를 올려 묶은 사람이 김이 나는 찻잔을 들고 닥터 K의 연구실로 들어간다.'}],
+ dylan:[
+  {tm:'17:50',k:'DYLAN',look:'hood',p:'cup',t:'후드를 쓴 사람이 파티 찻잔을 혼자 나른다. 도와주겠다는 친구를 돌려보낸다.'},
+  {tm:'19:30',k:'EVE',look:'bun',p:'paper',t:'이브가 연구비 서류를 구겨 쥐고 나온다. 화가 나 보이지만 찻잔은 만지지 않았다.'},
+  {tm:'20:15',k:'SANTA',look:'santa',p:'phone',t:'산타 옷을 입은 손님이 연구실 사진만 몰래 찍는다. 음료 쪽에는 가지 않았다.'},
+  {tm:'21:05',k:'NOAH',look:'cap',p:'torch',t:'노아가 전기 점검표를 들고 배전함으로 향한다. 4분 뒤 CCTV가 꺼진다.'},
+  {tm:'18:05',k:'DYLAN',look:'hood',p:'vial',t:'누군가 빈 유리병을 쓰레기통 깊숙이 밀어 넣는다. 라벨에 "R-7"이라고 적혀 있다.'}],
+ helen:[
+  {tm:'17:50',k:'HELEN',look:'long',p:'key',t:'긴 머리의 새 조교가 냉동고 열쇠를 돌린다. 소매를 자꾸 끌어내려 손목을 가린다.'},
+  {tm:'20:02',k:'SAM',look:'none',p:'phone',t:'사무엘이 전화를 받으며 서성인다. 통화가 끝나자 그대로 교무실로 돌아갔다.'},
+  {tm:'20:10',k:'HANNA',look:'bun',p:'none',t:'한나가 비틀거리는 닥터 K를 부축해 보건실로 데려간다. 몹시 놀란 얼굴이다.'},
+  {tm:'21:00',k:'LEO',look:'cap',p:'torch',t:'레오가 동아리실 앞을 순찰한다. 문은 열지 않고 지나간다.'},
+  {tm:'20:40',k:'HELEN',look:'long',p:'coat',t:'젖은 발자국을 남기며 누군가 그을린 실험복을 안고 간다. 10년 전 사진 속 얼굴과 닮았다.'}],
+ teddy:[
+  {tm:'18:00',k:'TEDDY',look:'bear',p:'cup',t:'공연을 준비할 시간인데, 곰 탈이 찻잔을 들고 연구실 쪽으로 걸어간다.'},
+  {tm:'17:10',k:'NICK',look:'none',p:'none',t:'닉 선생님이 잃어버린 산타 모자를 찾아 두리번거린다. 명단은 들고 있지 않다.'},
+  {tm:'19:00',k:'RYAN',look:'hood',p:'bag',t:'라이언이 닥터 K와 악수하고 학교를 나간다. 표정이 한결 밝아졌다.'},
+  {tm:'21:20',k:'MINA',look:'long',p:'paper',t:'미나가 "나쁜 아이 명단"을 떼어 들고 신고하러 달려간다.'},
+  {tm:'21:12',k:'TEDDY',look:'bear',p:'none',t:'곰 탈이 멈춰 서서 카메라를 올려다본다. 벗은 장갑 사이로 사람 손이 보인다.'}]};
 /* ===== 스토리 4종 (스태프 메뉴에서 전환, 시트에 저장되면 모든 참가자 폰에 적용) =====
    지도·문제·순서는 같고, 도입 글·용의자·장면 글·노트 조각·범인 이름·결말만 바뀐다.
    노트 조각 = 범인 이름 글자의 코돈(mRNA)을 주형 가닥(3′→5′)으로 바꾼 것 */
@@ -1385,7 +1422,7 @@ function editor(pin,lv,id,flash,vi){
   const q=QS[lv][id][vi],d=DEFQ[lv][id][vi],changed=!!cur[vi];
   const draft=JSON.parse(JSON.stringify(OV));
   show('page');
-  const siteRows=SPOTS.filter(s=>DEFC.site[s.id]).map(s=>`<label for="sc_${s.id}">${esc(s.room)}${s.kind==='card'?' (출입카드)':''}</label><input id="sc_${s.id}" value="${esc(C.site[s.id])}" inputmode="numeric" maxlength="4" autocomplete="off">`).join('');
+  const siteRows=CAMS.map(s=>`<label for="sc_${s.id}">CCTV ${s.n} · ${esc(s.room)}</label><input id="sc_${s.id}" value="${esc(C.site[s.id])}" inputmode="numeric" maxlength="4" autocomplete="off">`).join('');
   const tierRows=l=>C.tiers[l].map((t,i)=>`<div><label for="t_${l}_${i}">${l==='basic'?'BASIC':'ADV'} ${esc(t[1])} (초 이내)</label><input id="t_${l}_${i}" type="number" inputmode="numeric" value="${t[0]}"></div>`).join('');
   SCR='ed';
   app.innerHTML=`<div class="ed"><div class="edbar"><button class="ghost" id="eb">← 뒤로가기</button><b>문제 · 코드 편집</b></div><section class="card"><p class="tag">문제 편집</p>
@@ -1406,11 +1443,11 @@ function editor(pin,lv,id,flash,vi){
   <div class="row" style="margin-top:12px"><button class="ghost" id="pvb">미리 보기</button><button class="ghost" id="rst" ${changed?'':'disabled'}>기본값으로</button></div>
   <div id="pv"></div><div class="msg" id="em"></div>
   <button class="go" id="sq">이 문제 저장</button></section>
-  <section class="card"><p class="tag">현장 코드</p><p class="mute">숫자 4자리. 실제 장소에 붙인 종이와 같아야 해요.</p>${siteRows}</section>
+  <section class="card"><p class="tag">3층 CCTV 코드</p><p class="mute">숫자 4자리. 실제 3층에 붙인 카드와 같아야 해요.</p>${siteRows}</section>
   <section class="card"><p class="tag">시간 · 등급</p><div class="grid2">
   <div><label for="hp">힌트 벌점 (초)</label><input id="hp" type="number" inputmode="numeric" value="${C.hintPen}"></div>
   <div><label for="wp">오답 벌점 (초)</label><input id="wp" type="number" inputmode="numeric" value="${C.wrongPen}"></div>
-  <div><label for="sb">현장 인증 단축 (초)</label><input id="sb" type="number" inputmode="numeric" value="${C.siteBonus}"></div><div></div>
+  <div><label for="sb">CCTV 1곳당 단축 (초)</label><input id="sb" type="number" inputmode="numeric" value="${C.siteBonus}"></div><div></div>
   ${tierRows('basic')}${tierRows('adv')}</div>
   <div class="msg" id="cm"></div><button class="go" id="sc">코드 · 시간 저장</button>
   <p class="mute">최종 해독 답(GRACE)은 DNA 조각과 묶여 있어서 여기서 바꿀 수 없어요.</p></section></div>`;
@@ -1452,8 +1489,8 @@ function editor(pin,lv,id,flash,vi){
     push(draft,'em','저장했어요.')};
   $('rst').onclick=()=>{const sl=slot();delete sl[vi];tidy();push(draft,'em','기본 문제로 되돌렸어요.')};
   $('sc').onclick=()=>{
-    const site={};for(const k in DEFC.site){const v=norm($('sc_'+k).value);if(!/^\d{4}$/.test(v))return msg('cm','현장 코드는 숫자 4자리여야 해요.','bad');if(v!==DEFC.site[k])site[k]=v}
-    const vals=Object.values(Object.assign({},DEFC.site,site));if(new Set(vals).size!==vals.length)return msg('cm','현장 코드끼리 겹치면 안 돼요.','bad');
+    const site={};for(const k in DEFC.site){const v=norm($('sc_'+k).value);if(!/^\d{4}$/.test(v))return msg('cm','CCTV 코드는 숫자 4자리여야 해요.','bad');if(v!==DEFC.site[k])site[k]=v}
+    const vals=Object.values(Object.assign({},DEFC.site,site));if(new Set(vals).size!==vals.length)return msg('cm','CCTV 코드끼리 겹치면 안 돼요.','bad');
     const num=k=>{const n=Math.round(+$(k).value);return Number.isFinite(n)&&n>=0?n:null};
     const pen={hintPen:num('hp'),wrongPen:num('wp'),siteBonus:num('sb')};if(Object.values(pen).some(v=>v==null))return msg('cm','시간은 0 이상의 숫자로 적어 주세요.','bad');
     const tiers={};for(const l of ['basic','adv']){const t=C.tiers[l].map((x,i)=>[num(`t_${l}_${i}`),x[1]]);
@@ -1506,7 +1543,7 @@ function stvTour(){
    ...sec('깜놀 연출','계속 내려 <b>깜놀 연출 미리보기</b>를 찾아보세요.','무서운 장면을 미리 볼 수 있어요. 무서워하는 참가자에게는 게임 속 <b>⚙️ 설정</b>에서 끌 수 있다고 알려 주세요.'),
    ...(rec.length?[...sec('구글 시트 전체 기록','더 내려 <b>구글 시트 전체 기록</b>을 찾아보세요.','모든 폰의 수료·경품 기록을 보고 고치는 곳이에요. 지금은 <b>연습용 표</b>로 바꿔 뒀으니 마음껏 눌러 보세요. 실제 기록은 바뀌지 않아요.'),...rec]:[]),
    ...sec('맵 미리보기','기록은 여기까지! 아래로 내려 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 정답과 힌트가 같이 보여요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'),
-   ...sec('현장 코드 (실제','조금 더 내려 <b>현장 코드</b> 표를 찾아보세요.','장소에 붙인 코드예요. 종이가 떨어졌다고 하면 여기서 보고 다시 붙여요.','특히 중앙현관 <b>출입카드 코드</b>가 없으면 게임을 끝낼 수 없어요.'),
+   ...sec('3층 CCTV 코드 (실제','조금 더 내려 <b>3층 CCTV 코드</b> 표를 찾아보세요.','실제 3층 복도에 붙인 카드의 코드예요. 카드가 떨어졌다고 하면 여기서 보고 다시 붙여요.','참가자는 5곳 중 <b>2곳을 꼭</b> 찾아야 게임을 끝낼 수 있어요. 어디 있는지 물으면 게임 속 📹 지도를 보라고 알려 주세요.'),
    ...sec('BASIC 정답','더 내려 <b>BASIC 정답</b>을 찾아보세요.','막힌 참가자를 도울 때 봐요. <b>정답은 말하지 말고</b> 힌트 버튼을 알려 주세요. ADVANCED 정답은 이 아래에 있어요.'),
    ...sec('이 기기 초기화','맨 아래까지 내려 <b>이 기기 초기화</b>를 찾아보세요.','이 폰의 게임 진행이 지워져요. <b>참가자 폰에서는 누르지 마세요!</b>'),
    {k:'say',x:'메뉴는 여기까지예요. 이제 제일 중요한 <b>경품 지급</b>을 연습해요!'}],()=>stvDrill())}
@@ -1649,10 +1686,10 @@ function staffOpen(){
     <div class="row"><button class="ghost" id="stv1" style="flex:1 1 100%;color:var(--ink)">처음부터 보기</button><button class="ghost" id="stv2" style="flex:1 1 45%;color:var(--ink)">경품 지급 연습</button>${C.sheet?'<button class="ghost" id="stv3" style="flex:1 1 45%;color:var(--ink)">기록 고치기 연습</button>':''}</div></section>
     <div id="info"></div><button class="ghost" id="back" style="width:100%">스태프 화면 종료</button>`;
     $('back').onclick=staffAsk;$('stv1').onclick=stvTour;$('stv2').onclick=()=>stvDrill();if($('stv3'))$('stv3').onclick=stvRec;
-    const rows=SPOTS.filter(s=>C.site[s.id]).map(s=>`<tr><td>${s.room}</td><td class="code">${C.site[s.id]}</td><td>${s.kind==='card'?'출입카드 발급 (필수)':'기록 '+C.siteBonus+'초 단축'}</td></tr>`).join('');
+    const rows=CAMS.map(s=>`<tr><td>${s.n}. ${s.room}</td><td class="code">${C.site[s.id]}</td><td>−${C.siteBonus}초</td></tr>`).join('');
     const ans=lv=>SPOTS.filter(s=>QS[lv][s.id]).map(s=>`<tr><td>${s.room}</td><td>${QS[lv][s.id].map((q,i)=>`<span style="${q.use===false?'opacity:.45':''}">${i+1}) ${q.type==='shape'?q.ans.map(x=>shp(x,16)).join(''):esc(q.type==='mc'?q.ans:q.ans[0])}${q.use===false?' (보관)':''}</span>`).join('<br>')}</td></tr>`).join('');
-    $('info').innerHTML=`<section class="card" style="border-color:var(--gold)"><p class="tag" style="color:var(--gold)">🗺️ 맵 미리보기</p><p class="mute">참가자와 똑같은 학교 맵을 돌아다니며, 처음부터 모든 장소의 문제를 열어 볼 수 있어요. 정답과 힌트가 함께 보이고, 같은 장소의 다른 문제로 바꿔 볼 수도 있어요. 수료증·랭킹·시트 기록에는 남지 않아요.</p><div class="row"><button class="go" data-pv="basic">BASIC 미리보기</button><button class="go" data-pv="adv">ADVANCED 미리보기</button></div></section><section class="card"><p class="tag">현장 코드 (실제 장소에 붙일 것)</p><table><thead><tr><th>장소</th><th>코드</th><th>효과</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="mute">현장 코드 사용: ${C.onsite?'켜짐':'꺼짐 (출입카드 자동 발급)'}</p></section>
+    $('info').innerHTML=`<section class="card" style="border-color:var(--gold)"><p class="tag" style="color:var(--gold)">🗺️ 맵 미리보기</p><p class="mute">참가자와 똑같은 학교 맵을 돌아다니며, 처음부터 모든 장소의 문제를 열어 볼 수 있어요. 정답과 힌트가 함께 보이고, 같은 장소의 다른 문제로 바꿔 볼 수도 있어요. 수료증·랭킹·시트 기록에는 남지 않아요.</p><div class="row"><button class="go" data-pv="basic">BASIC 미리보기</button><button class="go" data-pv="adv">ADVANCED 미리보기</button></div></section><section class="card"><p class="tag">3층 CCTV 코드 (실제 복도에 붙일 것)</p><table><thead><tr><th>장소</th><th>코드</th><th>효과</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="mute">5곳 중 ${C.camNeed}곳을 찾아야 사건 현장에 들어갈 수 있어요.</p></section>
     <p class="mute" style="margin:0 4px 8px">장소마다 문제가 여러 개 있고, 참가자는 "보관"이 아닌 문제 중 하나를 무작위로 받아요. 번호는 편집 화면의 문제 번호와 같아요.</p><section class="card"><p class="tag">BASIC 정답</p><table><tbody>${ans('basic')}</tbody></table></section>
     <section class="card"><p class="tag">ADVANCED 정답</p><table><tbody>${ans('adv')}</tbody></table><p class="mute">해독 (${STORY.name}): ${FRAGS.map(s=>s.frag).join(' ')} → mRNA ${storyMRNA().join(' ')} → 암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → ${C.code} (${(SUSPECTS.find(p=>p.k===C.code)||{}).ko||''})</p></section>
     <section class="card"><p class="tag">수료증 · 경품 지급 기록 (이 기기)</p><div id="lrec"></div></section>
@@ -1673,7 +1710,7 @@ function staffOpen(){
       applyOV(next);try{localStorage.setItem(CK,JSON.stringify(OV))}catch(e){}if(SCR==='menu'){const y=page.scrollTop;staffOpen();page.scrollTop=y}});
     const sp=document.createElement('section');sp.className='card';
     sp.innerHTML=`<p class="tag">깜놀 연출 미리보기</p><p class="mute">참가자 기록에는 영향이 없어요. 소리가 나니 볼륨을 확인하세요.</p>
-    <div class="row" style="flex-wrap:wrap;gap:8px">${[['final','최종 현장 범인'],['ghost','보건실 얼굴'],['portrait','미술실 초상화'],['hands','출입카드 손바닥'],['drip','오답 피']].map(([k,l])=>`<button class="ghost" data-sc="${k}" style="flex:1 1 40%">${l}</button>`).join('')}</div>`;
+    <div class="row" style="flex-wrap:wrap;gap:8px">${[['final','최종 현장 범인'],['ghost','보건실 얼굴'],['portrait','미술실 초상화'],['hands','CCTV 손바닥'],['drip','오답 피']].map(([k,l])=>`<button class="ghost" data-sc="${k}" style="flex:1 1 40%">${l}</button>`).join('')}</div>`;
     sp.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const k=b.dataset.sc;if(k==='drip'){sndInit();sndWrong();drips()}else scare(k,true)});
     const cp=document.createElement('section');cp.className='card';const cur=(OV&&OV.story)||'grace';
     cp.innerHTML=`<p class="tag">엔딩 컷씬 미리보기</p><p class="mute">범인을 맞혔을 때 나오는 컷씬이에요. 참가자 기록에는 영향이 없어요. 지금 축제 스토리: <b>${STORIES[cur].name}</b></p>
@@ -1747,7 +1784,8 @@ function shakeBox(){sndWrong();drips();sbox.classList.remove('shake');void sbox.
 
 function bag(){
   const got=frags();
-  $('bag').innerHTML=FRAGS.map(s=>`<i class="${st.solved[s.id]?'on':''}">${st.solved[s.id]?s.frag:'···'}</i>`).join('')+`<em class="${st.solved.dig?'on':''}">문서</em><em class="${st.card?'on':''}">카드</em>`;
+  $('bag').innerHTML=FRAGS.map(s=>`<i class="${st.solved[s.id]?'on':''}">${st.solved[s.id]?s.frag:'···'}</i>`).join('')+`<em class="${st.solved.dig?'on':''}">문서</em>`;
+  $('camb').textContent=`📹 ${camsN()}/${camOK()?CAMS.length:C.camNeed}`;$('camb').classList.toggle('need',!camOK());$('camb').setAttribute('aria-label',`3층 CCTV ${camsN()}곳 확인${camOK()?'':', '+camLeft()+'곳 더 필요'}`);
   $('fl').textContent=FLOORS[st.f].name;
 }
 
@@ -1756,8 +1794,8 @@ function missionList(){
   openSheet(`<p class="tag">수사 기록</p><h2>닥터 K의 단서를 따라서</h2>
   <div class="list">${STEPS.map(s=>{const done=st.solved[s.id],cur=nx&&nx.id===s.id;
     return `<div>${done?`<s>${s.n}. ${s.room}</s>`:`<span>${s.n}. ${cur?s.room:'???'}</span>`}<em>${done?(s.frag||(s.art?'작품 해독':'문서 획득')):cur?'지금 여기로':'잠김'}</em></div>`}).join('')}
-  <div><span>출입카드 · 1층 중앙현관</span><em>${st.card?'발급 완료':'필요'}</em></div>
-  <div><span>사건 현장 · 최종 해독</span><em>${!nx&&st.card?'지금 여기로':'대기'}</em></div></div>
+  <div><span>📹 3층 CCTV ${C.camNeed}곳</span><em>${camOK()?'완료':camsN()+' / '+C.camNeed}</em></div>
+  <div><span>사건 현장 · 최종 해독</span><em>${!nx&&camOK()?'지금 여기로':'대기'}</em></div></div>
   <p class="mute">모은 조각: ${FRAGS.filter(s=>st.solved[s.id]).map(s=>s.frag+' ('+rotTxt(s.rot)+')').join(' · ')||'아직 없음'}</p>
   <p class="mute">사상가 도감 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명 · 힌트권 <b>${st.cp||0}</b>장 <span style="font-size:12px">(복도에서 사상가를 만나 보자)</span></p>
   <p class="mute">계단실 안이나 큰 계단 끝에서 다른 층으로 이동한다.</p>
@@ -1767,7 +1805,7 @@ function missionList(){
 }
 function resetAsk(){
   openSheet(`<p class="tag">진행 초기화</p><h2>처음부터 다시 할까요?</h2>
-  <p>모은 조각, 출입카드, 기록 시간이 모두 지워지고 시작 화면으로 돌아가요.</p>
+  <p>모은 조각, CCTV 단서, 기록 시간이 모두 지워지고 시작 화면으로 돌아가요.</p>
   <p class="mute">이미 받은 수료증과 경품 수령 이력은 지워지지 않아요. 같은 학번은 같은 과정에서 경품을 다시 받을 수 없어요.</p>
   <button class="go" id="rsy" style="background:var(--coral);color:#fff">초기화하기</button>`);
   $('rsy').onclick=()=>{const keep={sid:st.sid,name:st.name,lvl:st.lvl,noScare:st.noScare};st=Object.assign(blank(),keep);save();closeSheet();render()};
@@ -1797,7 +1835,7 @@ $('setb').onclick=settingsView;
 const brandEl=document.querySelector('#top .brand');
 function quitAsk(){if(SCR||PREV)return staffAsk();if(st.phase!=='play')return;keys.clear();joyV.x=joyV.y=0;
   openSheet(`<p class="tag">게임 중단</p><h2>게임을 중단하시겠습니까?</h2>
-  <p>진행 사항이 초기화돼요. 모은 조각, 출입카드, 기록 시간이 모두 지워지고 시작 화면으로 돌아가요.</p>
+  <p>진행 사항이 초기화돼요. 모은 조각, CCTV 단서, 기록 시간이 모두 지워지고 시작 화면으로 돌아가요.</p>
   <p class="mute">이미 받은 수료증과 경품 수령 이력은 지워지지 않아요.</p>
   <div class="row"><button class="ghost" id="qno">계속하기</button><button class="go" id="qyes" style="background:var(--coral);color:#fff">중단하기</button></div>`);
   sheet.style.zIndex='80'; /* 튜토리얼 어둠막보다 위 */
@@ -2048,7 +2086,6 @@ function artChoose(s){
   const pick=(t,L)=>{st.artPick=t;st.qv=st.qv||{};st.qv[st.lvl+'.arts']=L[Math.floor(Math.random()*L.length)];save();openSpot(s)};
   $('apm').onclick=()=>pick('music',M);$('apa').onclick=()=>pick('art',A);return true}
 function openSpot(s){
-  if(s.kind==='card')return cardReader(s);
   if(s.id==='arts'&&!st.solved.arts&&!st.artPick&&!st.tut&&(PREV||(()=>{const nx=nextStep();return !nx||nx.id===s.id})())&&artChoose(s))return;
   if(s.kind==='final')return finalDoor(s);
   if(st.solved[s.id]&&!PREV)return solvedView(s);
@@ -2083,18 +2120,33 @@ function openSpot(s){
   else{const a=$('a');const go=()=>{const v=norm(a.value);if(!v)return a.focus();q.ans.includes(v)?right():(wrong(),a.select())};$('ck').onclick=go;a.onkeydown=e=>{if(e.key==='Enter')go()}}
 }
 
-function siteBlock(s,label){
-  if(!C.onsite||!C.site[s.id]||st.site[s.id])return st.site[s.id]?`<p class="ok msg">현장 인증 완료 (−${C.siteBonus}초)</p>`:'';
-  return `<div class="site"><b>현장 보너스</b><p style="margin:6px 0">${label}</p>
-  <input id="sc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 코드"><button class="go" id="sb">코드 확인</button><div class="msg" id="sm"></div></div>`;
+const camsN=()=>CAMS.filter(c=>st.site[c.id]).length,camOK=()=>!C.onsite||camsN()>=C.camNeed,camLeft=()=>camOK()?0:C.camNeed-camsN();
+const clipOf=c=>(CLIPS[storyId()]||CLIPS.grace)[c.n-1];
+const camEv=()=>CAMS.filter(c=>st.site[c.id]).map(c=>({...clipOf(c),room:'CCTV '+c.n+' · '+clipOf(c).tm}));
+/* 3층 작은 지도: 방 이름은 큰 방만, CCTV는 번호 핀 */
+function camMap(){const F=FLOORS[2],bx=30,by=85,bw=1420,bh=700;
+  return `<svg class="cmap" viewBox="${bx} ${by} ${bw} ${bh}" role="img" aria-label="3층 지도. CCTV 위치: ${CAMS.map(c=>c.n+'번 '+c.room).join(', ')}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#0b2038" rx="20"/>
+  ${F.walk.concat(F.inner).map(([x,y,w,h])=>`<rect x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" fill="#e6eef6"/>`).join('')}
+  ${F.rooms.filter(r=>!/홈베이스|배움마당/.test(r[4])).map(([x,y,w,h,l])=>{const b=l==='화학·생명과학실1',t=l==='화학·생명과학실1'?'사건 현장':l.replace('과학동아리실','동아리실').replace('화학·생명과학실','화생실');
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${b?'#c8363b':'#2c4d70'}" stroke="#0b2038" stroke-width="3"/>${w>=88&&!/계단|화장실/.test(l)||b?`<text x="${x+w/2}" y="${y+h/2+9}" text-anchor="middle" font-size="${b?30:/^2-/.test(t)?32:26}" font-weight="800" fill="${b?'#fff':'#bcd3ea'}">${t}</text>`:/계단/.test(l)?`<text x="${x+w/2}" y="${y+h/2+8}" text-anchor="middle" font-size="22" font-weight="700" fill="#8fb0d0">계단</text>`:''}`}).join('')}
+  ${CAMS.map(c=>{const d=st.site[c.id];return `<g><circle cx="${c.x}" cy="${c.y}" r="36" fill="${d?'#2f9e6a':'#ffd166'}" stroke="#0b2038" stroke-width="7"/><text x="${c.x}" y="${c.y+14}" text-anchor="middle" font-size="42" font-weight="900" fill="${d?'#fff':'#241a00'}">${d?'✓':c.n}</text></g>`}).join('')}</svg>`}
+function playClip(c,done){const v=clipOf(c);playCut([{k:'cctv',cam:c.n,tm:v.tm,look:v.look,p:v.p,t:v.t}],done||(()=>{}),{pause:st.phase==='play',title:`CCTV ${c.n} · ${c.room}`})}
+function camPanel(msg){
+  const n=camsN(),left=camLeft();
+  openSheet(`<p class="tag">📹 3층 CCTV</p><h2>${left?`CCTV를 ${left}곳 더 찾아요`:n<CAMS.length?'더 찾으면 기록이 줄어요':'CCTV를 모두 확인했어요'}</h2>
+  ${camMap()}
+  ${n<CAMS.length?`<p style="margin:8px 0 4px">실제 3층 복도에서 카드를 찾아 코드를 넣어요. 한 곳마다 <b>−${C.siteBonus}초</b></p>
+  <div class="camin"><input id="sc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 코드" aria-label="CCTV 코드 4자리"><button class="go" id="sb">확인</button></div>`:''}<div class="msg ${msg?'ok':''}" id="sm" aria-live="polite">${msg||''}</div>
+  ${n||PREV?`<div class="camrow">${CAMS.filter(c=>PREV||st.site[c.id]).map(c=>`<button class="ghost" data-c="${c.n}">▶ CCTV ${c.n}${PREV?` · ${C.site[c.id]}`:''}</button>`).join('')}</div>`:''}`);
+  sbox.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>playClip(CAMS[b.dataset.c-1]));
+  const go=()=>{const v=norm($('sc').value),c=CAMS.find(x=>C.site[x.id]===v),m=$('sm');
+    if(!c){m.textContent='코드가 맞지 않아요. 카드의 숫자를 다시 확인해 주세요.';m.className='msg bad';shakeBox();return}
+    if(st.site[c.id]){m.textContent=`CCTV ${c.n}은 이미 확인했어요.`;m.className='msg';return}
+    st.site[c.id]=1;addPen(-C.siteBonus);save();bag();$('sc').blur();const hit=camsN()===C.camNeed;
+    playClip(c,()=>{camPanel(`CCTV ${c.n} 확인! 기록 −${C.siteBonus}초`);setTimeout(checkBadges,400);if(hit)scareLater('hands',650)})};
+  if($('sb')){$('sb').onclick=go;$('sc').onkeydown=e=>{if(e.key==='Enter')go()}}
 }
-function bindSite(s,after){
-  const b=$('sb');if(!b)return;
-  b.onclick=()=>{
-    if(norm($('sc').value)===C.site[s.id]){st.site[s.id]=1;if(s.kind!=='card')addPen(-C.siteBonus);save();after();setTimeout(checkBadges,400)}
-    else{$('sm').textContent='코드가 맞지 않는다. 실제 장소의 포스터를 확인하자.';$('sm').className='msg bad';shakeBox()}
-  };
-}
+
 function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(fresh){setTimeout(checkBadges,1500);setTimeout(()=>evCard(s.id),350);sndRight();if(s.id==='health')scareLater('ghost',450);if(s.id==='arts')scareLater('portrait',450)}
   const nx=nextStep();
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':s.art?(pd?'엽서의 비밀을 읽었다':'악보를 해독했다'):'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
@@ -2102,35 +2154,22 @@ function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(f
   <div class="rotc">조각 뒷면의 화살표 <b>${rotTxt(s.rot)}</b></div>
   <p class="mute">닥터 K의 글씨로 적힌, 뜻을 알 수 없는 세 글자다. 뒷면에는 원판을 돌리라는 화살표가 있다. 둘 다 챙겨 두자.</p>`:s.art?`<p class="mute">${pd?'닥터 K가 엽서 뒤에 숨겨 둔 다음 길을 찾았다.':'닥터 K의 마지막 작품을 확인했다. 범인의 DNA를 읽는 감각이 생겼다.'}</p>`:`<p class="mute">해독 지침 문서를 챙겼다. 사건 현장에서 다시 볼 수 있다.</p>`}
   <!--R--><p style="margin-top:0">${(pd&&aq.next)||s.next}</p>
-  <div class="site" style="border-color:var(--mint);background:rgba(143,214,255,.08)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?`<b>${nx.room}</b>`:`<b>${st.card?'3층 화학·생명과학실1 (사건 현장)':'1층 중앙현관에서 출입카드를 받은 뒤 사건 현장으로'}</b>`}</p></div>
-  ${siteBlock(s,`실제로 <b>${s.room}</b> 앞에 가면 바이옴 포스터에 4자리 코드가 있다. 입력하면 기록이 ${C.siteBonus}초 줄어든다.`)}`);
-  bindSite(s,()=>solvedView(s));
-}
-
-function cardReader(s){
-  if(st.card)return openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급 완료</h2><p>이제 3층 화학·생명과학실1(사건 현장)으로 돌아가 닥터 K의 메시지를 해독하자.</p>`);
-  if(!C.onsite||PREV){
-    openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급기</h2>${PREV&&C.onsite&&C.site[s.id]?`<div class="pvans"><b>🔑 현장 코드</b><p>${C.site[s.id]}</p></div>`:''}<p>연구원 확인 완료. 카드를 받아 가세요.</p><button class="go" id="gc">카드 받기</button>`);
-    $('gc').onclick=()=>{st.card=1;save();bag();cardReader(s);scareLater('hands',650)};return;
-  }
-  openSheet(`<p class="tag">${s.room}</p><h2>출입카드 발급기</h2>
-  <p>"보안 등급 인증이 필요합니다." 이 카드가 없으면 격리문을 열 수 없다.</p>
-  ${siteBlock(s,`<b>실제 ${s.room}</b>에 직접 가서 바이옴 포스터의 4자리 인증 코드를 찾아 입력하라.`)}`);
-  bindSite(s,()=>{st.card=1;save();bag();cardReader(s);scareLater('hands',650)});
+  <div class="site" style="border-color:var(--mint);background:rgba(143,214,255,.08)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?`<b>${nx.room}</b>`:`<b>${camOK()?'':`CCTV ${camLeft()}곳을 더 찾은 뒤 `}3층 화학·생명과학실1 (사건 현장)</b>`}</p></div>
+  `);
 }
 
 function finalDoor(s){
   const got=PREV?FRAGS.map(f=>f.frag):frags(),need=FRAGS.length;
-  if(!PREV&&(got.length<need||!st.card||!st.solved.dig||!st.solved.arts)){
+  if(!PREV&&(got.length<need||!camOK()||!st.solved.dig||!st.solved.arts)){
     return openSheet(`<p class="tag">${s.room}</p><h2>사건 현장이 봉쇄되어 있다</h2>
-    <p>노트 조각 <b>${got.length} / ${need}</b> · 해독 지침 문서 <b>${st.solved.dig?'있음':'없음'}</b> · 미술실 작품 <b>${st.solved.arts?'해독':'아직'}</b> · 출입카드 <b>${st.card?'있음':'없음'}</b></p>
-    <p class="mute">모든 조각과 출입카드를 갖고 돌아오자. 위쪽 "미션 목록"에서 다음 목적지를 확인할 수 있다.</p>`);
+    <p>노트 조각 <b>${got.length} / ${need}</b> · 해독 지침 문서 <b>${st.solved.dig?'있음':'없음'}</b> · 미술실 작품 <b>${st.solved.arts?'해독':'아직'}</b> · CCTV <b>${camsN()} / ${C.camNeed}</b></p>
+    ${camOK()?'<p class="mute">단서를 모두 모아 돌아오자. 위쪽 "미션 목록"에서 다음 목적지를 볼 수 있다.</p>':'<button class="go" id="cgo">📹 CCTV 찾기</button>'}`),$('cgo')&&($('cgo').onclick=()=>camPanel());
   }
   if(!(st.iv&&st.iv.cctv)&&!st.tut)return interlude('cctv',()=>finalDoor(s));
   if(!st.lastOk){
     const q=curQ('door'),used=st.used.door;
     openSheet(`<p class="tag">최종 단계 · ${s.room}</p><h2>마지막 질문</h2>
-    <p class="mute">출입카드를 대자 닥터 K의 컴퓨터가 켜졌다. 화면에 남은 마지막 파일이 암호로 잠겨 있다. "이 질문에 답할 수 있는 사람만 내 메시지를 읽을 수 있다."</p>
+    <p class="mute">CCTV 기록을 내밀자 봉쇄가 풀렸다. 닥터 K의 컴퓨터가 켜졌다. 화면에 남은 마지막 파일이 암호로 잠겨 있다. "이 질문에 답할 수 있는 사람만 내 메시지를 읽을 수 있다."</p>
     <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · <span style="color:var(--gold)">${q.tag||'최종 융합 문제'}</span></p><p>${qText(q)}</p><!--R-->
     ${isPick(q)?pickHTML(q):`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`}
     <div class="msg" id="m"></div>
@@ -2228,7 +2267,7 @@ let liveT=0;
 function issueCert(){
   if(st.certNo)return REC.certs.find(c=>c.no===st.certNo);
   const n=secs(),at=Date.now();let h=7;for(const ch of `${st.sid}|${st.lvl}|${n}|${at}|${st.name}`)h=Math.imul(31,h)+ch.charCodeAt(0)|0;
-  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tier(n),hints:st.hints,site:Object.keys(st.site).filter(k=>k!=='card').length,eth:thinkersMet(),bd:myBadges().map(b=>b.id),lim:(C.tiers[st.lvl].find(t=>t[1]!==C.last&&n<=t[0])||[])[0]||0,at};
+  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tier(n),hints:st.hints,site:camsN(),eth:thinkersMet(),bd:myBadges().map(b=>b.id),lim:(C.tiers[st.lvl].find(t=>t[1]!==C.last&&n<=t[0])||[])[0]||0,at};
   REC.certs.push(c);saveRec();st.certNo=c.no;save();syncCert(c);return c;
 }
 /* ===== 인증 메달 · 랭킹 ===== */
@@ -2278,7 +2317,7 @@ function certHTML(c){
   <h2 class="ctitle">수 료 증</h2>
   <p class="csub">바이옴 연구소 살인 사건 수사 과정 · <b>${LV[c.lvl]}</b></p>
   ${medalSVG(c.tier,c.lim)}
-  <dl class="cdl"><dt>학번</dt><dd>${esc(c.sid)}</dd><dt>이름</dt><dd>${esc(c.name)}</dd><dt>수사 기록</dt><dd>${mmss(c.secs)} <span>(힌트 ${c.hints}회 · 현장 인증 ${c.site}곳)</span></dd><dt>인증</dt><dd>${MEDAL[c.tier]?`<b class="ctier">${c.tier} 인증</b>${c.lim?` <span>(${Math.round(c.lim/60)}분 이내)</span>`:''}`:'<b class="ctier">수료</b> <span>(완주 인증)</span>'}</dd>${c.truth?`<dt>숨은 진실</dt><dd><b style="color:#b8860b">🕵️ 진실 규명</b> · 흑막을 밝혀냄</dd>`:''}${c.bd&&c.bd.length?`<dt>배지</dt><dd>${badgeRow(c.bd,20)} <span>(${c.bd.length}개)</span></dd>`:''}${c.eth!=null?`<dt>연구윤리</dt><dd>만난 사상가 ${c.eth} / ${THINKER_TOTAL}명${c.eth>=THINKER_TOTAL?' · <b class="ctier">연구윤리 수사관</b>':''}</dd>`:''}</dl>
+  <dl class="cdl"><dt>학번</dt><dd>${esc(c.sid)}</dd><dt>이름</dt><dd>${esc(c.name)}</dd><dt>수사 기록</dt><dd>${mmss(c.secs)} <span>(힌트 ${c.hints}회 · CCTV ${c.site}곳)</span></dd><dt>인증</dt><dd>${MEDAL[c.tier]?`<b class="ctier">${c.tier} 인증</b>${c.lim?` <span>(${Math.round(c.lim/60)}분 이내)</span>`:''}`:'<b class="ctier">수료</b> <span>(완주 인증)</span>'}</dd>${c.truth?`<dt>숨은 진실</dt><dd><b style="color:#b8860b">🕵️ 진실 규명</b> · 흑막을 밝혀냄</dd>`:''}${c.bd&&c.bd.length?`<dt>배지</dt><dd>${badgeRow(c.bd,20)} <span>(${c.bd.length}개)</span></dd>`:''}${c.eth!=null?`<dt>연구윤리</dt><dd>만난 사상가 ${c.eth} / ${THINKER_TOTAL}명${c.eth>=THINKER_TOTAL?' · <b class="ctier">연구윤리 수사관</b>':''}</dd>`:''}</dl>
   <p class="cbody">위 사람은 학교를 한 바퀴 돌며 닥터 K가 남긴 단서를 모두 풀고, DNA 암호를 해독하여 범인을 정확히 지목하였으므로 바이옴 연구소 ${LV[c.lvl]} 수사 과정을 수료하였음을 증명합니다.</p>
   <p class="cdate">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</p>
   <div class="csign"><span>생명과학 동아리 바이옴</span><svg viewBox="0 0 70 70" class="seal" aria-label="바이옴 직인"><rect x="4" y="4" width="62" height="62" rx="6" fill="none" stroke="#c8363b" stroke-width="4"/><rect x="10" y="10" width="50" height="50" rx="3" fill="none" stroke="#c8363b" stroke-width="1.5"/><text x="35" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">바이옴</text><text x="35" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">之印</text></svg></div>
@@ -2317,7 +2356,7 @@ async function certImage(c){
   g.fillStyle='#0b2038';g.font=F(900,MEDAL[c.tier]?78:66);g.textBaseline='middle';g.fillText(MEDAL[c.tier]?c.tier:'수료',W/2,my-14);g.font=F(800,34);g.fillText(MEDAL[c.tier]?'인증':'완주 인증',W/2,my+52);g.textBaseline='alphabetic';
   /* 기록 */
   g.fillStyle='#ffd166';g.font=F(900,150);g.fillText(mmss(c.secs),W/2,1330);
-  g.fillStyle='#9db8d6';g.font=F(700,36);g.fillText(`수사 기록 · 힌트 ${c.hints}회 · 현장 인증 ${c.site}곳${c.eth?` · 사상가 ${c.eth}명`:''}`,W/2,1390);
+  g.fillStyle='#9db8d6';g.font=F(700,36);g.fillText(`수사 기록 · 힌트 ${c.hints}회 · CCTV ${c.site}곳${c.eth?` · 사상가 ${c.eth}명`:''}`,W/2,1390);
   const gr=gradeOf?gradeOf(c.sid):'';g.fillStyle='#ffffff';g.font=F(900,64);g.fillText(`${gr?gr+' ':''}${c.name}`,W/2,1478);
   g.fillStyle='#7f9bbb';g.font=F(600,30);const d=new Date(c.at);g.fillText(`제 ${c.no} 호 · ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,W/2,1530);
   if(c.truth){g.save();g.translate(W-190,1160);g.rotate(-.22);g.strokeStyle='#e0b23c';g.lineWidth=8;g.strokeRect(-130,-52,260,104);g.lineWidth=3;g.strokeRect(-118,-40,236,80);g.fillStyle='#e0b23c';g.font=F(900,50);g.fillText('진실 규명',0,18);g.restore()}
@@ -2443,7 +2482,7 @@ function step(dt){
   st.face=vx<-.1?-1:vx>.1?1:(st.face||1);st.moving=len>.1;
   if(!npcReady){placeNPCs();placeEgg();placeRecs();npcReady=1}
   if(st.tut===1&&st.f===TUTF&&TG.mode==='walk'&&Math.hypot(TSPOTS[0].x-st.x,TSPOTS[0].y-st.y)<32){tutNext(2)}
-  const cands=[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...npcCands(st.f),...recCands(st.f),...(st.egg&&st.egg.f===st.f&&!(st.bd&&st.bd.xmas)&&!st.tut?[{t:'egg',x:st.egg.x,y:st.egg.y,room:'피 묻은 무언가'}]:[])];
+  const cands=[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...(F.tut?[]:CAMS.filter(c=>c.f===st.f).map(c=>({...c,t:'cam',room:'CCTV '+c.n}))),...npcCands(st.f),...recCands(st.f),...(st.egg&&st.egg.f===st.f&&!(st.bd&&st.bd.xmas)&&!st.tut?[{t:'egg',x:st.egg.x,y:st.egg.y,room:'피 묻은 무언가'}]:[])];
   near=null;let best=46;
   for(const c of cands){const d=Math.hypot(c.x-st.x,c.y-st.y);if(d<best&&reachLine(F,st.x,st.y,c.x,c.y)){best=d;near=c}}
   const act=$('act'),tip=$('tip');
@@ -2928,7 +2967,7 @@ function stairPlan(cf,from,T){
       else for(const s2 of FLOORS[nf].stairs){if(!sameArea(nf,L,[s2.x,s2.y]))continue;const L2=landing(s2,nf,T.f);if(L2&&sameArea(T.f,L2,tgt)){ok2.push(s);break}}}}
   return ok.length?ok:ok2;
 }
-const navTarget=()=>st.tut&&st.f===TUTF?TSPOTS[st.tut-1]:st.solved.lib&&!st.solved.dig&&!st.card?SPOTS.find(s=>s.kind==='card'):nextStep()||(!st.card?SPOTS.find(s=>s.kind==='card'):SPOTS.find(s=>s.kind==='final'));
+const navTarget=()=>st.tut&&st.f===TUTF?TSPOTS[st.tut-1]:nextStep()||SPOTS.find(s=>s.kind==='final');
 const shortRoom=T=>T.room.replace(/^\d층 /,'').replace(/ \(.*\)$/,'');
 function updateNav(){
   const T=navTarget(),b=$('navb');
@@ -2956,7 +2995,7 @@ function fsBtn(){const b=$('fsb');if(!b)return;b.hidden=!fsReq||standalone;b.tex
 let fsFirst=true;
 addEventListener('pointerup',e=>{if(fsFirst){fsFirst=false;if(!(e.target&&e.target.closest&&e.target.closest('#fsb')))goFS()}},{passive:true});
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsBtn();setTimeout(()=>dispatchEvent(new Event('resize')),60)}));
-$('sndb').onclick=sndToggle;$('fsb').onclick=()=>fsOn()?exitFS():goFS();fsBtn();
+$('camb').onclick=()=>camPanel();$('sndb').onclick=sndToggle;$('fsb').onclick=()=>fsOn()?exitFS():goFS();fsBtn();
 $('navb').onclick=()=>{NAV.on=!NAV.on;NAV.t=0;updateNav()};
 function drawNav(now){
   if(!NAV.on||!NAV.path||NAV.path.length<2)return;
@@ -3314,9 +3353,9 @@ function draw(now){
   drawNav(now);drawTut(now);drawGuide(now);
   const pulse=(Math.sin(now/300)+1)/2;
   for(const s of SPOTS.filter(s=>s.f===st.f)){
-    const done=s.kind==='card'?st.card:s.kind==='final'?false:st.solved[s.id];
+    const done=s.kind==='final'?false:st.solved[s.id];
     const nx=nextStep(),locked=s.n&&!done&&nx&&nx.id!==s.id;
-    const col=s.kind==='final'?'#ff5a5f':done?'#7bd389':s.kind==='card'?'#ffd166':locked?'#8a9bb0':'#ff5a5f';
+    const col=s.kind==='final'?'#ff5a5f':done?'#7bd389':locked?'#8a9bb0':'#ff5a5f';
     ctx.globalAlpha=done||locked?.18:.2+pulse*.3;ctx.fillStyle=col;ctx.beginPath();ctx.arc(s.x,s.y,20+pulse*8,0,7);ctx.fill();ctx.globalAlpha=1;
     /* 2.5D: 표식이 바닥 위에 떠 있고, 바닥에 그림자 */
     const lift=RM?5:5+Math.sin(now/420+s.x)*2.5;ctx.fillStyle='rgba(20,40,70,.25)';ctx.beginPath();ctx.ellipse(s.x,s.y+12,11-lift*.4,3.6,0,0,7);ctx.fill();
@@ -3327,14 +3366,14 @@ function draw(now){
       ctx.beginPath();ctx.moveTo(s.x,s.y-15);ctx.lineTo(s.x-7,s.y-21);ctx.lineTo(s.x-7,s.y-11);ctx.closePath();ctx.moveTo(s.x,s.y-15);ctx.lineTo(s.x+7,s.y-21);ctx.lineTo(s.x+7,s.y-11);ctx.closePath();ctx.fill();
     }else{
       ctx.fillStyle='#c9a227';ctx.fillRect(s.x-4,s.y-18,8,5);
-      const gr=ctx.createRadialGradient(s.x-4,s.y-4,2,s.x,s.y,14);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,col);gr.addColorStop(1,done?'#3d8f5a':s.kind==='card'?'#c99a1f':locked?'#5d6f84':'#a8262b');
+      const gr=ctx.createRadialGradient(s.x-4,s.y-4,2,s.x,s.y,14);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,col);gr.addColorStop(1,done?'#3d8f5a':locked?'#5d6f84':'#a8262b');
       ctx.fillStyle=gr;ctx.beginPath();ctx.arc(s.x,s.y,13,0,7);ctx.fill();
-      ctx.fillStyle=s.kind==='card'&&!done?'#3a2a05':'#ffffff';ctx.font='800 14px "Gothic A1",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText(s.kind==='card'?'K':done?'✓':String(s.n),s.x,s.y+1);
+      ctx.fillStyle='#ffffff';ctx.font='800 14px "Gothic A1",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(done?'✓':String(s.n),s.x,s.y+1);
     }
     ctx.restore();
   }
-  drawNPCs(now);drawEgg(now);drawRecs(now);drawShadow(now);
+  drawCams(now);drawNPCs(now);drawEgg(now);drawRecs(now);drawShadow(now);
   const SP=DEPART?departFX(now,'under'):spawnFX(now,'under');if(SP.hide){ctx.restore();horrorFX(now);spawnScreen(now);drawEdgeArrow();return}
   ctx.save();if(SP.t){ctx.globalAlpha=SP.a;ctx.translate(st.x,st.y+13);ctx.scale(SP.sx,SP.sy);ctx.translate(-st.x,-(st.y+13)+SP.dy)}
   const bob=st.moving?Math.sin(now/90)*2:0,px=st.x,py=st.y+bob,f=st.face||1;
@@ -3424,9 +3463,9 @@ const TUTS=[null,
  [['say','학교 복도엔 이런 <b>사상가</b>들이 돌아다녀요. 알맞게 답하면 <b>힌트권</b>을 줘요.'],
   ['say','힌트권이 있으면 <b>벌점 없이</b> 힌트를 볼 수 있어요. 최대 3장까지 모아요.'],
   ['say','2~3명이 모여 대화하는 곳에선 끼어들어서 각 말이 누구 생각인지 맞혀 보세요.'],
-  ['walk','다음은 벽에 붙은 <b>현장 코드 포스터</b>로 가 보세요.']],
- [['say','실제 학교 장소 앞에도 이런 <b>바이옴 포스터</b>가 붙어 있어요.'],
-  ['say','포스터의 4자리 코드를 넣으면 기록이 <b>{B}초</b> 줄어요. 못 찾아도 진행엔 문제없어요!'],
+  ['walk','다음은 벽에 달린 <b>CCTV</b>로 가 보세요.']],
+ [['say','<b>실제 학교 3층 복도</b>에 CCTV 카드가 5장 붙어 있어요. 카드의 4자리 코드를 넣으면 그날 밤 <b>영상 단서</b>가 열려요!'],
+  ['show','#camb','코드는 이 <b>📹 버튼</b>에서 넣어요. 지도에 위치도 나와요. <b>2곳은 꼭</b> 찾아야 하고, 한 곳마다 기록이 <b>{B}초</b> 줄어요.'],
   ['show','#mapb','여기 <b>미션 목록</b>에선 다음 목적지와 진행 상황을 볼 수 있어요.'],
   ['show','#setb','<b>⚙️ 설정</b>에선 소리, 깜놀, 이동 방식, 내비를 언제든 바꿀 수 있어요. 게임을 그만두고 싶을 때도 여기서!'],
   ['show','#nbb','<b>📓 증거 수첩</b>엔 모은 단서·사건 일지·용의자 카드가 쌓여요. 용의자를 눌러 의심 표시도 하고, <b>배지</b>도 확인해요.'],
@@ -3435,7 +3474,7 @@ const TSHEET={
  text:[['input','#a','여기에 <b>아무 글자나</b> 입력해 보세요.'],['click','#ck','이제 <b>제출</b>을 눌러요!']],
  pick:[['click','.lts','보기 글자를 눌러 골라요. 다시 누르면 취소돼요. <b>하나 골라 보세요.</b>'],['click','#ck','골랐으면 <b>제출</b>!']],
  npc:[['click','.opts','사상가가 보여 주는 선택지예요. <b>아무거나</b> 골라 보세요.']],
- code:[['input','#a','포스터의 숫자 <b>1225</b>를 입력해요.','1225'],['click','#ck','<b>입력</b>을 눌러요!']],
+ code:[['input','#a','카드의 숫자 <b>1225</b>를 입력해요.','1225'],['click','#ck','<b>입력</b>을 눌러요!']],
  exit:[['click','#nx','준비됐나요? <b>학교로 출발</b>!']]};
 let TL=0,GUIDE=null,TCARD=0,TG={mode:null},tgT=0;
 const tgText=t=>t.replace('{B}',C.siteBonus);
@@ -3534,9 +3573,9 @@ function tutSpot(sp){
     <div class="opts"><button class="opt">(사상가가 할 법한 말 1)</button><button class="opt">(사상가가 할 법한 말 2)</button><button class="opt">(사상가가 할 법한 말 3)</button></div><div class="msg" id="m"></div>`);
     sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{b.style.borderColor='var(--gold)';done()})}
   else if(sp.kind==='code'){
-    openSheet(`${head('현장 코드 입력 연습')}<div class="tposter"><img src="${LOGO}" alt=""><b>BIOME LAB</b><span>1225</span></div><p class="mute">실제 장소 앞 포스터에서 이런 숫자를 찾으면 입력해요.</p><!--R-->
+    openSheet(`${head('CCTV 코드 입력 연습')}<div class="tposter"><img src="${LOGO}" alt=""><b>BIOME LAB</b><span>1225</span></div><p class="mute">실제 3층 복도에서 이런 카드를 찾으면 코드를 입력해요.</p><!--R-->
     <input id="a" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-label="코드 입력"><button class="go" id="ck">입력</button><div class="msg" id="m"></div>`);
-    $('ck').onclick=()=>{if($('a').value.trim()!=='1225'){$('m').textContent='포스터의 숫자 1225를 그대로 넣어 보세요.';$('m').className='msg';return}done()}}
+    $('ck').onclick=()=>{if($('a').value.trim()!=='1225'){$('m').textContent='카드의 숫자 1225를 그대로 넣어 보세요.';$('m').className='msg';return}done()}}
   $('sx').hidden=true;tgSheet(sp.kind)}
 /* 조교 로봇 비오: 플레이어 옆을 둥둥 따라다니고, 말풍선은 비오 머리 위에 */
 function drawGuide(now){
@@ -3677,7 +3716,7 @@ function setCtrl(m){CTRL=m==='pad'?'pad':'joy';try{localStorage.setItem('biome_c
   stageEl.classList.toggle('pad',CTRL==='pad');joyV.x=joyV.y=0;padSet(0,0)}
 setCtrl(CTRL);
 let npcReady=0;
-function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='egg')return eggView();if(near.t==='rec')return recView(near.i);if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
+function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='egg')return eggView();if(near.t==='cam')return camPanel();if(near.t==='rec')return recView(near.i);if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
 $('act').onclick=interact;
 
 /* ===== 도전과제 (배지) ===== */
@@ -3687,7 +3726,7 @@ const BADGES=[
  {id:'brave',ic:'👻',n:'강심장',d:'깜놀을 한 번도 끄지 않고 완주'},
  {id:'philo',ic:'📜',n:'철학자의 친구',d:'사상가를 모두 만남'},
  {id:'speed',ic:'⚡',n:'번개 수사관',d:'실버 기준 시간의 절반 안에 완주'},
- {id:'site',ic:'🗺️',n:'현장 탐방가',d:'현장 인증 코드를 모두 입력'},
+ {id:'site',ic:'🗺️',n:'CCTV 분석가',d:'3층 CCTV 5대를 모두 확인'},
  {id:'curator',ic:'🎨',n:'큐레이터',d:'미술실 작품을 한 번에 해독'},
  {id:'detect',ic:'🔍',n:'명탐정',d:'이름 해독과 범인 지목을 한 번에 성공'},
  {id:'record',ic:'📓',n:'기록광',d:'증거 수첩의 모든 칸을 채움'},
@@ -3705,7 +3744,7 @@ function nextToast(){const b=toastQ.shift();const el=$('toast');if(!b){toastOn=0
   setTimeout(()=>{el.classList.remove('in');setTimeout(nextToast,350)},2600)}
 function sndBadge(){if(!SND.ac||!SND.on||SND.ac.state!=='running')return;const t=SND.ac.currentTime+.02;[72,76,79,84].forEach((m,i)=>osc('triangle',440*Math.pow(2,(m-69)/12),t+i*.09,.5,.16,.4))}
 function award(id){if(st.tut||st.phase==='intro')return;st.bd=st.bd||{};if(st.bd[id]||!BDG[id])return;st.bd[id]=Date.now();save();toast(BDG[id])}
-function recordFull(){return STEPS.every(s=>st.solved[s.id])&&st.card&&thinkersMet()>=THINKER_TOTAL&&SUSPECTS.every(p=>st.mark&&st.mark[p.k])}
+function recordFull(){return STEPS.every(s=>st.solved[s.id])&&camsN()===CAMS.length&&thinkersMet()>=THINKER_TOTAL&&SUSPECTS.every(p=>st.mark&&st.mark[p.k])}
 function checkBadges(final){
   if(thinkersMet()>=THINKER_TOTAL)award('philo');
   if(C.onsite&&Object.keys(C.site).every(k=>st.site[k]))award('site');
@@ -3727,9 +3766,10 @@ function notebook(tab){
   let body='';
   if(tab==='clue'){const nx=nextStep();
     body=`<div class="rtab nb"><span class="h">칸</span>${FRAGS.map((f,i)=>`<span class="h">${i+1}</span>`).join('')}<span class="h">조각</span>${FRAGS.map(f=>`<span class="code">${st.solved[f.id]?f.frag:'???'}</span>`).join('')}<span class="h">화살표</span>${FRAGS.map(f=>`<span>${st.solved[f.id]?(f.rot>0?'▶ '+f.rot:'◀ '+(-f.rot)):'?'}</span>`).join('')}<span class="h">장소</span>${FRAGS.map(f=>`<span style="font-size:11px">${st.solved[f.id]?f.room.replace(/^\d층 /,''):'???'}</span>`).join('')}</div>
-    <div class="list" style="margin-top:8px"><div><span>해독 지침 문서</span><em>${st.solved.dig?'있음':'???'}</em></div><div><span>미술실 작품</span><em>${st.solved.arts?'해독':'???'}</em></div><div><span>출입카드</span><em>${st.card?'있음':'필요'}</em></div><div><span>힌트권</span><em>${st.cp||0}장</em></div></div>
+    <div class="list" style="margin-top:8px"><div><span>해독 지침 문서</span><em>${st.solved.dig?'있음':'???'}</em></div><div><span>미술실 작품</span><em>${st.solved.arts?'해독':'???'}</em></div><div><span>힌트권</span><em>${st.cp||0}장</em></div></div>
     <p class="tag" style="margin-top:12px">확보한 증거 ${evList().length} / ${STEPS.length}</p><div class="evl">${evList().map(e=>`<div>🔍 ${e.t}<small>${e.room}</small></div>`).join('')||'<p class="mute">아직 없음</p>'}</div>
-    <div class="site" style="border-color:var(--mint)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?nx.room:st.card?'3층 화학·생명과학실1 (사건 현장)':'1층 중앙현관 → 사건 현장'}</p></div>`}
+    <p class="tag" style="margin-top:12px">📹 CCTV 단서 ${camsN()} / ${CAMS.length}</p><div class="evl">${camEv().map(e=>`<div>${e.t}<small>${e.room}</small></div>`).join('')||'<p class="mute">아직 없음</p>'}</div>
+    <div class="site" style="border-color:var(--mint)"><b style="color:var(--mint)">다음 목적지</b><p style="margin:6px 0">${nx?nx.room:(camOK()?'':`CCTV ${camLeft()}곳 → `)+'3층 화학·생명과학실1 (사건 현장)'}</p></div>`}
   if(tab==='doc'){
     body=`${st.solved.dig?`<details open><summary class="tag">숨겨진 글월 (해독 지침)</summary>${docImg('doc')}</details>`:'<p class="mute">📄 숨겨진 글월: ???</p>'}
     <p class="tag" style="margin-top:10px">🎙️ 닥터 K의 음성 메모 ${Object.keys(st.recGot||{}).length} / 3</p>${[0,1,2].map(i=>st.recGot&&st.recGot[i]?`<div class="evl"><div>"${(RECS[storyId()]||RECS.grace)[i]}"</div></div>`:`<p class="mute" style="margin:4px 0">녹음 ${i+1}: ??? (학교 어딘가의 녹음기)</p>`).join('')}
@@ -3738,7 +3778,7 @@ function notebook(tab){
     body=`<div class="nblog">${STEPS.map(s=>st.solved[s.id]?`<div><b>${s.n}. ${s.room}</b><p>${sceneOf(s)}</p></div>`:`<div class="lk"><b>${s.n}. ???</b><p>아직 조사하지 않았다.</p></div>`).join('')}</div>`}
   if(tab==='sus'){st.mark=st.mark||{};
     body=`<p class="mute" style="margin-top:0">카드를 누를 때마다 표시가 바뀌어요: ❓ 의심 → ⚠️ 유력 → ❌ 제외</p><div class="nbsus">${SUSPECTS.map(p=>{const m=MARKS[st.mark[p.k]||0];
-      const ev=evList().filter(e=>e.k===p.k),rel=solved.filter(s=>sceneOf(s).includes(p.ko)&&!ev.some(e=>e.id===s.id)).map(s=>s.room.replace(/^\d층 /,''));
+      const ev=evList().concat(camEv()).filter(e=>e.k===p.k),rel=solved.filter(s=>sceneOf(s).includes(p.ko)&&!ev.some(e=>e.id===s.id)).map(s=>s.room.replace(/^\d층 /,''));
       return `<button class="nbs" data-k="${p.k}" style="border-color:${m[2]}"><i>${m[0]||'·'}</i><b>${p.ko}</b><small>${p.role}</small><span>${p.why}</span>${ev.map(e=>`<em>🔍 ${e.t}</em>`).join('')}${rel.length?`<em>관련 기록: ${rel.join(', ')}</em>`:''}</button>`}).join('')}</div>`}
   if(tab==='th'){st.met=st.met||{};st.talk=st.talk||{};
     body=`<p class="mute" style="margin-top:0">만난 사상가 <b>${thinkersMet()} / ${THINKER_TOTAL}</b>명</p><div class="list">${SOLO.map(o=>st.met[o.id]?`<div style="display:block"><b>${TH[o.id].ko}</b> ${st.met[o.id]===1?'✓':''}<br><small class="mute">${o.opts[0]}</small></div>`:'<div><span>??? (혼자 걷는 사상가)</span></div>').join('')}
@@ -3831,10 +3871,25 @@ function sil(g,x,y,s,look,eyes){
   if(look==='bun'){g.beginPath();g.arc(0,-46,9,0,7);g.fill()}
   if(look==='hood'){g.beginPath();g.moveTo(-22,-14);g.quadraticCurveTo(-24,-56,0,-52);g.quadraticCurveTo(24,-56,22,-14);g.fill()}
   if(look==='long'){g.beginPath();g.moveTo(-18,-34);g.quadraticCurveTo(-30,0,-24,24);g.lineTo(24,24);g.quadraticCurveTo(30,0,18,-34);g.fill()}
+  if(look==='cap'){g.beginPath();g.arc(0,-32,18,Math.PI,0);g.fill();g.fillRect(-4,-35,29,5)}
+  if(look==='santa'){g.beginPath();g.moveTo(-18,-36);g.quadraticCurveTo(-6,-74,22,-62);g.lineTo(18,-36);g.closePath();g.fill();g.beginPath();g.arc(25,-59,6,0,7);g.fill();g.fillRect(-20,-40,40,7)}
   if(look==='bear'){g.beginPath();g.arc(-19,-46,9,0,7);g.arc(19,-46,9,0,7);g.fill()}
   if(eyes>0){g.globalAlpha=Math.min(1,eyes);g.shadowColor='#ff2030';g.shadowBlur=18;g.fillStyle='#ff3040';g.beginPath();g.ellipse(-7,-27,3.4,1.8,0,0,7);g.ellipse(7,-27,3.4,1.8,0,0,7);g.fill()}
   g.restore();
 }
+/* CCTV 속 인물이 손에 든 것 */
+function prop(g,x,y,z,p,t){if(!p||p==='none')return;g.save();g.translate(x,y);g.scale(z,z);g.lineWidth=2;g.strokeStyle='#e9fff0';g.fillStyle='#e9fff0';
+  if(p==='cup'){g.beginPath();g.moveTo(-9,-4);g.lineTo(9,-4);g.quadraticCurveTo(8,9,0,9);g.quadraticCurveTo(-8,9,-9,-4);g.fill();g.beginPath();g.arc(11,1,4,-1.4,1.4);g.stroke();g.globalAlpha=.6;for(let i=-1;i<2;i++){g.beginPath();g.moveTo(i*5,-8);g.quadraticCurveTo(i*5+4*Math.sin(t*3+i),-16,i*5,-23);g.stroke()}}
+  if(p==='key'){g.fillStyle=g.strokeStyle='#ffe27a';g.shadowColor='#ffe27a';g.shadowBlur=8+6*Math.sin(t*5);g.lineWidth=3;g.beginPath();g.arc(0,-3,5,0,7);g.stroke();g.beginPath();g.moveTo(0,2);g.lineTo(0,15);g.moveTo(0,10);g.lineTo(5,10);g.moveTo(0,15);g.lineTo(5,15);g.stroke()}
+  if(p==='torch'){g.fillRect(-7,-3,14,6);const l=g.createLinearGradient(8,0,120,0);l.addColorStop(0,'rgba(255,250,200,.6)');l.addColorStop(1,'rgba(255,250,200,0)');g.fillStyle=l;g.beginPath();g.moveTo(8,-3);g.lineTo(120,-30);g.lineTo(120,42);g.lineTo(8,3);g.fill()}
+  if(p==='box'){g.fillStyle='#c9a26a';g.fillRect(-14,-10,28,22);g.strokeStyle='#6b4a22';g.strokeRect(-14,-10,28,22);g.beginPath();g.moveTo(0,-10);g.lineTo(0,12);g.stroke()}
+  if(p==='bag'){g.fillStyle='#7d95ad';rr(g,-12,-6,24,26,5);g.fill();g.strokeStyle='#7d95ad';g.lineWidth=3;g.beginPath();g.arc(0,-6,7,Math.PI,0);g.stroke()}
+  if(p==='phone'){rr(g,-5,-12,10,18,2);g.fill();g.fillStyle='rgba(160,220,255,.5)';g.beginPath();g.arc(0,-3,14+2*Math.sin(t*6),0,7);g.fill()}
+  if(p==='paper'){g.rotate(.15);g.fillRect(-10,-14,20,26);g.fillStyle='#b0262e';for(let i=0;i<4;i++)g.fillRect(-7,-10+i*6,14,2)}
+  if(p==='vial'){g.fillStyle='#8dff9f';g.shadowColor='#8dff9f';g.shadowBlur=10;rr(g,-5,-10,10,20,3);g.fill();g.shadowBlur=0;g.fillStyle='#fff';g.fillRect(-5,-4,10,8);g.fillStyle='#111';g.font='900 5px sans-serif';g.textAlign='center';g.fillText('R-7',0,2)}
+  if(p==='coat'){g.fillStyle='#cfc8bb';g.beginPath();g.moveTo(-16,-10);g.lineTo(14,-12);g.lineTo(18,18);g.lineTo(-12,22);g.closePath();g.fill();g.fillStyle='#3a2a20';g.beginPath();g.ellipse(6,10,8,6,0,0,7);g.ellipse(-6,2,5,4,0,0,7);g.fill()}
+  g.restore()}
+const SILK={HENRY:'none',GRACE:'bun',DANTE:'cap',CLARA:'long',DYLAN:'hood',NOAH:'cap',EVE:'bun',SANTA:'santa',HELEN:'long',LEO:'cap',SAM:'none',HANNA:'bun',TEDDY:'bear',NICK:'none',RYAN:'hood',MINA:'long'};
 function drawCut(g,W,H,sc,t){
   const k=sc.k,s=Math.min(W/340,H*.62/300),cx=W/2,cy=H*.37;
   g.fillStyle='#030407';g.fillRect(0,0,W,H);
@@ -3862,9 +3917,9 @@ function drawCut(g,W,H,sc,t){
       g.save();g.rotate(-.06);g.fillStyle='#ffd166';g.fillRect(-260,-104,520*p,22);g.fillStyle='#241a00';g.font='900 13px sans-serif';g.fillText('수사 중 · DO NOT CROSS · 수사 중 · DO NOT CROSS',0,-88);g.restore();g.textAlign='left'}
   }
   if(k==='o3'){
-    const L=['none','bun','hood','long'];SUSPECTS.forEach((p,i)=>{const x=-126+i*84,q=Math.min(1,Math.max(0,t*1.5-i*.7));if(!q)return;g.globalAlpha=q;
+    SUSPECTS.forEach((p,i)=>{const x=-126+i*84,q=Math.min(1,Math.max(0,t*1.5-i*.7));if(!q)return;g.globalAlpha=q;
       const lg=g.createLinearGradient(0,-150,0,90);lg.addColorStop(0,`hsla(${[200,330,40,150][i]},60%,60%,.05)`);lg.addColorStop(1,`hsla(${[200,330,40,150][i]},60%,60%,.55)`);g.fillStyle=lg;g.beginPath();g.moveTo(x-10,-150);g.lineTo(x+10,-150);g.lineTo(x+40,76);g.lineTo(x-40,76);g.fill();
-      sil(g,x,14,.72,p.k==='TEDDY'?'bear':L[i],0);g.textAlign='center';g.fillStyle='#ffffff';g.font='800 15px "Gothic A1",sans-serif';g.fillText(p.ko.split(' ')[0],x,100);g.fillStyle='#ffd166';g.font='900 22px sans-serif';g.fillText('?',x,-52)});g.globalAlpha=1;g.textAlign='left';
+      sil(g,x,14,.72,SILK[p.k]||'none',0);g.textAlign='center';g.fillStyle='#ffffff';g.font='800 15px "Gothic A1",sans-serif';g.fillText(p.ko.split(' ')[0],x,100);g.fillStyle='#ffd166';g.font='900 22px sans-serif';g.fillText('?',x,-52)});g.globalAlpha=1;g.textAlign='left';
   }
   if(k==='o4'){
     const sp=Math.min(1,Math.max(0,(t-1.4)/1.6)),A='ACGT';for(let i=0;i<14;i++){const seg=Math.floor(i/3),dx=[-95,70,-70,100,-20][seg]*sp,dy=[-30,-45,35,30,10][seg]*sp,y=-110+i*15+dy,a=i*.55+t*1.5,x1=Math.cos(a)*42+dx,x2=-Math.cos(a)*42+dx;
@@ -3933,17 +3988,20 @@ function drawCut(g,W,H,sc,t){
   }
   if(k==='cctv'){
     g.restore();g.save();
-    const fx=(W-Math.min(W*.9,500))/2,fw=Math.min(W*.9,500),fh=fw*.62,fy=H*.36-fh/2;
+    const fw=Math.min(W*.9,500,H*.95),fx=(W-fw)/2,fh=fw*.62,fy=H*.36-fh/2;
     g.fillStyle='#0d1510';g.fillRect(fx,fy,fw,fh);
     g.save();g.beginPath();g.rect(fx,fy,fw,fh);g.clip();
     g.strokeStyle='rgba(120,180,130,.25)';g.lineWidth=2;g.beginPath();g.moveTo(fx,fy+fh*.8);g.lineTo(fx+fw*.3,fy+fh*.5);g.lineTo(fx+fw*.7,fy+fh*.5);g.lineTo(fx+fw,fy+fh*.8);g.stroke();
-    const px=fx+fw*(.15+((t*.12)%1)*.7);g.globalAlpha=.55+Math.random()*.2;sil(g,px,fy+fh*.48,fh/360,'none',0);g.globalAlpha=1;
+    const px=sc.cam?fx+fw*(.12+Math.min(1,t/3.4)*.42):fx+fw*(.15+((t*.12)%1)*.7);
+    if(sc.cam){g.fillStyle='#22332a';g.fillRect(fx,fy,fw,fh);g.fillStyle='#2d4337';g.fillRect(fx,fy+fh*.8,fw,fh*.2);for(let i=0;i<4;i++){g.fillStyle='#1a2820';g.fillRect(fx+fw*(.06+i*.25),fy+fh*.3,fw*.14,fh*.5);g.strokeStyle='rgba(150,210,165,.3)';g.strokeRect(fx+fw*(.06+i*.25),fy+fh*.3,fw*.14,fh*.5)}
+      const z=fh/215,by=fy+fh*.8-90*z*.98+Math.abs(Math.sin(t*5))*(t<3.4?-3:0)*z;sil(g,px,by,z,sc.look,0);prop(g,px+34*z,by+26*z,z,sc.p,t)}
+    else{g.globalAlpha=.55+Math.random()*.2;sil(g,px,fy+fh*.48,fh/360,'none',0);g.globalAlpha=1}
     for(let y=fy;y<fy+fh;y+=3){g.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;g.fillRect(fx,y,fw,1)}
     if(Math.random()<.12){g.fillStyle='rgba(200,255,210,.12)';g.fillRect(fx,fy+Math.random()*fh,fw,6+Math.random()*20)}
     g.restore();
     g.strokeStyle='#7fae86';g.lineWidth=2;g.strokeRect(fx,fy,fw,fh);
-    g.font='bold 14px ui-monospace,monospace';g.fillStyle='#c8ffd2';g.textAlign='left';g.fillText('CAM 03 · 3F 복도',fx+10,fy+20);
-    const sec=String(Math.floor(t)%60).padStart(2,'0');g.textAlign='right';g.fillText('12/24 20:57:'+sec,fx+fw-10,fy+20);
+    g.font='bold 14px ui-monospace,monospace';g.fillStyle='#c8ffd2';g.textAlign='left';g.fillText(sc.cam?`CAM 0${sc.cam} · 3F`:'CAM 03 · 3F 복도',fx+10,fy+20);
+    const sec=String(Math.floor(t)%60).padStart(2,'0');g.textAlign='right';g.fillText('12/24 '+(sc.tm||'20:57')+':'+sec,fx+fw-10,fy+20);
     if(Math.floor(t*2)%2){g.fillStyle='#ff3040';g.beginPath();g.arc(fx+16,fy+fh-16,5,0,7);g.fill()}g.fillStyle='#c8ffd2';g.textAlign='left';g.fillText('REC',fx+26,fy+fh-11);
   }
   if(k==='file'){
@@ -4084,11 +4142,19 @@ const RECS={
 function placeRecs(){
   const ok=p=>p&&FLOORS[p.f]&&canStand(FLOORS[p.f],p.x,p.y);if(Array.isArray(st.recs)&&st.recs.length===3&&st.recs.every(ok))return;
   const pts=[];FLOORS.forEach((F,f)=>{if(F.tut)return;for(const [x0,y0,w,h] of F.inner)for(let y=y0+14;y<y0+h-10;y+=14)for(let x=x0+14;x<x0+w-10;x+=14){
-    if(!canStand(F,x,y))continue;if(SPOTS.some(s=>s.f===f&&Math.hypot(s.x-x,s.y-y)<120))continue;if(F.stairs.some(s=>Math.hypot(s.x-x,s.y-y)<80))continue;
+    if(!canStand(F,x,y))continue;if(SPOTS.some(s=>s.f===f&&Math.hypot(s.x-x,s.y-y)<120)||CAMS.some(s=>s.f===f&&Math.hypot(s.x-x,s.y-y)<80))continue;if(F.stairs.some(s=>Math.hypot(s.x-x,s.y-y)<80))continue;
     if(st.egg&&st.egg.f===f&&Math.hypot(st.egg.x-x,st.egg.y-y)<150)continue;pts.push({f,x,y})}});
   const out=[];for(let f=0;f<3;f++){const c=pts.filter(p=>p.f===f);if(c.length)out.push(c[Math.floor(Math.random()*c.length)])}
   while(out.length<3&&pts.length)out.push(pts[Math.floor(Math.random()*pts.length)]);
   st.recs=out.map((p,i)=>({...p,i}));st.recGot=st.recGot||{};save();
+}
+function drawCams(now){
+  for(const c of CAMS){if(c.f!==st.f)continue;const d=st.site[c.id],x=c.x,y=c.y,p=(Math.sin(now/300+c.n)+1)/2;
+    ctx.fillStyle=d?'rgba(47,158,106,.18)':`rgba(255,209,102,${.16+p*.14})`;ctx.beginPath();ctx.moveTo(x,y-20);ctx.lineTo(x-26,y+14);ctx.lineTo(x+26,y+14);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#0f2a47';rr(ctx,x-15,y-33,26,16,4);ctx.fill();ctx.beginPath();ctx.moveTo(x+11,y-29);ctx.lineTo(x+18,y-33);ctx.lineTo(x+18,y-17);ctx.lineTo(x+11,y-21);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;rr(ctx,x-15,y-33,26,16,4);ctx.stroke();
+    ctx.fillStyle=d?'#7bd389':Math.floor(now/500)%2?'#ff3040':'#7a1a22';ctx.beginPath();ctx.arc(x-9,y-28,2.4,0,7);ctx.fill();
+    ctx.fillStyle=d?'#2f9e6a':'#ffd166';ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();ctx.strokeStyle='#0f2a47';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=d?'#fff':'#241a00';ctx.font='800 14px "Gothic A1",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d?'✓':String(c.n),x,y+1)}
 }
 function drawRecs(now){
   if(!Array.isArray(st.recs)||st.tut)return;st.recGot=st.recGot||{};
