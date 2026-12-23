@@ -64,7 +64,7 @@ button,input,textarea,select{font:inherit}
 .oi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.oi span{display:flex;align-items:center;gap:6px;background:#eef6fd;color:#0f2a47;border-radius:9px;padding:4px 10px 4px 5px;font-size:14px;font-weight:800}.oi img{width:38px;height:34px;object-fit:contain}
 .od{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:10px;background:rgba(11,32,56,.45)}.od.nw{border-color:var(--gold)}.od .odh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px}.od .odh b{font-size:23px;letter-spacing:1px}.od .odh small{color:var(--mute);font-size:13px}.od .odh i{font-style:normal;margin-left:auto;font-size:13px;color:var(--mute)}.od .row button{margin:0;min-height:46px}.od .row .go{flex:2 1 0;font-size:16px}.od .row .ghost{flex:1 1 0;padding:0 6px;font-size:14px}.od .arm,.stk .arm{background:var(--coral)!important;color:#fff!important}
 .stk summary,.pdl summary{cursor:pointer;font-weight:800;padding:12px 2px 4px;font-size:15px}.stk .si{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.stk .si img{width:44px;height:38px;object-fit:contain;background:#eef6fd;border-radius:7px}.stk .si b{font-size:15px;display:block;line-height:1.25}.stk .si small{color:var(--mute);font-size:12px}.stk .si small.z{color:#ffb3b5}
-.stk .si .tg{min-height:40px;padding:0 12px;font-size:14px;background:transparent;border:1px solid var(--mint);color:var(--mint);margin:0}.stk .si .tg.off{background:var(--coral);border-color:var(--coral);color:#fff}.stk .sq{grid-column:2/-1;display:flex;gap:6px}.stk .sq input{font-size:16px;font-weight:600;flex:1;min-width:0;min-height:40px;margin:0;padding:0 10px}.stk .sq button{margin:0;min-height:40px}
+.stk .si .tg{min-height:40px;padding:0 12px;font-size:14px;background:transparent;border:1px solid var(--mint);color:var(--mint);margin:0}.stk .si .tg.off{background:var(--coral);border-color:var(--coral);color:#fff}.stk .si{grid-template-columns:44px minmax(0,1fr) 84px 72px!important;word-break:keep-all}.stk .si .tg{padding:0!important}@media(max-width:360px){.stk .si{grid-template-columns:minmax(0,1fr) 66px 66px!important}.stk .si img{display:none}}.stk .si input{width:100%;min-width:0;min-height:40px;margin:0;padding:0 6px;font-size:16px;font-weight:700;text-align:center;box-sizing:border-box}.stk .si input::placeholder{font-size:12px;font-weight:500}.stk .si input.ch{border-color:var(--gold);color:var(--gold)}.stk .sbar{position:sticky;bottom:0;padding:10px 0 4px;background:var(--panel)}.stk .sbar .go{margin:0}.stk .sbar .go:disabled{opacity:.45}
 #stv{position:fixed;inset:0;z-index:60;pointer-events:none}
 #stv .rg{position:fixed;border-radius:18px;border:2.5px solid #ffd166;box-shadow:0 0 0 200vmax rgba(3,8,16,.66);animation:tring 1.1s ease-in-out infinite}
 #stv .rg.none{width:2px!important;height:2px!important;left:50%!important;top:50%!important;border-color:transparent;animation:none}
@@ -1605,7 +1605,7 @@ function stvDrill(){
    {k:'act',t:()=>sec.querySelector('.stk summary')||sec,x:'<b>재고 관리</b>를 눌러 펼쳐 보세요.',ok:()=>{const d=sec.querySelector('.stk');return d&&d.open}},
    {k:'scroll',t:()=>sec.querySelector('[data-s="mong"]')||sec,x:'몽쉘이 다 떨어졌어요! 내려서 <b>몽쉘</b>을 찾아보세요.'},
    {k:'act',t:tg,x:'<b>판매 중</b>을 눌러 품절로 바꿔 보세요.',ok:()=>M.S.mong.off},
-   {k:'show',t:()=>sec.querySelector('[data-s="mong"]')||sec,x:'이제 자판기에 <b>재고 없음</b>이 떠요. 남은 개수를 적어 두면 주문할 때마다 줄고, 0개가 되면 저절로 품절돼요.'},
+   {k:'show',t:()=>sec.querySelector('[data-s="mong"]')||sec,x:'이제 자판기에 <b>재고 없음</b>이 떠요. <b>남은 개수</b>는 쭉 적고 맨 아래 버튼으로 한 번에 저장해요. 0개가 되면 저절로 품절돼요.'},
    {k:'show',t:()=>brandEl,x:'참가자 폰에서 스태프 메뉴를 열었다면 <b>이 로고를 눌러 종료</b>하고 돌려줘요. 안 그러면 참가자가 메뉴를 볼 수 있어요!'},
    STVBYE],stvDoneAll)}
 const STVBYE={k:'say',x:'훈련 끝! 헷갈리면 메뉴 맨 위 <b>스태프 튜토리얼</b>에서 다시 볼 수 있어요. 축제 잘 부탁해요!'};
@@ -2444,14 +2444,25 @@ function ordersUI(sec,call,mock){
     <details class="pdl" ${pdOpen||q&&p.length?'open':''}><summary>지급 완료 ${p.length}건</summary>${p.slice(0,q?99:30).map(card).join('')}</details>`;
     q$('.pdl').ontoggle=e=>{if(!q$('#oq').value.trim())pdOpen=e.target.open};
     q$('#ol').querySelectorAll('[data-a]').forEach(b=>{const el=b.closest('.od'),o=L.find(x=>x.sid===el.dataset.o&&el.querySelector('small').textContent.startsWith(x.lvl));twoTap(b,()=>act(b,{type:b.dataset.a,sid:o.sid,lvl:o.lvl,no:o.no,name:o.name,tier:o.tier},{claim:`${o.sid} ${o.name} 지급 완료!`,unclaim:`${o.sid} 지급을 취소했어요. 다시 대기로 돌아가요.`,cancelOrder:`${o.sid} 주문을 취소했어요. 참가자가 다시 고를 수 있어요.`}[b.dataset.a]))})};
-  const stk=()=>{if(!D)return;q$('#os').innerHTML=`<details class="stk" ${stkOpen?'open':''}><summary>재고 관리${(n=>n?` · 품절 ${n}개`:'')(Object.values(D.stock).filter(x=>x.so).length)}</summary><p class="mute" style="margin:0">품절로 바꾸면 자판기에 「재고 없음」이 떠요. 남은 개수를 적어 두면 주문할 때마다 줄고, 0개가 되면 자동으로 품절돼요.</p>
-    ${Object.keys(GDS).map(k=>{const x=D.stock[k];return `<div class="si" data-s="${k}">${gimg(k)}<div><b>${GDS[k]}</b><small class="${x.so?'z':''}">${x.left==null?'개수 제한 없음':`남은 ${x.left}개`} · 주문 ${x.used}개</small></div><button class="tg ${x.off?'off':''}" aria-pressed="${x.off}">${x.off?'품절':'판매 중'}</button><div class="sq"><input type="number" inputmode="numeric" min="0" placeholder="남은 개수" aria-label="${GDS[k]} 남은 개수"><button class="mini">저장</button></div></div>`}).join('')}</details>`;
-    q$('.stk').ontoggle=e=>{stkOpen=e.target.open};
-    sec.querySelectorAll('.si').forEach(r=>{const k=r.dataset.s,x=D.stock[k],i=r.querySelector('input');r.querySelector('.tg').onclick=e=>act(e.target,{type:'setStock',id:k,off:!x.off},`${GDS[k]}: ${x.off?'다시 판매해요.':'품절로 바꿨어요.'}`);
-      r.querySelector('.mini').onclick=e=>{const v=i.value.trim();act(e.target,{type:'setStock',id:k,left:v===''?null:+v},v===''?`${GDS[k]}: 개수 제한을 없앴어요.`:`${GDS[k]}: 남은 개수를 ${+v}개로 바꿨어요.`)}})};
+  /* 재고: 칸에 적은 값(ed)은 저장하기 전까지 그대로 두고, 바꾼 것만 한꺼번에 저장 */
+  const ed={},lv=k=>D.stock[k].left==null?'':String(D.stock[k].left);let sv=0;
+  const sbtn=t=>{const b=q$('.ssv'),n=Object.keys(ed).length;if(!b)return;b.disabled=!!sv||!n;b.textContent=t||(n?`바꾼 ${n}개 한 번에 저장`:'바꾼 개수가 없어요')};
+  const stk=()=>{if(!D)return;q$('#os').innerHTML=`<details class="stk" ${stkOpen?'open':''}><summary>재고 관리${(n=>n?` · 품절 ${n}개`:'')(Object.values(D.stock).filter(x=>x.so).length)}</summary><p class="mute" style="margin:0 0 4px"><b>남은 개수</b>를 쭉 적고 맨 아래 버튼으로 한 번에 저장해요. 주문할 때마다 줄고 0개가 되면 저절로 품절돼요. 비워 두면 개수 제한이 없어요.</p>
+    ${Object.keys(GDS).map(k=>{const x=D.stock[k];return `<div class="si" data-s="${k}">${gimg(k)}<div><b>${GDS[k]}</b><small class="${x.so?'z':''}">${x.so?'재고 없음 · ':''}주문 ${x.used}개</small></div><input type="number" inputmode="numeric" min="0" enterkeyhint="next" placeholder="제한 없음" aria-label="${GDS[k]} 남은 개수" class="${k in ed?'ch':''}" value="${k in ed?ed[k]:lv(k)}"><button class="tg ${x.off?'off':''}" aria-pressed="${x.off}">${x.off?'품절':'판매 중'}</button></div>`}).join('')}<div class="sbar"><button class="go ssv"></button></div></details>`;
+    q$('.stk').ontoggle=e=>{stkOpen=e.target.open};sbtn();q$('.ssv').onclick=saveAll;
+    const ins=[...sec.querySelectorAll('.si input')];
+    sec.querySelectorAll('.si').forEach((r,n)=>{const k=r.dataset.s,x=D.stock[k],i=ins[n];r.querySelector('.tg').onclick=e=>act(e.target,{type:'setStock',id:k,off:!x.off},`${GDS[k]}: ${x.off?'다시 판매해요.':'품절로 바꿨어요.'}`);
+      i.oninput=()=>{const v=i.value.trim();if(v===lv(k))delete ed[k];else ed[k]=v;i.classList.toggle('ch',k in ed);sbtn()};i.onfocus=()=>i.select();
+      i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[n+1]?ins[n+1].focus():i.blur()}}})};
+  const saveAll=async()=>{
+    if(sv)return;const ks=Object.keys(ed);if(!ks.length)return;sv=1;document.activeElement&&document.activeElement.blur();let dn=0,ok=0,bad='';sec.querySelectorAll('.si input,.si .tg').forEach(x=>x.disabled=true);
+    const next=async()=>{for(let k;(k=ks.shift());){const v=ed[k];sbtn(`저장하는 중… ${dn} / ${dn+ks.length+1}`);
+      try{const r=await call({type:'setStock',id:k,left:v===''?null:Math.max(0,Math.floor(+v)||0)});if(r.ok){delete ed[k];ok++}else{bad=err(r);if(r.badPin||oldGS(r))ks.length=0}}catch(e){bad='인터넷 연결을 확인해 주세요.'}dn++}};
+    await Promise.all([next(),next(),next()]);sv=0;if(!sec.isConnected)return;await load();stk();
+    const n=Object.keys(ed).length;say(n?`${ok}개 저장, ${n}개는 저장하지 못했어요. ${bad} 버튼을 다시 눌러 주세요.`:`재고 ${ok}개를 저장했어요.`,n?'bad':'ok');q$('#om').scrollIntoView({block:'center'})};
   const err=r=>r.badPin?'시트 PIN이 달라요.':oldGS(r)?'앱스 스크립트가 옛 버전이라 주문을 받을 수 없어요. 새 Code.gs를 붙여 넣고 배포 관리 → 수정 → 새 버전으로 배포하세요.':r.already?'이미 지급된 주문이에요.':'처리하지 못했어요: '+(r.error||'알 수 없음');
   const load=async quiet=>{
-    if(quiet&&(document.hidden||sec.querySelector('.arm')||sec.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)))return;
+    if(quiet&&(sv||document.hidden||sec.querySelector('.arm')||sec.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)))return;
     if(!quiet&&!D)say('불러오는 중…');
     try{const r=await call({type:'orders'});if(!sec.isConnected)return;if(!r.ok){if(!quiet||!D)say(err(r),'bad');return}
       if(quiet&&sec.querySelector('.arm'))return;
