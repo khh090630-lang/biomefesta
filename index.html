@@ -2360,7 +2360,7 @@ const thud=()=>{if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.curr
 function shopStart(){
   const c=issueCert();if(!C.sheet||REC.claims[oKey(c)]){st.phase='clear';save();return render()}
   st.phase='play';st.shop=1;st.f=VEND.f;st.x=1200;st.y=380;SHADOW=null;npcReady=0;near=null;save();render();bag();NAV.t=0;
-  openSheet(`<p class="tag">사건 해결</p><h2>상품을 고르러 가요!</h2><p><b>${esc(c.tier)}</b> 상품을 받을 수 있어요. 복도 끝 <b>급식실 앞 자판기</b>에서 직접 골라 주세요.</p><button class="go" id="vgo">자판기로 가기</button><button class="ghost" id="vla" style="width:100%;margin-top:8px">바로 수료증 보기</button>`);
+  openSheet(`<p class="tag">사건 해결</p><h2>상품을 고르러 가요!</h2><p><b>${esc(c.tier)}</b> 상품을 받을 수 있어요. 내비를 따라 <b>게임 속 급식실 앞 자판기</b>로 가서 골라 주세요. 실제 자판기로 가는 게 아니에요!</p><button class="go" id="vgo">자판기로 가기</button><button class="ghost" id="vla" style="width:100%;margin-top:8px">바로 수료증 보기</button>`);
   const sx=$('sx');if(sx)sx.remove();$('vgo').onclick=closeSheet;$('vla').onclick=()=>{closeSheet();shopEnd()}}
 function shopEnd(){delete st.shop;st.phase='clear';keys.clear();joyV.x=joyV.y=0;save();bag();render()}
 /* 자판기 화면 */
