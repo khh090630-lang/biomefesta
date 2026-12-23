@@ -108,9 +108,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 #top b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:19px;color:var(--mint);white-space:nowrap}
 #lv{font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--glass);color:var(--mint)}
 #clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:19px;white-space:nowrap}
+#sfs{flex:none;width:auto;margin:0 0 0 auto;min-height:36px;padding:0 12px;font-size:13px;background:var(--glass);border:1px solid var(--line);color:var(--ink);border-radius:10px;white-space:nowrap}#top.stf #clock,#top.stf #lv,#sfs[hidden]{display:none}
+body.stf-t #sfs{font-size:0;padding:0 11px}body.stf-t #sfs::first-letter{font-size:17px}body.stf-t #stvk{right:calc(max(14px,3vw) + 50px)}@media(max-width:350px){body.stf-t #sfs{display:none}body.stf-t #stvk{right:10px}}
 #clock small{color:var(--coral);font-size:12px;margin-left:5px}
 </style>
-<header id="top"><b class="brand"><img class="blogo" alt="" aria-hidden="true">BIOME LAB</b><span id="lv" hidden></span><span id="clock">00:00</span></header>
+<header id="top"><b class="brand"><img class="blogo" alt="" aria-hidden="true">BIOME LAB</b><span id="lv" hidden></span><span id="clock">00:00</span><button id="sfs" hidden></button></header>
 
 <style>
 #page{flex:1;overflow-y:auto}
@@ -1373,7 +1375,7 @@ function show(mode){
   stageEl.hidden=!play;page.hidden=play;
   $('lv').hidden=!st.start;$('lv').textContent=lvName();
   if(play){resize();bag()}
-  tick();
+  tick();setTimeout(sfsBtn,0);
 }
 
 function intro(){
@@ -1601,7 +1603,7 @@ function stvRole(k){STVR=k;({ann:stvAnn,prize:stvPrize,gate:stvGate,micro:stvMic
 const stvDone=()=>{try{return localStorage.getItem(STVK)==='1'}catch(e){return false}};
 const stvMark=()=>{try{localStorage.setItem(STVK,'1')}catch(e){}};
 const stvOff=()=>{STV=null;for(const k of ['stv','stvk']){const o=$(k);if(o)o.remove()}app.style.paddingBottom='';page.style.overflowY=''};
-function stvIn(){SCR='tour';if(!edHist){try{history.pushState({ed:1},'');edHist=true}catch(e){}}}
+function stvIn(){SCR='tour';setTimeout(sfsBtn,0);if(!edHist){try{history.pushState({ed:1},'');edHist=true}catch(e){}}}
 function stvEnd(){edLeave();staffOpen();page.scrollTop=0}
 const stvSec=t=>()=>[...app.querySelectorAll('.card')].find(c=>{const g=c.querySelector('.tag');return g&&g.textContent.includes(t)});
 function stvTour(){
@@ -1819,7 +1821,7 @@ function staffMenu(){
   <div id="info"></div><button class="ghost" id="back" style="width:100%">처음으로</button>`;
   $('back').onclick=staffExit;
   $('ok').onclick=async()=>{
-    const pv=$('pin').value,pm=$('pm'),okb=$('ok');if(!pv){pm.textContent='PIN을 입력해 주세요.';pm.className='msg bad';return}
+    const pv=$('pin').value,pm=$('pm'),okb=$('ok');goFS();if(!pv){pm.textContent='PIN을 입력해 주세요.';pm.className='msg bad';return}
     if(C.sheet){  /* PIN은 서버(Apps Script)에서만 확인 */
       pm.textContent='PIN을 확인하는 중…';pm.className='msg';okb.disabled=true;let r=null;
       try{r=await api({type:'list',pin:pv})}catch(e){}
@@ -3317,11 +3319,15 @@ const FSD=document.documentElement,fsReq=FSD.requestFullscreen||FSD.webkitReques
   standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;
 function goFS(){if(!fsReq||fsOn()||standalone)return;try{const r=fsReq.call(FSD,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function exitFS(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&fsOn())try{const r=f.call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}}
-function fsBtn(){const b=$('fsb');if(!b)return;b.hidden=!fsReq||standalone;b.textContent=fsOn()?'⤢':'⛶';b.setAttribute('aria-label',fsOn()?'전체화면 나가기':'전체화면')}
+/* 스태프 화면의 전체화면 버튼 (위쪽 줄 오른쪽, 시계 자리). 아이폰처럼 지원하지 않으면 방법을 알려 줌 */
+function sfsBtn(){const b=$('sfs'),on=!!SCR;$('top').classList.toggle('stf',on);b.hidden=!on||!!standalone;document.body.classList.toggle('stf-t',on&&!standalone&&SCR==='tour');
+  b.textContent=fsOn()?'⤢ 전체화면 끄기':'⛶ 전체화면';b.setAttribute('aria-label',fsOn()?'전체화면 끄기':'전체화면')}
+function fsHelp(){openSheet(`<p class="tag">전체화면</p><h2>이 브라우저에서는 버튼으로 켤 수 없어요</h2><p>아이폰은 <b>사파리</b>로 연 다음 <b>공유 → 홈 화면에 추가</b>를 눌러요. 홈 화면에 생긴 아이콘으로 열면 주소창 없이 크게 보여요.</p><p class="mute">카카오톡 안에서 열었다면 먼저 사파리나 크롬으로 열어 주세요.</p>`)}
+function fsBtn(){sfsBtn();const b=$('fsb');if(!b)return;b.hidden=!fsReq||standalone;b.textContent=fsOn()?'⤢':'⛶';b.setAttribute('aria-label',fsOn()?'전체화면 나가기':'전체화면')}
 let fsFirst=true;
-addEventListener('pointerup',e=>{if(fsFirst){fsFirst=false;if(!(e.target&&e.target.closest&&e.target.closest('#fsb')))goFS()}},{passive:true});
+addEventListener('pointerup',e=>{if(fsFirst){fsFirst=false;if(!(e.target&&e.target.closest&&e.target.closest('#fsb,#sfs')))goFS()}},{passive:true});
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsBtn();setTimeout(()=>dispatchEvent(new Event('resize')),60)}));
-$('camb').onclick=()=>camPanel();$('sndb').onclick=sndToggle;$('fsb').onclick=()=>fsOn()?exitFS():goFS();fsBtn();
+$('camb').onclick=()=>camPanel();$('sndb').onclick=sndToggle;$('fsb').onclick=()=>fsOn()?exitFS():goFS();$('sfs').onclick=()=>fsOn()?exitFS():fsReq?goFS():fsHelp();fsBtn();
 $('navb').onclick=()=>{NAV.on=!NAV.on;NAV.t=0;updateNav()};
 function drawNav(now){
   if(!NAV.on||!NAV.path||NAV.path.length<2)return;
