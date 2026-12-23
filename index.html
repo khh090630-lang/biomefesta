@@ -1752,9 +1752,10 @@ function staffOpen(){
     <div class="row" style="flex-wrap:wrap;gap:8px">${Object.keys(STORIES).map(k=>`<button class="ghost" data-cut="${k}" style="flex:1 1 40%${k===cur?';border-color:var(--gold);color:var(--gold)':''}">${STORIES[k].code} 엔딩</button>`).join('')}<button class="ghost" data-cut="bad" style="flex:1 1 100%;border-color:var(--coral);color:var(--coral)">배드 엔딩 (범인을 틀렸을 때)</button></div>
     <p class="tag" style="margin-top:12px">막간 컷씬 (지금 스토리)</p><p class="mute" style="margin-top:0">조각 2개 → 마지막 통화, 조각 5개 → 돌아온 발소리, 사건 현장 입장 → CCTV. 나오는 동안 타이머가 멈춰요.</p>
     <div class="row" style="flex-wrap:wrap;gap:8px">${['call','back','cctv'].map(k=>`<button class="ghost" data-iv="${k}" style="flex:1 1 30%">${IVT[k].replace('막간 · ','')}</button>`).join('')}</div>`;
+    const vp=document.createElement('section');vp.className='card';vp.innerHTML=`<p class="tag">상품 자판기 미리보기</p><p class="mute">참가자가 엔딩 뒤에 보는 자판기예요. 등급을 누르면 주문까지 해 볼 수 있고, 기록에는 남지 않아요. 「재고 없음」은 지금 재고 그대로 보여요.</p>${vmTiers()}`;vmTierBind(vp);
     cp.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{sndInit();if(SND.ac&&SND.ac.state!=='running')SND.ac.resume();setTimeout(()=>interlude(b.dataset.iv,null,cur),80)});
     cp.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{sndInit();if(SND.ac&&SND.ac.state!=='running')SND.ac.resume();const k=b.dataset.cut;setTimeout(()=>k==='bad'?badEnding(()=>{},cur):playCut(cutScript(k),()=>{}),80)});
-    $('info').prepend(sp);sp.after(cp);
+    $('info').prepend(sp);sp.after(cp);cp.after(vp);
     $('info').prepend(so);
     $('info').prepend(es);$('edq').onclick=edOpen;
     if(C.sheet){$('info').prepend(osec);const pn=SPIN;ordersUI(osec,p=>api({...p,pin:pn}))}
@@ -2295,8 +2296,8 @@ function startPreview(lvl){
   closeSheet();PREV=1;SCR='';npcReady=0;sndInit();st=blank();st.sid='00000';st.name='스태프 미리보기';st.lvl=lvl;st.start=Date.now();st.phase='play';
   try{localStorage.removeItem(C.key+'-pv')}catch(e){}save();render();bag();pvBar();
   setTimeout(()=>openSheet(`<p class="tag">🗺️ 스태프 미리보기 · ${lvl==='adv'?'ADVANCED':'BASIC'}</p><h2>모든 장소가 열려 있어요</h2><p>맵을 돌아다니며 아무 장소나 조사하면 문제·정답·힌트가 함께 나와요. ◀ ▶로 그 장소의 다른 문제(보관 문제 포함)도 볼 수 있어요.</p><p class="mute">오답·힌트 감점, 수료증, 랭킹, 시트 기록은 모두 남지 않아요. 위쪽 「나가기」를 두 번 누르면 끝나요.</p>`),300)}
-function pvDone(){openSheet(`<p class="tag">🗺️ 스태프 미리보기</p><h2>엔딩까지 확인했어요</h2><p class="mute">미리보기에서는 수료증이 발급되지 않아요.</p><button class="go" id="pvr">처음부터 다시</button><button class="ghost" id="pve" style="width:100%;margin-top:8px">미리보기 끝내기</button>`);
-  $('pvr').onclick=()=>startPreview(st.lvl);$('pve').onclick=pvExit}
+function pvDone(){openSheet(`<p class="tag">🗺️ 스태프 미리보기</p><h2>엔딩까지 확인했어요</h2><p class="mute">미리보기에서는 수료증이 발급되지 않아요.</p><button class="go" id="pvv">🥤 자판기로 가기</button><button class="ghost" id="pvr" style="width:100%;margin-top:8px;color:var(--ink)">처음부터 다시</button><button class="ghost" id="pve" style="width:100%;margin-top:8px">미리보기 끝내기</button>`);
+  $('pvv').onclick=()=>{closeSheet();st.f=VEND.f;st.x=1200;st.y=380;near=null;npcReady=0;save();bag();NAV.t=0};$('pvr').onclick=()=>startPreview(st.lvl);$('pve').onclick=pvExit}
 function pvExit(){PREV=0;npcReady=0;closeSheet();try{localStorage.removeItem(C.key+'-pv')}catch(e){}
   st=Object.assign(blank(),load()||{});if(st.phase==='play')st.phase='intro';pvBar();const k=SPIN;render();SPIN=k;staffMenu()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pv]');if(b)startPreview(b.dataset.pv)});
@@ -2364,10 +2365,10 @@ function shopStart(){
   const sx=$('sx');if(sx)sx.remove();$('vgo').onclick=closeSheet;$('vla').onclick=()=>{closeSheet();shopEnd()}}
 function shopEnd(){delete st.shop;st.phase='clear';keys.clear();joyV.x=joyV.y=0;save();bag();render()}
 /* 자판기 화면 */
-function vmOpen(c,done){
-  const vm=$('vm'),key=oKey(c);let D=null,pick=[],busy=0,chg=0;keys.clear();joyV.x=joyV.y=0;layoutMode();
+function vmOpen(c,done,mock){   /* mock: 스태프 미리보기용 가짜 서버 (기록에 남지 않음) */
+  const api_=mock||api;  const vm=$('vm'),key=oKey(c);let D=null,pick=[],busy=0,chg=0;keys.clear();joyV.x=joyV.y=0;layoutMode();
   const close=()=>{vm.hidden=true;vm.innerHTML='';done()};
-  const sign=t=>`<div class="sign"><img src="${LOGO}" alt=""><b>상품 자판기</b>${t?`<em class="g${t}">${t}</em>`:''}<button class="x" id="vx" aria-label="자판기 닫기">✕</button></div>`;
+  const sign=t=>`<div class="sign"><img src="${LOGO}" alt=""><b>${mock?'자판기 미리보기':'상품 자판기'}</b>${t?`<em class="g${t}">${t}</em>`:''}<button class="x" id="vx" aria-label="자판기 닫기">✕</button></div>`;
   const lcd=(t,bad)=>{const l=$('vl');if(l){l.textContent=t;l.className='lcd'+(bad?' bad':'')}};
   const wait=(t,retry)=>{vm.innerHTML=`<div class="mc">${sign('')}<div class="gl"></div><div class="pn"><div class="lcd${retry?' bad':''}" id="vl" aria-live="polite">${t}</div>${retry?'<button class="go" id="vr">다시 연결</button>':''}<button class="ghost" id="vc">나중에 고르기</button></div></div>`;$('vx').onclick=$('vc').onclick=close;if(retry)$('vr').onclick=load};
   const all=i=>SGR[i][1].every(k=>D.stock[k].so),miss=()=>{for(let i=0;i<SFX[D.tier][0];i++)if(!pick[i]&&!all(i))return i;return -1};
@@ -2381,14 +2382,14 @@ function vmOpen(c,done){
     <div class="pn"><div class="lcd" id="vl" aria-live="polite"></div><button class="go" id="vo">주문하기</button></div></div>`;
     vm.querySelector('.gl').scrollTop=y;$('vx').onclick=close;$('vo').onclick=order;
     vm.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(busy)return;pick[+b.dataset.g]=b.dataset.k;tutBlip();draw()});status()};
-  const ticket=(o,first)=>{REC.orders=REC.orders||{};REC.orders[key]=o;saveRec();
+  const ticket=(o,first)=>{if(!mock){REC.orders=REC.orders||{};REC.orders[key]=o;saveRec()}
     vm.innerHTML=`<div class="mc">${sign(D.tier)}<div class="tray"><div class="drop">${first?o.items.map((k,i)=>`<img src="prize/${k}.webp" alt="" style="animation-delay:${i*.32}s">`).join(''):o.items.map(k=>`<img src="prize/${k}.webp" alt="" style="animation:none">`).join('')}</div>
     <div class="tk"><h2>${D.paid?'상품을 받았어요':'주문 완료!'}</h2><div class="n">${esc(c.sid)}</div><b>${esc(c.name)} · ${LV[c.lvl]}</b><ul>${o.items.map(k=>`<li>${GDS[k]}</li>`).join('')}</ul>${D.paid?'':'<p><b>3층 바이옴 부스 경품 책상</b>에서 학생증을 보여 주고 받아요.</p>'}</div></div>
-    <div class="pn"><button class="go" id="vk" style="margin-top:0">수료증 보기</button>${D.paid?'':'<button class="ghost" id="vg">다시 고르기</button>'}</div></div>`;
+    <div class="pn"><button class="go" id="vk" style="margin-top:0">${mock?'미리보기 닫기':'수료증 보기'}</button>${D.paid?'':'<button class="ghost" id="vg">다시 고르기</button>'}</div></div>`;
     if(first){o.items.forEach((k,i)=>setTimeout(()=>{if(!vm.hidden)thud()},i*320+400));setTimeout(sndRight,o.items.length*320+400)}
     $('vx').onclick=$('vk').onclick=close;if($('vg'))$('vg').onclick=()=>{chg=1;pick=SGR.map(g=>o.items.find(k=>g[1].includes(k)));draw()}};
   const order=async()=>{if(busy||miss()>=0)return;busy=1;status();
-    try{const r=await api({type:'order',no:c.no,sid:c.sid,lvl:LV[c.lvl],pick:SGR.slice(0,SFX[D.tier][0]).map((g,i)=>pick[i]||'')});busy=0;if(vm.hidden)return;
+    try{const r=await api_({type:'order',no:c.no,sid:c.sid,lvl:LV[c.lvl],pick:SGR.slice(0,SFX[D.tier][0]).map((g,i)=>pick[i]||'')});busy=0;if(vm.hidden)return;
       if(r.stock)D=r;
       if(r.ok)return ticket(r.order,1);
       if(r.already&&r.order){REC.claims[key]={at:Date.parse(r.paid)||Date.now(),no:c.no};return ticket(r.order,0)}
@@ -2397,7 +2398,7 @@ function vmOpen(c,done){
       draw();lcd(r.error&&!r.nocert?r.error:'주문하지 못했어요. 다시 눌러 주세요.',1)}
     catch(e){busy=0;if(!vm.hidden){status();lcd('인터넷 연결을 확인하고 다시 눌러 주세요.',1)}}};
   const load=async()=>{wait('자판기를 켜는 중…');
-    try{if(!await syncCertP(c))throw 0;const r=await api({type:'shop',no:c.no,sid:c.sid,lvl:LV[c.lvl]});if(vm.hidden)return;
+    try{if(!(mock||await syncCertP(c)))throw 0;const r=await api_({type:'shop',no:c.no,sid:c.sid,lvl:LV[c.lvl]});if(vm.hidden)return;
       if(oldGS(r))return wait('자판기를 준비하고 있어요. 부스 경품 책상에서 학번을 말해 주세요.',1);
       if(!r.ok)return wait(r.error||'연결하지 못했어요.',1);
       D=r;if(r.order)return ticket(r.order,0);draw();
@@ -2405,6 +2406,17 @@ function vmOpen(c,done){
       else if(r.tier!==c.tier)lcd(`상품은 첫 기록 기준이라 ${r.tier} 상품을 골라요.`)}
     catch(e){if(!vm.hidden)wait('인터넷 연결을 확인해 주세요.',1)}};
   vm.hidden=false;load()}
+/* 스태프 자판기 미리보기: 등급을 골라서 봄. 품절 표시는 지금 재고 그대로, 주문은 저장되지 않음 */
+function vmPreview(tier){
+  let my=null,stock=null;sndInit();closeSheet();
+  const open=()=>Object.fromEntries(Object.keys(GDS).map(k=>[k,{left:null,so:false}]));
+  vmOpen({no:'미리보기',sid:'00000',name:'스태프 미리보기',lvl:st.lvl||'basic',tier},()=>{},async p=>{
+    if(!stock){try{const r=await api({type:'orders',pin:SPIN});stock=r.ok?r.stock:open()}catch(e){stock=open()}}
+    if(p.type==='order')my={items:p.pick.filter(Boolean).concat(SFX[tier][1].filter(k=>!stock[k].so)),at:Date.now()};
+    return {ok:true,tier,stock,order:my,paid:null}})}
+const vmTiers=()=>`<div class="row" style="flex-wrap:wrap;gap:8px">${Object.keys(SFX).reverse().map(t=>`<button class="ghost" data-vt="${t}" style="flex:1 1 28%;color:var(--ink)">${t}</button>`).join('')}</div>`;
+const vmTierBind=o=>o.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>vmPreview(b.dataset.vt));
+function vmAsk(){openSheet(`<p class="tag">🥤 자판기 미리보기</p><h2>어떤 등급으로 볼까요?</h2><p class="mute">끝까지 주문해 봐도 기록에 남지 않아요.</p>${vmTiers()}`);vmTierBind(sbox)}
 /* 수료증 아래 '내 상품' 칸 */
 let OCT=0;
 function orderCard(c,again){
@@ -2601,7 +2613,7 @@ function step(dt){
   st.face=vx<-.1?-1:vx>.1?1:(st.face||1);st.moving=len>.1;
   if(!npcReady){placeNPCs();placeEgg();placeRecs();npcReady=1}
   if(st.tut===1&&st.f===TUTF&&TG.mode==='walk'&&Math.hypot(TSPOTS[0].x-st.x,TSPOTS[0].y-st.y)<32){tutNext(2)}
-  const cands=st.shop?[...(st.f===VEND.f?[{...VEND,t:'vend'}]:[]),...F.stairs.map(s=>({...s,t:'stairs'}))]:[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...(F.tut?[]:CAMS.filter(c=>c.f===st.f).map(c=>({...c,t:'cam',room:'CCTV '+c.n}))),...npcCands(st.f),...recCands(st.f),...(st.egg&&st.egg.f===st.f&&!(st.bd&&st.bd.xmas)&&!st.tut?[{t:'egg',x:st.egg.x,y:st.egg.y,room:'피 묻은 무언가'}]:[])];
+  const cands=st.shop?[...(st.f===VEND.f?[{...VEND,t:'vend'}]:[]),...F.stairs.map(s=>({...s,t:'stairs'}))]:[...(st.f===TUTF&&st.tut>1?[{...TSPOTS[st.tut-1],t:'tut'}]:[]),...SPOTS.filter(s=>s.f===st.f).map(s=>({...s,t:'spot'})),...F.stairs.map(s=>({...s,t:'stairs'})),...(F.tut?[]:CAMS.filter(c=>c.f===st.f).map(c=>({...c,t:'cam',room:'CCTV '+c.n}))),...(PREV&&st.f===VEND.f?[{...VEND,t:'vend'}]:[]),...npcCands(st.f),...recCands(st.f),...(st.egg&&st.egg.f===st.f&&!(st.bd&&st.bd.xmas)&&!st.tut?[{t:'egg',x:st.egg.x,y:st.egg.y,room:'피 묻은 무언가'}]:[])];
   near=null;let best=46;
   for(const c of cands){const d=Math.hypot(c.x-st.x,c.y-st.y);if(d<best&&(c.t==='cam'||reachLine(F,st.x,st.y,c.x,c.y))){best=d;near=c}}
   const act=$('act'),tip=$('tip');
@@ -3493,7 +3505,7 @@ function draw(now){
     }
     ctx.restore();
   }
-  if(st.shop)drawVend(now);else drawCams(now);drawNPCs(now);drawEgg(now);drawRecs(now);drawShadow(now);
+  if(st.shop||PREV)drawVend(now);if(!st.shop)drawCams(now);drawNPCs(now);drawEgg(now);drawRecs(now);drawShadow(now);
   const SP=DEPART?departFX(now,'under'):spawnFX(now,'under');if(SP.hide){ctx.restore();horrorFX(now);spawnScreen(now);drawEdgeArrow();return}
   ctx.save();if(SP.t){ctx.globalAlpha=SP.a;ctx.translate(st.x,st.y+13);ctx.scale(SP.sx,SP.sy);ctx.translate(-st.x,-(st.y+13)+SP.dy)}
   const bob=st.moving?Math.sin(now/90)*2:0,px=st.x,py=st.y+bob,f=st.face||1;
@@ -3836,7 +3848,7 @@ function setCtrl(m){CTRL=m==='pad'?'pad':'joy';try{localStorage.setItem('biome_c
   stageEl.classList.toggle('pad',CTRL==='pad');joyV.x=joyV.y=0;padSet(0,0)}
 setCtrl(CTRL);
 let npcReady=0;
-function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='vend'){const c=REC.certs.find(x=>x.no===st.certNo);return c?vmOpen(c,()=>{if((REC.orders||{})[oKey(c)]||REC.claims[oKey(c)])shopEnd()}):shopEnd()}if(near.t==='egg')return eggView();if(near.t==='cam')return camPanel();if(near.t==='rec')return recView(near.i);if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
+function interact(){if(!near)return;if(near.t==='tut')return tutSpot(near);if(near.t==='vend'){if(PREV)return vmAsk();const c=REC.certs.find(x=>x.no===st.certNo);return c?vmOpen(c,()=>{if((REC.orders||{})[oKey(c)]||REC.claims[oKey(c)])shopEnd()}):shopEnd()}if(near.t==='egg')return eggView();if(near.t==='cam')return camPanel();if(near.t==='rec')return recView(near.i);if(near.t==='npc')return npcTalk(near.id);if(near.t==='talk')return joinTalk(near.id);if(near.t!=='stairs')return openSpot(SPOTS.find(s=>s.id===near.id));if(near.to!=null){sndStairs();st.f=near.to;st.x=near.land[0];st.y=near.land[1];near=null;save();bag();return}stairsMenu(near)}
 $('act').onclick=interact;
 
 /* ===== 도전과제 (배지) ===== */
