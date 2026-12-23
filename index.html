@@ -2727,7 +2727,7 @@ function snackOpen(mock){   /* mock: 튜토리얼의 가짜 서버 */
     catch(e){if(!try_.has(v))try_.set(v,Date.now());bad=off}
     busy=0;if(sec.isConnected){nq.disabled=false;draw()}};
   nq.oninput=()=>{nq.value=nq.value.replace(/\D/g,'').slice(0,5);done=bad='';draw();if(nq.value.length===5)nq.blur()};
-  snkTimer($('nt'),()=>{done=bad='';nq.value='';draw();nq.focus();if(!mock)sec.scrollIntoView({block:'start'})});
+  snkTimer($('nt'),()=>{done=bad='';nq.value='';draw();nq.focus({preventScroll:true});page.scrollTop+=sec.getBoundingClientRect().top-topBar()-(mock?70:10)});
   draw();load();const t=setInterval(()=>{if(!sec.isConnected)return clearInterval(t);load()},8000)}
 function certHTML(c){
   const d=new Date(c.at),key=c.sid+'|'+c.lvl,cl=REC.claims[key];
