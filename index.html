@@ -408,6 +408,7 @@ img.cw{display:block;max-width:220px;width:62%;margin:6px auto 10px;border-radiu
 .rtab .code{font-family:ui-monospace,monospace;font-weight:800;color:var(--mint)}
 .land .eng svg{width:min(250px,34vh)}
 .land .eng{gap:4px;margin-top:4px}
+.eslots button.bdc{border-color:var(--coral);background:#5a1f2b}.anq{border-color:var(--gold)!important;margin-top:10px}.anq p{margin:6px 0 0}.anq .row{margin-top:10px}.anq .row button{margin:0;flex:1 1 0;padding:0 8px;font-size:15px;color:var(--ink)}.anq .row .go{color:#0b2038}
 .land .eslots button{width:40px;min-height:46px;font-size:19px}
 .land #scare .pop{animation:popL .09s ease-out both,jit .06s linear .09s 18}
 .land #scare .hand{width:min(40%,50vh)}
@@ -503,6 +504,8 @@ const C={
   pin:'',                // 시트를 쓰지 않을 때만 쓰는 스태프 PIN. 시트 연동 중에는 비워 두세요 (PIN은 Apps Script의 STAFF_PIN으로만 확인해요. 이 파일은 공개라 여기 적으면 누구나 볼 수 있어요)
   hintPen:30,            // 힌트 감점(초)
   wrongPen:10,           // 오답 감점(초)
+  ansTry:2,              // 힌트를 본 뒤 이만큼 더 틀리면 '정답 보기' 버튼이 나옴
+  ansPen:60,             // 정답 보기 감점(초). 정답을 한 번이라도 보면 최종 등급도 한 단계 내려감 (여러 번 봐도 한 단계)
   siteBonus:20,          // CCTV 1대 확인할 때마다 단축(초)
   camNeed:2,             // 사건 현장에 들어가려면 꼭 확인해야 하는 CCTV 수
   onsite:true,           // false면 CCTV를 찾지 않아도 사건 현장에 들어갈 수 있음(테스트용)
@@ -1284,7 +1287,7 @@ QS.adv.arts.slice(-3).forEach(q=>q.use=false);  /* 미술실 쉬운 버전은 �
 const $=id=>document.getElementById(id);
 const app=$('app'),page=$('page'),stageEl=$('stage'),cv=$('cv'),ctx=cv.getContext('2d'),clock=$('clock'),sheet=$('sheet'),sbox=$('sbox');
 let st={};
-const blank=()=>({iv:{},recGot:{},wr:0,ws:{},bd:{},mark:{},phase:'intro',sid:'',certNo:'',name:'',lvl:'basic',start:0,end:0,pen:0,hints:0,used:{},solved:{},site:{},card:0,f:2,x:1005,y:250,fin:[],fl:null,claimed:0,lastOk:0,mr:0,qv:{},cp:0,met:{},talk:{},npc:null});
+const blank=()=>({iv:{},recGot:{},wr:0,ws:{},bd:{},mark:{},phase:'intro',sid:'',certNo:'',name:'',lvl:'basic',start:0,end:0,pen:0,hints:0,used:{},aw:{},av:{},ans:0,solved:{},site:{},card:0,f:2,x:1005,y:250,fin:[],fl:null,claimed:0,lastOk:0,mr:0,qv:{},cp:0,met:{},talk:{},npc:null});
 /* 수료증·지급 기록: 진행 상황과 따로 저장 (개인 초기화로 지워지지 않음) */
 const RK='biome-records-v1';let REC={certs:[],claims:{}};
 try{REC=Object.assign({certs:[],claims:{}},JSON.parse(localStorage.getItem(RK))||{})}catch(e){}
@@ -1413,7 +1416,7 @@ function intro(){
   let lvl=st.lvl||'basic';
   const nm=$('nm'),sid=$('sid');nm.value=st.name||'';sid.value=st.sid||'';
   /* 1학년은 BASIC, 2학년은 ADVANCED로 자동 선택. 고를 수 있을 때(수료증이 있거나 1·2학년이 아닐 때)만 과정 버튼을 보여 줌 */
-  const mark=()=>{const d=sid.value.trim(),h=homeLvl(d),both=/^\d{5}$/.test(d)&&!['basic','adv'].some(l=>lvlLocked(d,l));if(h&&(lvlLocked(d,lvl)||mark.d!==d))lvl=h;mark.d=d;$('lvw').hidden=!both;
+  const mark=()=>{if(!sid.isConnected)return;const d=sid.value.trim(),h=homeLvl(d),both=/^\d{5}$/.test(d)&&!['basic','adv'].some(l=>lvlLocked(d,l));if(h&&(lvlLocked(d,lvl)||mark.d!==d))lvl=h;mark.d=d;$('lvw').hidden=!both;
     app.querySelectorAll('.lvl').forEach(b=>{const lk=lvlLocked(d,b.dataset.l);b.setAttribute('aria-pressed',b.dataset.l===lvl);b.classList.toggle('lk',lk);
       let t=b.querySelector('.lkt');if(lk&&!t){t=document.createElement('em');t.className='lkt';b.append(t)}if(t){t.hidden=!lk;t.textContent=`🔒 ${h==='basic'?'BASIC':'ADVANCED'} 수료증을 받으면 열려요`}})};
   let ckT=0;mark();nm.addEventListener('input',()=>{$('m').textContent=''});sid.addEventListener('input',()=>{$('m').textContent='';mark();clearTimeout(ckT);const d=sid.value.trim();if(/^\d{5}$/.test(d))ckT=setTimeout(()=>checkCertRemote(d).then(mark),350)});
@@ -1624,7 +1627,7 @@ function stvTour(){
    ...(rec.length?[...sec('구글 시트 전체 기록','더 내려 <b>구글 시트 전체 기록</b>을 찾아보세요.','모든 폰의 수료·지급 기록을 보고 고치는 곳이에요. 지금은 <b>연습용 표</b>로 바꿔 뒀으니 마음껏 눌러 보세요. 실제 기록은 바뀌지 않아요.'),...rec]:[]),
    ...sec('맵 미리보기','기록은 여기까지! 아래로 내려 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 정답과 힌트가 같이 보여요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'),
    ...sec('3층 CCTV 코드 (실제','조금 더 내려 <b>3층 CCTV 코드</b> 표를 찾아보세요.','실제 3층 복도에 붙인 카드의 코드예요. 카드가 떨어졌다고 하면 여기서 보고 다시 붙여요.','참가자는 5곳 중 <b>2곳을 꼭</b> 찾아야 게임을 끝낼 수 있어요. 어디 있는지 물으면 게임 속 📹 지도를 보라고 알려 주세요.'),
-   ...sec('BASIC 정답','더 내려 <b>BASIC 정답</b>을 찾아보세요.','막힌 참가자를 도울 때 봐요. <b>정답은 말하지 말고</b> 힌트 버튼을 알려 주세요. ADVANCED 정답은 이 아래에 있어요.'),
+   ...sec('BASIC 정답','더 내려 <b>BASIC 정답</b>을 찾아보세요.','막힌 참가자를 도울 때 봐요. <b>정답은 말하지 말고</b> 힌트 버튼과 정답 보기 버튼을 알려 주세요. ADVANCED 정답은 이 아래에 있어요.'),
    ...sec('이 기기 초기화','맨 아래까지 내려 <b>이 기기 초기화</b>를 찾아보세요.','이 폰의 게임 진행이 지워져요. <b>참가자 폰에서는 누르지 마세요!</b>'),
    {k:'say',x:'메뉴는 여기까지예요. 이제 제일 중요한 <b>상품 지급</b>을 연습해요!'}],()=>stvDrill())}
 /* 연습용 가짜 주문 서버 */
@@ -1681,10 +1684,10 @@ function stvAnn(){stvCase('🙋','안내 담당',['<b>첫 번째 방문</b>: 게
   {k:'say',x:'“<b>6분 이내 골드, 8분 이내 실버</b>, 그 뒤는 브론즈예요. 끝나면 게임 속 <b>자판기</b>에서 상품을 고르고 <b>학생증</b>을 들고 다시 오세요!”'},
   {w:'접수를 마친 손님',q:'“여기 서서 하면 되죠?”',o:['네, 편하게 하세요','3층 복도로 나가서 해 주세요'],a:1,n:'부스 안은 좁아요. 안에서 하면 <b>다음 손님이 못 들어와요.</b>',y:'좋아요! 설명이 끝나면 <b>바로 3층 복도로</b> 내보내요.'},
   {w:'게임 중인 손님',q:'“CCTV 3번을 못 찾겠어요. 코드 좀 알려 주세요!”',o:['코드 4자리를 알려 준다','홈베이스#3 거울이라고 알려 준다'],a:1,n:'코드를 말하면 찾을 필요가 없어져요. <b>위치만</b> 알려 줘요.',y:'잘했어요! <b>위치는 되고, 코드는 안 돼요.</b>'},
-  {w:'게임 중인 손님',q:'“문제가 너무 어려워요….”',o:['힌트 버튼을 알려 준다','정답을 살짝 알려 준다'],a:0,n:'정답은 말하지 않아요. 게임 안에 도와주는 버튼이 있어요.',y:'맞아요! 힌트를 보면 기록에 <b>30초</b>가 더해진다고도 말해 줘요.'},
+  {w:'게임 중인 손님',q:'“문제가 너무 어려워요….”',o:['힌트 버튼을 알려 준다','정답을 살짝 알려 준다'],a:0,n:'정답은 말하지 않아요. 게임 안에 도와주는 버튼이 있어요.',y:'맞아요! 힌트는 기록에 <b>30초</b>가 더해져요. 힌트를 보고도 두 번 더 틀리면 <b>정답 보기</b> 버튼이 나와요. 대신 <b>60초</b>가 더해지고 <b>등급이 한 단계</b> 내려가요.'},
   {w:'다시 온 손님',q:'“게임 끝냈어요! 상품 받으러 왔어요.”',x:'두 번째 방문이에요! 어떻게 안내할까요?',o:['처음부터 다시 접수한다','경품 책상을 알려 주고 현미경 게임도 소개한다','현미경 게임부터 꼭 해야 한다고 한다'],a:1,n:'상품은 <b>경품 책상</b>에서 받고, 현미경은 <b>하고 싶은 사람만</b> 해요.',y:'정답! “15초 안에 초점을 맞추면 <b>간식을 1개 더</b> 드려요. 하고 싶은 분만 하시면 돼요.”'},
   {w:'다시 온 손님',q:'“현미경은 안 할래요.”',o:['한 번 더 권한다','경품 책상으로 보낸다'],a:1,n:'억지로 권하지 않아요. <b>자율 참여</b>예요.',y:'좋아요! 하겠다는 사람은 <b>‘현미경 보는 법’</b> 종이를 보여 주고 현미경 도우미에게 보내요. 포장이 덜 끝났을 때 권하면 딱 좋아요.'}],
-  ()=>stvParts([['맵 미리보기','아래로 내려 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'],PT_CAM,['BASIC 정답','더 내려 <b>BASIC 정답</b>을 찾아보세요.','막힌 참가자를 도울 때만 봐요. <b>정답은 말하지 말고</b> 힌트 버튼을 알려 주세요. ADVANCED 정답은 이 아래에 있어요.']],'이제 안내할 때 쓰는 <b>스태프 메뉴</b>를 볼게요. 화면은 <b>직접 내리면서</b> 따라와 주세요.'))}
+  ()=>stvParts([['맵 미리보기','아래로 내려 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'],PT_CAM,['BASIC 정답','더 내려 <b>BASIC 정답</b>을 찾아보세요.','막힌 참가자를 도울 때만 봐요. <b>정답은 말하지 말고</b> 힌트 버튼과 정답 보기 버튼을 알려 주세요. ADVANCED 정답은 이 아래에 있어요.']],'이제 안내할 때 쓰는 <b>스태프 메뉴</b>를 볼게요. 화면은 <b>직접 내리면서</b> 따라와 주세요.'))}
 function stvPrize(){stvOff();staffOpen();page.scrollTop=0;const om=$('osec');if(!om)return stvDrill();const n=om.cloneNode(false);om.replaceWith(n);ordersUI(n,stvShop().call,{mock:1});
   stvRun([{k:'say',x:'반가워요! 저는 조교 로봇 <b>비오</b>예요. 경품 담당은 <b>포장, 학생증 확인, 지급</b>을 맡아요.'},{k:'say',x:'참가자는 오기 전에 게임 속 자판기에서 미리 주문해요. 그래서 <b>오기 전에 포장</b>해 둘 수 있어요!'},
    {k:'scroll',t:stvSec('상품 주문'),x:'아래로 <b>직접 내려서 상품 주문</b>을 찾아보세요.'},{k:'show',t:stvSec('상품 주문'),x:'부스를 열면 <b>주문 창 열기</b>를 눌러 계속 켜 둬요. 이제 주문 창을 연습해 볼게요!'}],()=>stvDrill())}
@@ -2246,6 +2249,12 @@ function artChoose(s){
   <p class="mute" style="font-size:13px">한 번 고르면 바꿀 수 없어요.</p>`);
   const pick=(t,L)=>{st.artPick=t;st.qv=st.qv||{};st.qv[st.lvl+'.arts']=L[Math.floor(Math.random()*L.length)];save();openSpot(s)};
   $('apm').onclick=()=>pick('music',M);$('apa').onclick=()=>pick('art',A);return true}
+/* 정답 보기: 힌트를 보고도 C.ansTry번 더 틀리면 나옴. 한 번 더 물어본 뒤 go() */
+const ansShow=q=>q.type==='shape'?q.ans.map(x=>shp(x,22)).join(' → '):esc(isPick(q)||q.type==='mc'?q.ans:q.ans[0]);
+function ansBox(id,go){const b=$('ab');if(!b||PREV||st.tut||((st.aw||{})[id]||0)<C.ansTry||b.firstChild)return;
+  const ask=()=>{b.innerHTML=`<div class="site anq"><b>정답을 볼까요?</b><p>기록에 <b>${C.ansPen}초</b>가 더해지고, ${st.ans?'최종 등급은 이미 한 단계 내려가서 더 내려가지 않아요.':'최종 등급이 <b>한 단계</b> 내려가요. (골드 → 실버, 실버 → 브론즈)'}</p><div class="row"><button class="ghost" id="abn">더 풀어 볼래요</button><button class="go" id="aby">정답 보기</button></div></div>`;
+    $('abn').onclick=btn;$('aby').onclick=()=>{st.ans=(st.ans||0)+1;st.av=st.av||{};st.av[id]=1;addPen(C.ansPen);go()};fitSheet()};
+  const btn=()=>{b.innerHTML=`<button class="ghost" id="abb" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">정답 보기 (+${C.ansPen}초${st.ans?'':' · 등급 한 단계 ↓'})</button>`;$('abb').onclick=ask;fitSheet()};btn()}
 function openSpot(s){
   if(s.id==='arts'&&!st.solved.arts&&!st.artPick&&!st.tut&&(PREV||(()=>{const nx=nextStep();return !nx||nx.id===s.id})())&&artChoose(s))return;
   if(s.kind==='final')return finalDoor(s);
@@ -2266,11 +2275,12 @@ function openSpot(s){
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${s.room}</h2><p class="mute">${q.scene||s.scene}</p>
   <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · ${q.tag?`<span style="color:var(--gold)">${q.tag}</span>`:s.doc?'<span style="color:var(--gold)">국어 융합 · 고난도</span>':q.type==='mc'?'<span style="color:var(--gold)">고난도</span>':'개념 확인'}</p><p>${qText(q)}</p><!--R-->${body}
   <div class="msg" id="m"></div>
-  ${PREV?pvPanel(s.id,q):used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}`);
+  ${PREV?pvPanel(s.id,q):used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}<div id="ab"></div>`);
   if(PREV)pvBind(s.id,()=>openSpot(s));
   const m=$('m');
-  const wrong=()=>{addWrong(s.id);m.textContent='틀렸다! 노트 글씨가 더 번졌다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()};
+  const wrong=()=>{addWrong(s.id);m.textContent='틀렸다! 노트 글씨가 더 번졌다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox();ansBox(s.id,right)};
   const right=()=>{st.solved[s.id]=1;save();bag();solvedView(s,true)};
+  ansBox(s.id,right);
   if($('hb'))$('hb').onclick=()=>{st.used[s.id]=1;st.hints++;payHint();openSpot(s)};
   if(isPick(q))bindPick(q,right,wrong,t=>{m.textContent=t;m.className='msg'});
   else if(q.type==='mc')sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.o===q.ans?right():wrong());
@@ -2313,6 +2323,7 @@ function camPanel(msg){
 function solvedView(s,fresh){const aq=s.art?curQ(s.id):null,pd=aq&&aq.scene;if(fresh){setTimeout(checkBadges,1500);setTimeout(()=>evCard(s.id),350);sndRight();if(s.id==='health')scareLater('ghost',450);if(s.id==='arts')scareLater('portrait',450)}
   const nx=nextStep();
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${fresh?(s.frag?'노트 조각을 찾았다':s.art?(pd?'엽서의 비밀을 읽었다':'악보를 해독했다'):'글월의 뜻을 풀었다'):'이미 조사한 곳'}</h2>
+  ${st.av&&st.av[s.id]?`<div class="hint" style="margin:0 0 12px">공개한 정답: <b style="color:var(--gold)">${ansShow(curQ(s.id))}</b></div>`:''}
   ${s.frag?`<div class="frags"><span style="width:auto;padding:0 14px;font-family:ui-monospace,monospace;font-size:22px">${s.frag}</span></div>
   <div class="rotc">조각 뒷면의 화살표 <b>${rotTxt(s.rot)}</b></div>
   <p class="mute">닥터 K의 글씨로 적힌, 뜻을 알 수 없는 세 글자다. 뒷면에는 원판을 돌리라는 화살표가 있다. 둘 다 챙겨 두자.</p>`:s.art?`<p class="mute">${pd?'닥터 K가 엽서 뒤에 숨겨 둔 다음 길을 찾았다.':'닥터 K의 마지막 작품을 확인했다. 범인의 DNA를 읽는 감각이 생겼다.'}</p>`:`<p class="mute">해독 지침 문서를 챙겼다. 사건 현장에서 다시 볼 수 있다.</p>`}
@@ -2336,10 +2347,12 @@ function finalDoor(s){
     <p class="tag" style="margin-top:14px">${lvName()} · ${q.t} · <span style="color:var(--gold)">${q.tag||'최종 융합 문제'}</span></p><p>${qText(q)}</p><!--R-->
     ${isPick(q)?pickHTML(q):`<div class="opts">${shuffle(q.opts).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`}
     <div class="msg" id="m"></div>
-    ${PREV?pvPanel('door',q)+'<button class="ghost" id="pvsk" style="width:100%;margin-top:8px">⏭ 해독 단계 바로 보기</button>':used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}`);
+    ${PREV?pvPanel('door',q)+'<button class="ghost" id="pvsk" style="width:100%;margin-top:8px">⏭ 해독 단계 바로 보기</button>':used?`<div class="hint">힌트: ${q.hint}</div>`:`<button class="ghost" id="hb" style="width:100%;margin-top:10px">${hintLabel()}</button>`}<div id="ab"></div>`);
     if(PREV){pvBind('door',()=>finalDoor(s));$('pvsk').onclick=()=>{st.lastOk=1;save();finalDoor(s)}}
     if($('hb'))$('hb').onclick=()=>{st.used.door=1;st.hints++;payHint();finalDoor(s)};
-    const ok=()=>{st.lastOk=1;save();finalDoor(s)},bad=()=>{addWrong('door');$('m').textContent='틀렸다! (+'+C.wrongPen+'초)';$('m').className='msg bad';shakeBox()};
+    const ok=()=>{st.lastOk=1;save();finalDoor(s)},bad=()=>{addWrong('door');$('m').textContent='틀렸다! (+'+C.wrongPen+'초)';$('m').className='msg bad';shakeBox();ansBox('door',show)},
+      show=()=>{st.lastOk=1;save();openSheet(`<p class="tag">최종 단계</p><h2>마지막 질문의 정답</h2><div class="hint" style="margin:0 0 12px">공개한 정답: <b style="color:var(--gold)">${ansShow(q)}</b></div><p>이제 닥터 K의 메시지를 해독할 수 있다.</p><button class="go" id="dgo">해독하러 가기</button>`);const sx=$('sx');if(sx)sx.remove();$('dgo').onclick=()=>finalDoor(s)};
+    ansBox('door',show);
     if(isPick(q))bindPick(q,ok,bad,t=>{$('m').textContent=t;$('m').className='msg'});
     else sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.o===q.ans?ok():bad());
     return;
@@ -2367,7 +2380,7 @@ function finalDoor(s){
   <input id="dc" type="hidden">
   <p class="tag" style="margin-top:10px">범인 지목 · 원판 다섯 칸이 가리키는 사람</p>
   <div class="opts sus">${SUSPECTS.map(p=>`<button class="opt" data-k="${p.k}"><b>${p.ko}</b> · ${p.role}</button>`).join('')}</div>
-  <div class="msg" id="m"></div>${PREV?`<div class="pvans"><b>🔑 정답</b><p>mRNA ${storyMRNA().join(' ')} → 암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → <b>${C.code}</b> · 범인 <b>${esc((SUSPECTS.find(p=>p.k===C.code)||{}).ko||'')}</b></p><button class="ghost" id="pvdq" style="width:100%">◀ 마지막 질문 다시 보기</button></div>`:''}`);
+  <div class="msg" id="m">${st.av&&st.av.dc?'원판을 정답에 맞춰 뒀어요. 다섯 칸이 가리키는 사람을 골라 주세요.':''}</div><div id="ab"></div>${PREV?`<div class="pvans"><b>🔑 정답</b><p>mRNA ${storyMRNA().join(' ')} → 암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → <b>${C.code}</b> · 범인 <b>${esc((SUSPECTS.find(p=>p.k===C.code)||{}).ko||'')}</b></p><button class="ghost" id="pvdq" style="width:100%">◀ 마지막 질문 다시 보기</button></div>`:''}`);
   if($('pvdq'))$('pvdq').onclick=()=>{st.lastOk=0;save();finalDoor(s)};
   if($('mb'))$('mb').onclick=()=>{if(!helperFree){st.hints++;addPen(C.hintPen)}st.mr=1;save();finalDoor(s)};
   /* 에니그마 원판: 칸마다 글자 위치(0~25)를 기억, 원판 회전은 누적 각도로 */
@@ -2376,12 +2389,15 @@ function finalDoor(s){
     sbox.querySelectorAll('#esl button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===ei);b.firstChild.textContent=String.fromCharCode(65+((EN[i]%26)+26)%26)});
     $('dc').value=EN.map(v=>String.fromCharCode(65+((v%26)+26)%26)).join('');st.en=EN.map(v=>((v%26)+26)%26);save()};
   sbox.querySelectorAll('#esl button').forEach(b=>b.onclick=()=>{ei=+b.dataset.i;$('erg').style.transition='none';drawE();void $('erg').getBoundingClientRect();$('erg').style.transition=''});
-  $('ef').onclick=()=>{EN[ei]++;turn[ei]++;drawE();if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.25,.05,'highpass',2500)};
-  $('eb').onclick=()=>{EN[ei]--;turn[ei]--;drawE();if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.25,.05,'highpass',2000)};
+  const unmk=()=>sbox.querySelectorAll('#esl button')[ei].classList.remove('bdc');
+  $('ef').onclick=()=>{unmk();EN[ei]++;turn[ei]++;drawE();if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.25,.05,'highpass',2500)};
+  $('eb').onclick=()=>{unmk();EN[ei]--;turn[ei]--;drawE();if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.25,.05,'highpass',2000)};
   drawE();
+  const dcAns=()=>{st.en=[...C.code].map(c=>c.charCodeAt(0)-65);st.mr=1;save();finalDoor(s)};if(!(st.av&&st.av.dc))ansBox('dc',dcAns);
   const m=$('m');
   sbox.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
-    if(norm($('dc').value)!==C.code){addWrong('dc');m.textContent='원판으로 푼 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';return shakeBox()}
+    if(norm($('dc').value)!==C.code){addWrong('dc');const mk=(st.aw.dc||0)>=C.ansTry;m.textContent=mk?'원판으로 푼 이름이 틀렸다. 빨간 칸을 다시 돌려 보자. (+'+C.wrongPen+'초)':'원판으로 푼 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';
+      if(mk)sbox.querySelectorAll('#esl button').forEach((x,i)=>x.classList.toggle('bdc',x.firstChild.textContent!==C.code[i]));if(!(st.av&&st.av.dc))ansBox('dc',dcAns);return shakeBox()}
     if(b.dataset.k===C.code){st.end=Date.now();checkBadges(true);save();closeSheet();
       return playCut(cutScript(),()=>{sndClear();if(PREV)return pvDone();shopStart()})}
     addWrong('sus');save();badEnding(()=>{m.textContent='엉뚱한 사람에게 누명을 씌웠다! 진범은 아직 이 학교에 있다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()})});
@@ -2430,7 +2446,8 @@ let liveT=0;
 function issueCert(){
   if(st.certNo)return REC.certs.find(c=>c.no===st.certNo);
   const n=secs(),at=Date.now();let h=7;for(const ch of `${st.sid}|${st.lvl}|${n}|${at}|${st.name}`)h=Math.imul(31,h)+ch.charCodeAt(0)|0;
-  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tier(n),hints:st.hints,site:camsN(),eth:thinkersMet(),bd:myBadges().map(b=>b.id),lim:(C.tiers[st.lvl].find(t=>t[1]!==C.last&&n<=t[0])||[])[0]||0,at};
+  const L=[...C.tiers[st.lvl].map(t=>t[1]).filter(t=>t!==C.last),C.last],t0=tier(n),tr=st.ans?L[Math.min(L.indexOf(t0)+1,L.length-1)]:t0;   /* 정답을 봤으면 한 단계 아래 등급 */
+  const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tr,hints:st.hints,ans:st.ans||0,site:camsN(),eth:thinkersMet(),bd:myBadges().map(b=>b.id),lim:(C.tiers[st.lvl].find(t=>t[1]===tr&&tr!==C.last)||[])[0]||0,at};
   REC.certs.push(c);saveRec();st.certNo=c.no;save();syncCert(c);return c;
 }
 /* ===== 인증 메달 · 랭킹 ===== */
@@ -2671,7 +2688,7 @@ function certHTML(c){
   <h2 class="ctitle">수 료 증</h2>
   <p class="csub">바이옴 연구소 살인 사건 수사 과정 · <b>${LV[c.lvl]}</b></p>
   ${medalSVG(c.tier,c.lim)}
-  <dl class="cdl"><dt>학번</dt><dd>${esc(c.sid)}</dd><dt>이름</dt><dd>${esc(c.name)}</dd><dt>수사 기록</dt><dd>${mmss(c.secs)} <span>(힌트 ${c.hints}회 · CCTV ${c.site}곳)</span></dd><dt>인증</dt><dd>${MEDAL[c.tier]?`<b class="ctier">${c.tier} 인증</b>${c.lim?` <span>(${Math.round(c.lim/60)}분 이내)</span>`:''}`:'<b class="ctier">수료</b> <span>(완주 인증)</span>'}</dd>${c.truth?`<dt>숨은 진실</dt><dd><b style="color:#b8860b">🕵️ 진실 규명</b> · 흑막을 밝혀냄</dd>`:''}${c.bd&&c.bd.length?`<dt>배지</dt><dd>${badgeRow(c.bd,20)} <span>(${c.bd.length}개)</span></dd>`:''}${c.eth!=null?`<dt>연구윤리</dt><dd>만난 사상가 ${c.eth} / ${THINKER_TOTAL}명${c.eth>=THINKER_TOTAL?' · <b class="ctier">연구윤리 수사관</b>':''}</dd>`:''}</dl>
+  <dl class="cdl"><dt>학번</dt><dd>${esc(c.sid)}</dd><dt>이름</dt><dd>${esc(c.name)}</dd><dt>수사 기록</dt><dd>${mmss(c.secs)} <span>(힌트 ${c.hints}회${c.ans?` · 정답 공개 ${c.ans}회`:''} · CCTV ${c.site}곳)</span></dd><dt>인증</dt><dd>${MEDAL[c.tier]?`<b class="ctier">${c.tier} 인증</b>${c.lim?` <span>(${Math.round(c.lim/60)}분 이내)</span>`:''}`:'<b class="ctier">수료</b> <span>(완주 인증)</span>'}</dd>${c.truth?`<dt>숨은 진실</dt><dd><b style="color:#b8860b">🕵️ 진실 규명</b> · 흑막을 밝혀냄</dd>`:''}${c.bd&&c.bd.length?`<dt>배지</dt><dd>${badgeRow(c.bd,20)} <span>(${c.bd.length}개)</span></dd>`:''}${c.eth!=null?`<dt>연구윤리</dt><dd>만난 사상가 ${c.eth} / ${THINKER_TOTAL}명${c.eth>=THINKER_TOTAL?' · <b class="ctier">연구윤리 수사관</b>':''}</dd>`:''}</dl>
   <p class="cbody">위 사람은 학교를 한 바퀴 돌며 닥터 K가 남긴 단서를 모두 풀고, DNA 암호를 해독하여 범인을 정확히 지목하였으므로 바이옴 연구소 ${LV[c.lvl]} 수사 과정을 수료하였음을 증명합니다.</p>
   <p class="cdate">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</p>
   <div class="csign"><span>생명과학 동아리 바이옴</span><svg viewBox="0 0 70 70" class="seal" aria-label="바이옴 직인"><rect x="4" y="4" width="62" height="62" rx="6" fill="none" stroke="#c8363b" stroke-width="4"/><rect x="10" y="10" width="50" height="50" rx="3" fill="none" stroke="#c8363b" stroke-width="1.5"/><text x="35" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">바이옴</text><text x="35" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#c8363b" font-family="Gothic A1,sans-serif">之印</text></svg></div>
@@ -2710,7 +2727,7 @@ async function certImage(c){
   g.fillStyle='#0b2038';g.font=F(900,MEDAL[c.tier]?78:66);g.textBaseline='middle';g.fillText(MEDAL[c.tier]?c.tier:'수료',W/2,my-14);g.font=F(800,34);g.fillText(MEDAL[c.tier]?'인증':'완주 인증',W/2,my+52);g.textBaseline='alphabetic';
   /* 기록 */
   g.fillStyle='#ffd166';g.font=F(900,150);g.fillText(mmss(c.secs),W/2,1330);
-  g.fillStyle='#9db8d6';g.font=F(700,36);g.fillText(`수사 기록 · 힌트 ${c.hints}회 · CCTV ${c.site}곳${c.eth?` · 사상가 ${c.eth}명`:''}`,W/2,1390);
+  g.fillStyle='#9db8d6';g.font=F(700,36);g.fillText(`수사 기록 · 힌트 ${c.hints}회${c.ans?` · 정답 공개 ${c.ans}회`:''} · CCTV ${c.site}곳${c.eth?` · 사상가 ${c.eth}명`:''}`,W/2,1390);
   const gr=gradeOf?gradeOf(c.sid):'';g.fillStyle='#ffffff';g.font=F(900,64);g.fillText(`${gr?gr+' ':''}${c.name}`,W/2,1478);
   g.fillStyle='#7f9bbb';g.font=F(600,30);const d=new Date(c.at);g.fillText(`제 ${c.no} 호 · ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,W/2,1530);
   if(c.truth){g.save();g.translate(W-190,1160);g.rotate(-.22);g.strokeStyle='#e0b23c';g.lineWidth=8;g.strokeRect(-130,-52,260,104);g.lineWidth=3;g.strokeRect(-118,-40,236,80);g.fillStyle='#e0b23c';g.font=F(900,50);g.fillText('진실 규명',0,18);g.restore()}
@@ -4069,7 +4086,7 @@ const BADGES=[
 ];
 const BDG=Object.fromEntries(BADGES.map(b=>[b.id,b]));
 const myBadges=()=>BADGES.filter(b=>st.bd&&st.bd[b.id]);
-function addWrong(id){st.wr=(st.wr||0)+1;st.ws=st.ws||{};if(id)st.ws[id]=1;addPen(C.wrongPen)}
+function addWrong(id){if(st.used[id]||id==='dc'){st.aw=st.aw||{};st.aw[id]=(st.aw[id]||0)+1}st.wr=(st.wr||0)+1;st.ws=st.ws||{};if(id)st.ws[id]=1;addPen(C.wrongPen)}
 const toastQ=[];let toastOn=0;
 function toast(b){toastQ.push(b);if(!toastOn)nextToast()}
 function nextToast(){const b=toastQ.shift();const el=$('toast');if(!b){toastOn=0;el.hidden=true;return}toastOn=1;
@@ -4604,7 +4621,7 @@ function truthEnding(c,again){
 function render(){
   clearInterval(liveT);
   if(st.phase!=='play')coachOff();
-  if(st.phase==='play'){show('play');return}
+  if(st.phase==='play'){app.innerHTML='';show('play');return}   /* 처음 화면을 비움: 남아 있으면 같은 id(#m) 때문에 문제창 안내 문구가 가려진 쪽에 써짐 */
   if(st.phase==='clear')return clear();
   intro();
 }
