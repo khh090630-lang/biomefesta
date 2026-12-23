@@ -193,6 +193,7 @@ th{color:var(--mute);font-weight:600}
 .recbox .reel{display:flex;gap:6px;flex:none}.recbox .reel i{width:26px;height:26px;border-radius:50%;border:5px solid #c9ced6;border-top-color:#555;animation:spin 1.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}.recbox p{margin:0;font-size:15px;line-height:1.55;color:#e8eef6;min-height:3em;font-style:italic}
 .evl{margin:8px 0}.evl>div{background:rgba(255,248,231,.07);border-left:3px solid var(--gold);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:14px}.evl small{color:var(--mute);display:block;font-size:12px}
+.cho{display:inline-block;white-space:nowrap;background:rgba(255,209,102,.16);color:var(--gold);border-radius:7px;padding:1px 9px;letter-spacing:2px}
 #camb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--mint);color:var(--mint);font-size:14px;padding:0 12px;margin-top:6px}#camb.need{border-color:var(--coral);color:#ffb3b5}#sndb[hidden]{display:none}
 .cmap{display:block;width:100%;height:auto;max-height:46vh;border-radius:12px;margin:8px 0}.camloc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.camloc span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.camloc b{width:20px;height:20px;border-radius:50%;background:#ffd166;color:#241a00;font-size:12px;display:inline-flex;align-items:center;justify-content:center}.camloc .on{opacity:.6}.camloc .on b{background:#2f9e6a;color:#fff}.camin{display:flex;gap:10px}.camin input{flex:1;min-width:0}.camin .go{flex:none;width:auto;margin:0;padding:0 24px}.camrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.camrow button{flex:1 1 30%;min-height:44px;padding:0 8px;font-size:14px;color:var(--ink)}
 .land .cmap{max-height:52vh}
@@ -1227,6 +1228,36 @@ QS.adv.door.push(  /* 쉬운 버전은 보관 (스태프 편집에서 켤 수 �
  EM('융합: 비교 우위 × 세포호흡','바이옴 축제 준비 분담표다. 부원 두 명이 1시간 동안 만들 수 있는 양이다.<table><thead><tr><th>부원</th><th>실험 세트</th><th>홍보 포스터</th></tr></thead><tbody><tr><td>민서</td><td>4개</td><td>2장</td></tr><tr><td>지우</td><td>2개</td><td>2장</td></tr></tbody></table>',
   ['ㄱ. 지우는 실험 세트와 포스터 모두에서 절대 우위가 있다.','ㄴ. 지우는 포스터 만들기에 비교 우위가 있다.','ㄷ. 밤새 준비하는 부원들의 근육 세포는 세포호흡으로 만든 ATP를 에너지로 쓴다.'],'ㄴ, ㄷ','포스터 1장의 기회비용: 민서 4÷2 = 실험 세트 2개, 지우 2÷2 = 1개.'));
 QS.adv.door.forEach(q=>{if(q.tag==='ADVANCED · ㄱㄴㄷ')q.use=false});
+/* ===== ADVANCED 더 쉽게: BASIC처럼 채움마당·미술실·사건 현장만 빼고 전부 단답형 =====
+   · 남아 있던 ㄱㄴㄷ 3개와 용어가 너무 어려운 문제는 보류 (문제 번호는 그대로, 스태프 편집에서 켤 수 있음)
+   · 쉬운 단답형을 더하고, 한글 답에는 초성을 보여 줌 */
+for(const id of ['lib','meal','phys','club1','health'])QS.adv[id].forEach(q=>{if(q.type==='mc'||['라이보솜이 붙은 길','물이 빠지는 결합','황과 황의 다리','아미노산의 얼굴','효소의 짝꿍','잠깐의 만남'].includes(q.t))q.use=false});
+ADVR('meal','사슬의 마디',T('사슬의 마디','급식실 메모: "구슬 3개를 한 줄로 이으면 연결 부위는 2곳이다." 그렇다면 아미노산 <b>267개</b>가 한 줄로 이어진 R-7에는 펩타이드 결합이 몇 개 있을까? (숫자)',['266','266개'],'숫자','267보다 하나 적다.'));
+ADVR('meal','빠져나온 물',T('빠져나온 물','급식실 개수대 메모: "아미노산이 하나 이어질 때마다 물이 한 분자씩 빠져나온다." 아미노산 <b>10개</b>가 한 줄로 이어질 때 빠져나오는 물은 몇 분자일까? (숫자)',['9','9개','9분자'],'숫자','연결 부위의 수와 같다. 구슬 10개를 한 줄로 이으면 연결 부위는?'));
+QS.adv.lib.push(
+ T('세포의 발전소','도서관 과학 잡지: "이곳에서 세포호흡이 일어나 생명 활동에 쓸 에너지가 만들어진다." 세포의 발전소라 불리는 이 세포 소기관은? (여섯 글자)',['미토콘드리아','MITOCHONDRIA'],'여섯 글자','근육 세포에 특히 많다. "미토○○○○"다.'),
+ T('세포의 울타리','노트 그림: 단백질이 군데군데 박힌 얇은 막이 세포를 둘러싸고, 안팎으로 드나드는 물질을 조절한다. 이 막은? (세 글자)',['세포막','원형질막'],'세 글자','세포를 둘러싼 막이다.'),
+ T('광합성 공장','창가 화분의 이름표: "잎이 초록색인 까닭은 엽록소가 든 이 소기관 때문이다." 식물 세포에서 광합성이 일어나는 이 소기관은? (세 글자)',['엽록체','CHLOROPLAST'],'세 글자','엽록소가 들어 있는 소기관이다.'));
+QS.adv.meal.push(
+ T('소화의 끝','급식 안내문: "두부와 달걀의 단백질은 소화되면 아주 작게 분해되어 작은창자에서 흡수된다." 단백질이 끝까지 소화되면 무엇이 될까? (네 글자)',['아미노산','AMINOACID'],'네 글자','단백질을 이루는 기본 단위다.'),
+ T('위 속의 가위','급식실 포스터: "위액에는 단백질을 자르는 효소가 들어 있다. 산성에서 가장 잘 일한다." 이 소화 효소는? (두 글자)',['펩신','PEPSIN'],'두 글자','"펩○"이다.'),
+ T('영양소를 빨아들이는 벽','급식실 인체 그림: 작은창자 안쪽 벽에 손가락 모양 돌기가 가득해 아미노산과 포도당을 잘 흡수한다. 이 돌기는? (두 글자)',['융털','융모'],'두 글자','표면적을 넓혀 준다.'));
+QS.adv.phys.push(
+ T('모양이 무너지다','가열 장치 옆 메모: "R-7을 90℃로 가열하니 입체 구조가 무너져 독성을 잃었다." 단백질이 이렇게 입체 구조가 바뀌어 기능을 잃는 현상은? (두 글자)',['변성','단백질변성','DENATURATION'],'두 글자','삶은 달걀의 흰자가 굳는 것도 이 현상이다.'),
+ T('딱 맞는 조건','실험 기록: "펩신은 pH 2에서, 트립신은 pH 8에서 가장 활발하다." 효소가 가장 활발하게 작용하는 pH를 <b>○○ pH</b>라 한다. 빈칸에 들어갈 말은? (두 글자)',['최적','최적PH'],'두 글자','"가장 알맞다"는 뜻이다.'),
+ T('단백질 탐지기','시험관 메모: "달걀흰자 용액에 뷰렛 용액을 넣었더니 색이 변했다. 단백질이 들어 있다는 증거다." 무슨 색으로 변했을까?',['보라색','보라','보라빛','자주색'],'○○색','빨강과 파랑을 섞은 색이다.'),
+ T('단백질 속 원소','원소 분석표: "탄수화물은 탄소·수소·산소로만 이루어진다. 단백질에는 여기에 공기의 약 78%를 차지하는 원소가 더 들어 있다." 이 원소는? (두 글자)',['질소','N'],'두 글자','원소 기호는 N이다.'));
+QS.adv.club1.push(
+ T('넘어야 하는 언덕','「약물 기전 시뮬레이션 허브」 설명창: "효소는 이 에너지를 낮춰 반응을 빠르게 한다." 반응이 일어나는 데 필요한 최소한의 에너지를 <b>○○○ 에너지</b>라 한다. 빈칸에 들어갈 말은? (세 글자)',['활성화','활성화에너지'],'세 글자','반응을 "활발하게 만드는" 데 드는 에너지다.'),
+ T('하나만 고집하는 효소','설명창: "아밀레이스는 녹말만 분해하고 단백질은 분해하지 못한다." 효소가 정해진 기질에만 작용하는 이런 성질을 <b>기질 ○○○</b>이라 한다. 빈칸에 들어갈 말은? (세 글자)',['특이성','기질특이성','특이'],'세 글자','"특별히 다르다"에서 온 말이다.'),
+ T('효소의 방해꾼','설명창: "많은 약은 효소에 달라붙어 작용을 막는다." 이처럼 효소의 작용을 방해하는 물질을 효소 ○○○라 한다. 빈칸에 들어갈 말은? (세 글자)',['저해제','효소저해제','억제제'],'세 글자','"막아서 해롭게 한다"는 뜻의 "저해"에 "제"를 붙인다.'),
+ T('이름 속에 답이 있다','설명창: "항암제 아스파라지네이스는 암세포에게 필요한 아미노산을 분해한다." 효소 이름은 보통 기질 이름에 \'-에이스\'를 붙인다. 이 효소가 분해하는 아미노산은? (다섯 글자)',['아스파라진','아스파라긴','ASPARAGINE'],'다섯 글자','아스파라지네이스에서 "-에이스"를 떼어 보자.'));
+QS.adv.health.push(
+ T('세포의 연료','보건실 링거 팩: "세포호흡에 가장 많이 쓰이는 연료. 혈당은 피 속에 든 이 물질의 양이다." 이 물질은? (세 글자)',['포도당','글루코스','글루코오스','GLUCOSE'],'세 글자','"포도"에서 온 이름이다.'),
+ T('내쉬는 숨','보건실 칠판: "포도당 + 산소 → 물 + ○○○○○ + 에너지". 세포호흡으로 만들어져 날숨으로 나가는 이 기체는? (다섯 글자)',['이산화탄소','CO2'],'다섯 글자','탄산음료의 거품과 같은 기체다.'),
+ T('산소 없이 부풀다','보건실 책 귀퉁이: "효모는 산소가 없을 때 포도당을 분해해 에탄올과 이산화 탄소를 만든다. 빵이 부푸는 까닭이다." 이런 과정을 무엇이라 할까? (두 글자)',['발효','알코올발효'],'두 글자','김치와 요구르트도 이 과정으로 만든다.'));
+{const CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',cho=w=>[...w].map(c=>CH[Math.floor((c.charCodeAt(0)-0xAC00)/588)]).join('');
+for(const id of ['lib','meal','phys','club1','health'])for(const q of QS.adv[id])if(q.type==='text'&&q.use!==false&&/^[가-힣]{2,}$/.test(q.ans[0]))q.q+=` <b class="cho">초성 ${cho(q.ans[0])}</b>`}
 QS.adv.arts.push(
  PPIN('adv','starry',[['가','빨강',86,12],['나','초록',55,80],['다','파랑',20,45]],[['A',640,700],['B',500,560],['C',430,480]],'',
   '핀이 가리키는 빛 가운데, 잎이 먹지 않고 뱉어 낸 것이 하나 있다.',
