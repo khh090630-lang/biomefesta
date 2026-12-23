@@ -63,6 +63,10 @@ button,input,textarea,select{font:inherit}
 /* 주문 목록 (스태프) · 내 주문 (수료증) */
 .oi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.oi span{display:flex;align-items:center;gap:6px;background:#eef6fd;color:#0f2a47;border-radius:9px;padding:4px 10px 4px 5px;font-size:14px;font-weight:800}.oi img{width:38px;height:34px;object-fit:contain}
 .od{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:10px;background:rgba(11,32,56,.45)}.od.nw{border-color:var(--gold)}.od .odh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px}.od .odh b{font-size:23px;letter-spacing:1px}.od .odh small{color:var(--mute);font-size:13px}.od .odh i{font-style:normal;margin-left:auto;font-size:13px;color:var(--mute)}.od .row button{margin:0;min-height:46px}.od .row .go{flex:2 1 0;font-size:16px}.od .row .ghost{flex:1 1 0;padding:0 6px;font-size:14px}.od .arm,.stk .arm{background:var(--coral)!important;color:#fff!important}
+main.wide{max-width:1320px}.obh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.obh button{min-height:42px;padding:0 14px;font-size:14px;color:var(--ink)}#obl{font-size:12px;font-weight:700;color:var(--mute)}#obl.bad{color:#ffb3b5}
+.osum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}.osum span{background:rgba(11,32,56,.45);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);word-break:keep-all}.osum b{display:block;font-size:24px;color:var(--ink);line-height:1.2}
+.obd{display:grid;gap:18px;align-items:start}.ocol{min-width:0}.ocol h3{margin:4px 0 0;font-size:16px;display:flex;align-items:center;gap:8px}.ocol h3 b{background:var(--line);border-radius:99px;min-width:28px;padding:1px 8px;text-align:center;box-sizing:border-box}.c1 h3 b{background:var(--gold);color:#241a00}.c2 h3 b{background:#2f9e6a;color:#fff}.ocol>.mute{margin:8px 0 0}.ocol summary h3{display:inline-flex;margin:0}.od.pk{border-color:#2f9e6a}.od .row button{white-space:nowrap;word-break:keep-all}.od.nw .row .ghost{flex:1 1 auto;font-size:13px}.od.nw .row .go{flex:1.6 1 0}.ocol .pdl summary{padding:4px 0 0}#osec>#om:empty{display:none}.od.pd{opacity:.75}
+@media(min-width:760px){.obd{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.board .oq{max-width:360px}}
 .stk summary,.pdl summary{cursor:pointer;font-weight:800;padding:12px 2px 4px;font-size:15px}.stk .si{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.stk .si img{width:44px;height:38px;object-fit:contain;background:#eef6fd;border-radius:7px}.stk .si b{font-size:15px;display:block;line-height:1.25}.stk .si small{color:var(--mute);font-size:12px}.stk .si small.z{color:#ffb3b5}
 .stk .si .tg{min-height:40px;padding:0 12px;font-size:14px;background:transparent;border:1px solid var(--mint);color:var(--mint);margin:0}.stk .si .tg.off{background:var(--coral);border-color:var(--coral);color:#fff}.stk .si{grid-template-columns:44px minmax(0,1fr) 84px 72px!important;word-break:keep-all}.stk .si .tg{padding:0!important}@media(max-width:360px){.stk .si{grid-template-columns:minmax(0,1fr) 66px 66px!important}.stk .si img{display:none}}.stk .si input{width:100%;min-width:0;min-height:40px;margin:0;padding:0 6px;font-size:16px;font-weight:700;text-align:center;box-sizing:border-box}.stk .si input::placeholder{font-size:12px;font-weight:500}.stk .si input.ch{border-color:var(--gold);color:var(--gold)}.stk .sbar{position:sticky;bottom:0;padding:10px 0 4px;background:var(--panel)}.stk .sbar .go{margin:0}.stk .sbar .go:disabled{opacity:.45}
 #stv{position:fixed;inset:0;z-index:60;pointer-events:none}
@@ -1329,6 +1333,7 @@ function addPen(n){st.pen+=n;save();tick()}
 
 /* ===== 화면 전환 ===== */
 function show(mode){
+  app.classList.remove('wide');if(WLK){WLK.release().catch(()=>{});WLK=null}
   const play=mode==='play';
   document.body.classList.toggle('play',play);
   stageEl.hidden=!play;page.hidden=play;
@@ -1545,7 +1550,7 @@ function edBack(){
   $('qno').onclick=closeSheet;$('qyes').onclick=()=>{closeSheet();go()}}
 function edOpen(){menuY=page.scrollTop;if(!edHist){try{history.pushState({ed:1},'');edHist=true}catch(e){}}editor(SPIN);page.scrollTop=0}
 /* 휴대폰·브라우저의 뒤로가기도 편집 화면에서는 스태프 메뉴로 */
-addEventListener('popstate',()=>{if(SCR==='tour'){edHist=false;return stvEnd()}if(SCR!=='ed')return;edHist=false;
+addEventListener('popstate',()=>{if(SCR==='tour'){edHist=false;return stvEnd()}if(SCR==='board'){edHist=false;return staffOpen()}if(SCR!=='ed')return;edHist=false;
   if(edDirty()){try{history.pushState({ed:1},'');edHist=true}catch(e){}}
   edBack()});
 /* ===== 스태프 튜토리얼: 비오 말풍선으로 메뉴 안내 → 상품 지급 연습 (서버·기록에 아무것도 남기지 않음) =====
@@ -1559,7 +1564,7 @@ function stvEnd(){edLeave();staffOpen();page.scrollTop=0}
 const stvSec=t=>()=>[...app.querySelectorAll('.card')].find(c=>{const g=c.querySelector('.tag');return g&&g.textContent.includes(t)});
 function stvTour(){
   if(!$('info'))staffOpen();page.scrollTop=0;
-  const real=C.sheet&&stvSec('구글 시트 전체 기록')(),rec=real?stvMock(real):[],om=C.sheet&&$('osec');if(om){const n=om.cloneNode(false);om.replaceWith(n);ordersUI(n,stvShop().call,1)}   /* 튜토리얼 동안만 연습용 표로 바꿈. 끝나면 메뉴를 새로 그려 진짜 표로 돌아감 */
+  const real=C.sheet&&stvSec('구글 시트 전체 기록')(),rec=real?stvMock(real):[],om=C.sheet&&$('osec');if(om){const n=om.cloneNode(false);om.replaceWith(n);ordersUI(n,stvShop().call,{mock:1})}   /* 튜토리얼 동안만 연습용 표로 바꿈. 끝나면 메뉴를 새로 그려 진짜 표로 돌아감 */
   const sec=(t,find,...xs)=>[{k:'scroll',t:stvSec(t),x:find},...xs.map(x=>({k:'show',t:stvSec(t),x}))];
   stvRun([
    {k:'say',x:'반가워요! 저는 조교 로봇 <b>비오</b>예요. 부스에서 할 일을 알려 드릴게요.'},
@@ -1567,7 +1572,7 @@ function stvTour(){
    {k:'say',x:'접수할 때는 QR을 찍고 <b>학번 5자리와 이름</b>을 정확히 쓰게 해 주세요. 1학년은 BASIC, 2학년은 ADVANCED예요.'},
    {k:'say',x:'처음부터 끝까지 <b>같은 폰</b>으로 하고, 끝나면 게임 속 <b>자판기에서 상품을 고른 뒤</b> 부스로 오라고 말해 주세요.'},
    {k:'say',x:'이제 스태프 메뉴를 볼까요? 화면은 <b>직접 내리면서</b> 따라와 주세요.'},
-   ...(om?sec('상품 주문','아래로 내려 <b>상품 주문</b>을 찾아보세요.','참가자가 자판기에서 고른 상품이 여기에 떠요. 상품을 주고 확인하는 일을 <b>모두 여기서</b> 해요. 메뉴를 다 본 뒤에 연습할 거예요!'):[]),
+   ...(om?sec('상품 주문','아래로 내려 <b>상품 주문</b>을 찾아보세요.','<b>주문 창 열기</b>를 누르면 참가자가 고른 상품이 떠요. 포장과 지급은 모두 거기서 해요. 메뉴를 다 본 뒤에 연습할 거예요!'):[]),
    ...sec('문제 · 정답 · 코드 편집','아래로 내려 <b>문제 · 정답 · 코드 편집</b>을 찾아보세요.','문제나 코드를 고치는 곳이에요. 저장하면 <b>모든 참가자에게 적용</b>되니 꼭 운영진과 상의하고 고쳐요.'),
    ...sec('축제 스토리','조금 더 내려 <b>축제 스토리 선택</b>을 찾아보세요.','범인과 결말이 통째로 바뀌어요. <b>축제 중에는 누르지 마세요!</b>'),
    ...sec('깜놀 연출','계속 내려 <b>깜놀 연출 미리보기</b>를 찾아보세요.','무서운 장면을 미리 볼 수 있어요. 무서워하는 참가자에게는 게임 속 <b>⚙️ 설정</b>에서 끌 수 있다고 알려 주세요.'),
@@ -1579,28 +1584,30 @@ function stvTour(){
    {k:'say',x:'메뉴는 여기까지예요. 이제 제일 중요한 <b>상품 지급</b>을 연습해요!'}],()=>stvDrill())}
 /* 연습용 가짜 주문 서버 */
 function stvShop(){
-  const now=Date.now(),O=[{sid:'20993',lvl:'ADVANCED',name:'박연습',no:'P2',tier:'브론즈',items:['maizzu','potato'],at:now-6e5,paid:new Date(now-3e5).toISOString()},{sid:'10991',lvl:'BASIC',name:'김연습',no:'P1',tier:'골드',items:['haribo','crunky','mong','dna','pencil','postit'],at:now-9e4,paid:null},{sid:'10992',lvl:'BASIC',name:'이연습',no:'P3',tier:'실버',items:['maizzu','jayu','binch','dna'],at:now-3e4,paid:null}],S=Object.fromEntries(Object.keys(GDS).map(k=>[k,{n:null,used:0,left:null,off:false,so:false}]));
+  const now=Date.now(),O=[{sid:'20993',lvl:'ADVANCED',name:'박연습',no:'P2',tier:'브론즈',items:['maizzu','potato'],at:now-6e5,paid:new Date(now-3e5).toISOString()},{sid:'10991',lvl:'BASIC',name:'김연습',no:'P1',tier:'골드',items:['haribo','crunky','mong','dna','pencil','postit'],at:now-9e4,paid:null},{sid:'10992',lvl:'BASIC',name:'이연습',no:'P3',tier:'실버',items:['maizzu','jayu','binch','dna'],at:now-18e4,paid:null,packed:true}],S=Object.fromEntries(Object.keys(GDS).map(k=>[k,{n:null,used:0,left:null,off:false,so:false}]));
   return {O,S,call:async p=>{const i=O.findIndex(o=>o.sid===p.sid);
     if(p.type==='orders')return JSON.parse(JSON.stringify({ok:true,orders:O,stock:S}));
     if(p.type==='claim'){O[i].paid=new Date().toISOString();return {ok:true,tier:O[i].tier}}
-    if(p.type==='unclaim')O[i].paid=null;if(p.type==='cancelOrder')O.splice(i,1);
+    if(p.type==='pack')O[i].packed=!!p.on;if(p.type==='unclaim')O[i].paid=null;if(p.type==='cancelOrder')O.splice(i,1);
     if(p.type==='setStock'){const x=S[p.id];if(p.off!=null)x.off=p.off;if(p.left!==undefined)x.left=p.left;x.so=x.off||x.left===0}
     return {ok:true}}}}
 function stvDrill(){
   stvOff();stvIn();show('page');clearInterval(liveT);
   app.innerHTML=`<div class="stp"><b class="prac">연습용 화면이에요 · 기록에 남지 않아요</b><section class="card" id="osec"></section></div>`;page.scrollTop=0;
-  const M=stvShop(),P=M.O[1],sec=$('osec');ordersUI(sec,M.call,1);
-  const od=k=>()=>sec.querySelector(`.od[data-o="${k}"]`)||sec.querySelector('#ol'),bt=()=>sec.querySelector('.od[data-o="10991"] [data-a="claim"]')||sec.querySelector('#ol'),tg=()=>sec.querySelector('[data-s="mong"] .tg')||sec.querySelector('#os');
+  const M=stvShop(),P=M.O[1],sec=$('osec');ordersUI(sec,M.call,{mock:1,board:1});
+  const od=k=>()=>sec.querySelector(`.od[data-o="${k}"]`)||sec.querySelector('#ol'),bt=()=>sec.querySelector('.od[data-o="10991"] [data-a="claim"]')||sec.querySelector('#ol'),bk=()=>sec.querySelector('.od[data-o="10991"] [data-a="pack"]')||sec.querySelector('#ol'),tg=()=>sec.querySelector('[data-s="mong"] .tg')||sec.querySelector('#os');
   stvRun([
-   {k:'say',x:'참가자가 게임을 끝내면 <b>자판기에서 상품을 골라 주문</b>해요. 주문은 「상품 주문」 칸에 바로 떠요.'},
+   {k:'say',x:'참가자가 게임을 끝내면 <b>자판기에서 상품을 골라 주문</b>해요. 주문은 이 <b>주문 창</b>에 바로 떠요.'},
    {k:'say',x:'브론즈는 <b>젤리 1개 + 과자 1개</b>, 실버는 거기에 <b>쿠키 1개 + DNA 팔찌</b>, 골드는 실버에 <b>연필 1세트 + 포스트잇</b>이 더해져요.'},
+   {k:'show',t:od('10991'),x:'새 주문이 왔어요! <b>여기 적힌 상품만</b> 봉투에 담고, 봉투에 <b>학번</b>을 적어요. 품절이었던 상품은 목록에 없어요.'},
+   {k:'act',t:bk,x:'다 담았으면 <b>포장 완료</b>를 눌러요.',ok:()=>P.packed},
+   {k:'show',t:od('10991'),x:'<b>포장 완료</b> 칸으로 옮겨졌어요. 참가자가 올 때까지 봉투를 보관해요.'},
    {k:'say',x:'참가자가 상품을 받으러 왔어요! 먼저 <b>학생증</b>을 보여 달라고 해요.<span class="sid"><span><small>학생증</small>10991 김연습</span></span>'},
    {k:'act',t:()=>$('oq'),x:'검색칸에 학번 <b>10991</b>을 넣어 보세요.',off:()=>$('oq').blur(),ok:()=>$('oq').value.trim()==='10991'},
    {k:'show',t:od('10991'),x:'찾았어요! 학생증과 <b>학번·이름이 같은지</b> 봐요. 다르면 주지 않아요. 본인이 직접 와야 해요.'},
-   {k:'show',t:()=>od('10991')().querySelector('.oi')||sec,x:'<b>여기 적힌 상품만</b> 챙겨 줘요. 품절이었던 상품은 목록에 없어요.'},
-   {k:'act',t:bt,x:'상품을 다 줬으면 <b>지급 완료</b>를 눌러요.',ok:()=>P.paid,bad:()=>bt().dataset.arm&&'버튼이 <b>한 번 더</b>로 바뀌었죠? 3초 안에 한 번 더 눌러요!'},
+   {k:'act',t:bt,x:'봉투를 줬으면 <b>지급 완료</b>를 눌러요.',ok:()=>P.paid,bad:()=>bt().dataset.arm&&'버튼이 <b>한 번 더</b>로 바뀌었죠? 3초 안에 한 번 더 눌러요!'},
    {k:'show',t:od('10991'),x:'지급 완료로 옮겨졌어요! 여기에 있는 학번은 <b>이미 받은 사람</b>이에요. 다시 주지 않아요.'},
-   {k:'show',t:od('10991'),x:'실수로 눌렀다면 <b>지급 취소</b>를 눌러요. 대기 주문으로 다시 돌아가요.'},
+   {k:'show',t:od('10991'),x:'실수로 눌렀다면 <b>지급 취소</b>를 눌러요. 포장 완료 칸으로 다시 돌아가요.'},
    {k:'scroll',t:()=>sec.querySelector('.stk summary')||sec,x:'이번엔 품절이에요. 아래로 내려 <b>재고 관리</b>를 찾아보세요.'},
    {k:'act',t:()=>sec.querySelector('.stk summary')||sec,x:'<b>재고 관리</b>를 눌러 펼쳐 보세요.',ok:()=>{const d=sec.querySelector('.stk');return d&&d.open}},
    {k:'scroll',t:()=>sec.querySelector('[data-s="mong"]')||sec,x:'몽쉘이 다 떨어졌어요! 내려서 <b>몽쉘</b>을 찾아보세요.'},
@@ -1636,7 +1643,7 @@ function stvMock(sec){
    {k:'scroll',t:row('10991'),x:'조금 내려 <b>김연습</b> 기록을 찾아보세요.'},
    {k:'show',t:row('10991'),x:'빨간 <b>지급</b>은 상품을 이미 줬다는 표시예요. 이게 있으면 다시 줄 수 없어요.'},
    {k:'act',t:btn('10991','un'),x:'상품을 다시 줄 수 있게 <b>지급 취소</b>를 눌러 보세요.',ok:()=>un,bad:arm('10991','un')},
-   {k:'show',t:row('10991'),x:'지급 표시가 사라졌어요! <b>수료와 주문은 그대로</b>라서 「상품 주문」에서 다시 줄 수 있어요.'},
+   {k:'show',t:row('10991'),x:'지급 표시가 사라졌어요! <b>수료와 주문은 그대로</b>라서 주문 창에서 다시 줄 수 있어요.'},
    find('99999','이번엔 <b>삭제</b>예요. 부원이 테스트한 기록을 지울 때 써요. 검색칸에 <b>99999</b>를 넣어 보세요.',()=>{$('tq').value='';say('');draw();page.scrollTop+=$('tq').getBoundingClientRect().top-topBar()-150}),
    {k:'scroll',t:row('99999'),x:'조금 내려 <b>테스트</b> 기록을 찾아보세요.'},
    {k:'show',t:row('99999'),x:'지우기 전에 <b>학번과 이름</b>을 꼭 확인해요. 지우면 되돌릴 수 없어요!'},
@@ -1681,7 +1688,7 @@ function stvRun(list,fin){
 /* 직접 스크롤하는 단계에서는 메뉴 버튼이 눌리지 않게 (스크롤만 됨) */
 ['click','mousedown'].forEach(n=>document.addEventListener(n,e=>{if(STV&&STV.s&&STV.s.k==='scroll'&&page.contains(e.target)){e.preventDefault();e.stopPropagation()}},true));
 function staffExit(){
-  if(SCR==='ed'||SCR==='tour')edLeave();
+  if(SCR==='ed'||SCR==='tour'||SCR==='board')edLeave();
   stvOff();
   if(PREV){PREV=0;npcReady=0;try{localStorage.removeItem(C.key+'-pv')}catch(e){}st=Object.assign(blank(),load()||{});pvBar()}
   SCR='';SPIN='';closeSheet();st.phase='intro';render();page.scrollTop=0}
@@ -1710,7 +1717,7 @@ function staffMenu(){
       if(!r.ok){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
       pm.textContent='최신 설정을 불러오는 중…';await pullOV();if(SCR!=='pin'||!okb.isConnected)return}
     else if(!C.pin||pv!==C.pin){pm.textContent='PIN이 틀렸어요.';pm.className='msg bad';return}
-    SPIN=pv;staffOpen();page.scrollTop=0;if(!stvDone())stvTour();   /* 이 기기에서 처음이면 튜토리얼부터 */
+    SPIN=pv;if(location.hash==='#orders'&&C.sheet)return boardOpen();staffOpen();page.scrollTop=0;if(!stvDone())stvTour();   /* 이 기기에서 처음이면 튜토리얼부터 */
   };
 }
 function staffOpen(){
@@ -2385,7 +2392,7 @@ function vmOpen(c,done,mock){   /* mock: 스태프 미리보기용 가짜 서버
   const ticket=(o,first)=>{if(!mock){REC.orders=REC.orders||{};REC.orders[key]=o;saveRec()}
     vm.innerHTML=`<div class="mc">${sign(D.tier)}<div class="tray"><div class="drop">${first?o.items.map((k,i)=>`<img src="prize/${k}.webp" alt="" style="animation-delay:${i*.32}s">`).join(''):o.items.map(k=>`<img src="prize/${k}.webp" alt="" style="animation:none">`).join('')}</div>
     <div class="tk"><h2>${D.paid?'상품을 받았어요':'주문 완료!'}</h2><div class="n">${esc(c.sid)}</div><b>${esc(c.name)} · ${LV[c.lvl]}</b><ul>${o.items.map(k=>`<li>${GDS[k]}</li>`).join('')}</ul>${D.paid?'':'<p><b>3층 바이옴 부스 경품 책상</b>에서 학생증을 보여 주고 받아요.</p>'}</div></div>
-    <div class="pn"><button class="go" id="vk" style="margin-top:0">${mock?'미리보기 닫기':'수료증 보기'}</button>${D.paid?'':'<button class="ghost" id="vg">다시 고르기</button>'}</div></div>`;
+    <div class="pn"><button class="go" id="vk" style="margin-top:0">${mock?'미리보기 닫기':'수료증 보기'}</button>${D.paid||o.packed?'':'<button class="ghost" id="vg">다시 고르기</button>'}</div></div>`;
     if(first){o.items.forEach((k,i)=>setTimeout(()=>{if(!vm.hidden)thud()},i*320+400));setTimeout(sndRight,o.items.length*320+400)}
     $('vx').onclick=$('vk').onclick=close;if($('vg'))$('vg').onclick=()=>{chg=1;pick=SGR.map(g=>o.items.find(k=>g[1].includes(k)));draw()}};
   const order=async()=>{if(busy||miss()>=0)return;busy=1;status();
@@ -2422,7 +2429,7 @@ let OCT=0;
 function orderCard(c,again){
   const key=oKey(c),oc=$('oc');clearInterval(OCT);if(!oc)return;
   const draw=(o,old)=>{const p=REC.claims[key];oc.innerHTML=`<p class="tag">내 상품 · ${LV[c.lvl]}</p>${p?`<h2>상품을 받았어요</h2>${o?oItems(o.items):''}<p class="mute" style="margin:0">${new Date(p.at).toLocaleString('ko-KR')}</p>`:
-    o?`<h2>주문 완료</h2>${oItems(o.items)}<p>3층 바이옴 부스 경품 책상에서 <b>학생증</b>을 보여 주고 받아요.</p><button class="ghost" id="ocb" style="width:100%">다시 고르기</button>`:
+    o?`<h2>${o.packed?'포장이 끝났어요!':'주문 완료'}</h2>${oItems(o.items)}<p>${o.packed?'지금 ':''}3층 바이옴 부스 경품 책상에서 <b>학생증</b>을 보여 주고 받아요.</p>${o.packed?'':'<button class="ghost" id="ocb" style="width:100%">다시 고르기</button>'}`:
     old?'<p>부스 경품 책상에서 학번을 말하고 상품을 받아 주세요.</p>':`<h2>아직 상품을 고르지 않았어요</h2><p>자판기에서 받을 상품을 골라 주세요.</p><button class="go" id="ocb">🥤 상품 고르기</button>`}`;
     if($('ocb'))$('ocb').onclick=()=>vmOpen(c,()=>orderCard(c,again))};
   draw((REC.orders||{})[key]);if(!C.sheet)return;
@@ -2433,17 +2440,32 @@ function orderCard(c,again){
       if(was!==!!r.paid)return again();draw(r.order)}catch(e){}};
   syncCertP(c).then(pull);OCT=setInterval(pull,20000)}
 /* 스태프 '상품 주문' 칸. call(payload)은 서버 요청 (튜토리얼에서는 가짜 서버) */
-function ordersUI(sec,call,mock){
-  let D=null,seen=null,stkOpen=false,pdOpen=false;
-  sec.innerHTML=`<p class="tag">상품 주문${mock?' <span style="color:var(--gold)">· 연습용</span>':''}</p><p class="mute">참가자가 자판기에서 고른 상품이에요. 학생증을 확인하고 상품을 준 다음 「지급 완료」를 누르세요.${mock?'':' 10초마다 새로 불러와요.'}</p>
-  <input class="oq" id="oq" placeholder="학번이나 이름으로 찾기" autocomplete="off" aria-label="주문 검색"><div class="msg" id="om" aria-live="polite"></div><div id="ol"></div><div id="os"></div>`;
+const PKK=C.key+'-pk',oId=o=>o.sid+'|'+o.lvl+'|'+o.at;
+const ago=t=>{const m=Math.floor((Date.now()-new Date(t))/6e4);return m<1?'방금':m<60?m+'분 전':when(t)};
+function ordersUI(sec,call,{mock,board}={}){   /* board: 주문 창(포장·지급) / 아니면 스태프 메뉴의 요약·재고 칸 */
+  let D=null,seen=null,stkOpen=false,pdOpen=board&&innerWidth>=760;
+  /* 포장 표시: 서버가 옛 버전이면 이 기기에만 저장 */
+  let PK=[];try{PK=JSON.parse(localStorage.getItem(PKK))||[]}catch(e){}
+  const packed=o=>!!o.packed||!mock&&PK.includes(oId(o));
+  sec.innerHTML=`<p class="tag">${board?'주문 창':'상품 주문'}${mock?' <span style="color:var(--gold)">· 연습용</span>':''}</p>${board?`<input class="oq" id="oq" placeholder="학번이나 이름으로 찾기" autocomplete="off" aria-label="주문 검색">`:'<p class="mute">참가자가 자판기에서 주문하면 주문 창에 바로 떠요. 포장과 지급은 주문 창에서 해요.</p><button class="go" id="obo" style="margin-top:0">주문 창 열기</button>'}<div class="msg" id="om" aria-live="polite"></div><div id="ol"></div><div id="os"></div>`;
   const q$=x=>sec.querySelector(x),say=(t,c)=>{q$('#om').textContent=t;q$('#om').className='msg '+(c||'')};
-  const card=o=>`<div class="od${o.paid?'':' nw'}" data-o="${esc(o.sid)}"><div class="odh"><b>${esc(o.sid)}</b> ${esc(o.name)} <small>${esc(o.lvl)} · ${esc(o.tier)}</small><i>${when(o.paid||o.at)}</i></div>${oItems(o.items)}<div class="row">${o.paid?`<button class="ghost" data-a="unclaim">지급 취소</button>`:`<button class="ghost" data-a="cancelOrder">주문 취소</button><button class="go" data-a="claim">지급 완료</button>`}</div></div>`;
-  const list=()=>{if(!D)return;const q=q$('#oq').value.trim(),L=D.orders.filter(o=>!q||o.sid.includes(q)||o.name.includes(q)),w=L.filter(o=>!o.paid),p=L.filter(o=>o.paid).reverse();
-    q$('#ol').innerHTML=`<p style="margin:10px 0 0;font-weight:800">대기 ${w.length}건</p>${w.map(card).join('')||`<p class="mute" style="margin:6px 0 0">${q&&!p.length?'이 학번의 주문이 없어요. 참가자 폰에서 상품을 먼저 고르게 해 주세요.':'기다리는 주문이 없어요.'}</p>`}
-    <details class="pdl" ${pdOpen||q&&p.length?'open':''}><summary>지급 완료 ${p.length}건</summary>${p.slice(0,q?99:30).map(card).join('')}</details>`;
+  if($('obo')&&!board)q$('#obo').onclick=()=>{if(!mock)boardOpen()};
+  const card=o=>`<div class="od ${o.paid?'pd':packed(o)?'pk':'nw'}" data-o="${esc(o.sid)}" data-l="${esc(o.lvl)}"><div class="odh"><b>${esc(o.sid)}</b> ${esc(o.name)} <small>${esc(o.lvl)} · ${esc(o.tier)}</small><i data-t="${o.paid||o.at}">${ago(o.paid||o.at)}</i></div>${oItems(o.items)}<div class="row">${o.paid?`<button class="ghost" data-a="unclaim">지급 취소</button>`:packed(o)?`<button class="ghost" data-a="unpack">포장 취소</button><button class="go" data-a="claim">지급 완료</button>`:`<button class="ghost" data-a="cancelOrder">취소</button><button class="ghost" data-a="claim">바로 지급</button><button class="go" data-a="pack">포장 완료</button>`}</div></div>`;
+  const list=()=>{if(!D)return;
+    if(!board){const w=D.orders.filter(o=>!o.paid),k=w.filter(packed).length;q$('#ol').innerHTML=`<div class="osum"><span>포장할 주문<b>${w.length-k}</b></span><span>받으러 올 주문<b>${k}</b></span><span>지급 완료<b>${D.orders.length-w.length}</b></span></div>`;return}
+    const q=q$('#oq').value.trim(),L=D.orders.filter(o=>!q||o.sid.includes(q)||o.name.includes(q)),w=L.filter(o=>!o.paid&&!packed(o)),k=L.filter(o=>!o.paid&&packed(o)),p=L.filter(o=>o.paid).sort((a,b)=>new Date(b.paid)-new Date(a.paid));
+    const col=(c,t,a,no)=>`<section class="ocol ${c}"><h3>${t}<b>${a.length}</b></h3>${a.map(card).join('')||`<p class="mute">${no}</p>`}</section>`;
+    q$('#ol').innerHTML=`${q&&!L.length?'<p class="mute">이 학번의 주문이 없어요. 참가자 폰에서 상품을 먼저 고르게 해 주세요.</p>':''}<div class="obd">${col('c1','포장할 주문',w,'새 주문을 기다리고 있어요.')}${col('c2','포장 완료 · 받으러 오면 주기',k,'포장해 둔 상품이 없어요.')}<section class="ocol c3"><details class="pdl" ${pdOpen||q&&p.length?'open':''}><summary><h3>지급 완료<b>${p.length}</b></h3></summary>${p.slice(0,q?99:30).map(card).join('')}</details></section></div>`;
     q$('.pdl').ontoggle=e=>{if(!q$('#oq').value.trim())pdOpen=e.target.open};
-    q$('#ol').querySelectorAll('[data-a]').forEach(b=>{const el=b.closest('.od'),o=L.find(x=>x.sid===el.dataset.o&&el.querySelector('small').textContent.startsWith(x.lvl));twoTap(b,()=>act(b,{type:b.dataset.a,sid:o.sid,lvl:o.lvl,no:o.no,name:o.name,tier:o.tier},{claim:`${o.sid} ${o.name} 지급 완료!`,unclaim:`${o.sid} 지급을 취소했어요. 다시 대기로 돌아가요.`,cancelOrder:`${o.sid} 주문을 취소했어요. 참가자가 다시 고를 수 있어요.`}[b.dataset.a]))})};
+    q$('#ol').querySelectorAll('[data-a]').forEach(b=>{const el=b.closest('.od'),o=L.find(x=>x.sid===el.dataset.o&&x.lvl===el.dataset.l),a=b.dataset.a,n=`${o.sid} ${o.name}`;
+      if(a==='pack'||a==='unpack')b.onclick=()=>pack(b,o,a==='pack');
+      else twoTap(b,()=>act(b,{type:a,sid:o.sid,lvl:o.lvl,no:o.no,name:o.name,tier:o.tier},{claim:`${n} 지급 완료!`,unclaim:`${n} 지급을 취소했어요.`,cancelOrder:`${n} 주문을 취소했어요. 참가자가 다시 고를 수 있어요.`}[a]))})};
+  const pack=async(b,o,on)=>{b.disabled=true;say('처리하는 중…');
+    try{let r=await call({type:'pack',sid:o.sid,lvl:o.lvl,at:o.at,on});if(!sec.isConnected)return;
+      if(oldGS(r)){PK=PK.filter(k=>k!==oId(o));if(on)PK.push(oId(o));PK=PK.slice(-300);try{localStorage.setItem(PKK,JSON.stringify(PK))}catch(e){}r={ok:true}}
+      await load();if(r.ok)list();say(r.ok?`${o.sid} ${o.name} ${on?'포장 완료! 봉투에 학번을 적어 두세요.':'포장을 취소했어요.'}`:r.changed?`${o.sid} 참가자가 방금 상품을 바꿨어요. 새 주문을 확인해 주세요.`:err(r),r.ok?'ok':'bad')}
+    catch(e){say('인터넷 연결을 확인해 주세요. 처리되지 않았어요.','bad')}
+    if(b.isConnected)b.disabled=false};
   /* 재고: 칸에 적은 값(ed)은 저장하기 전까지 그대로 두고, 바꾼 것만 한꺼번에 저장 */
   const ed={},lv=k=>D.stock[k].left==null?'':String(D.stock[k].left);let sv=0;
   const sbtn=t=>{const b=q$('.ssv'),n=Object.keys(ed).length;if(!b)return;b.disabled=!!sv||!n;b.textContent=t||(n?`바꾼 ${n}개 한 번에 저장`:'바꾼 개수가 없어요')};
@@ -2462,20 +2484,30 @@ function ordersUI(sec,call,mock){
     const n=Object.keys(ed).length;say(n?`${ok}개 저장, ${n}개는 저장하지 못했어요. ${bad} 버튼을 다시 눌러 주세요.`:`재고 ${ok}개를 저장했어요.`,n?'bad':'ok');q$('#om').scrollIntoView({block:'center'})};
   const err=r=>r.badPin?'시트 PIN이 달라요.':oldGS(r)?'앱스 스크립트가 옛 버전이라 주문을 받을 수 없어요. 새 Code.gs를 붙여 넣고 배포 관리 → 수정 → 새 버전으로 배포하세요.':r.already?'이미 지급된 주문이에요.':'처리하지 못했어요: '+(r.error||'알 수 없음');
   const load=async quiet=>{
-    if(quiet&&(sv||document.hidden||sec.querySelector('.arm')||sec.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)))return;
+    if(quiet&&(sv||document.hidden||sec.querySelector('.arm')))return;
     if(!quiet&&!D)say('불러오는 중…');
     try{const r=await call({type:'orders'});if(!sec.isConnected)return;if(!r.ok){if(!quiet||!D)say(err(r),'bad');return}
       if(quiet&&sec.querySelector('.arm'))return;
       const ks=new Set(r.orders.filter(o=>!o.paid).map(o=>o.sid+o.lvl+o.at)),nw=seen&&[...ks].some(k=>!seen.has(k));seen=ks;const same=D&&JSON.stringify(D)===JSON.stringify(r);D=r;if(!quiet&&q$('#om').textContent==='불러오는 중…')say('');
-      if(!same){list();stk()}if(nw)tutDing()}
-    catch(e){if(!D)say('인터넷 연결을 확인해 주세요.','bad')}};
+      if(!same){list();if(!q$('#os').contains(document.activeElement)||!/INPUT/.test(document.activeElement.tagName))stk()}sec.querySelectorAll('[data-t]').forEach(e=>e.textContent=ago(e.dataset.t));if(board)say2(1);if(nw&&board&&!mock){tutDing();setTimeout(tutDing,350)}}
+    catch(e){if(!D)say('인터넷 연결을 확인해 주세요.','bad');if(board&&sec.isConnected)say2(0)}};
+  const say2=ok=>{const e=$('obl');if(e){e.textContent=ok?`● ${new Date().toLocaleTimeString('ko-KR')} 새로 고침`:'● 연결 끊김 · 다시 시도하는 중';e.className=ok?'':'bad'}};
   const act=async(b,p,ok)=>{b.disabled=true;say('처리하는 중…');
     try{const r=await call(p);if(!sec.isConnected)return;await load();say(r.ok?(r.tier&&p.tier&&r.tier!==p.tier?`${ok} (첫 기록 기준 ${r.tier})`:ok):err(r),r.ok?'ok':'bad')}
     catch(e){say('인터넷 연결을 확인해 주세요. 처리되지 않았어요.','bad')}
     if(b.isConnected)b.disabled=false};
-  q$('#oq').oninput=list;load();
-  if(!mock){const t=setInterval(()=>{if(!sec.isConnected)return clearInterval(t);load(1)},10000)}
+  if(board)q$('#oq').oninput=list;load();
+  if(!mock){const t=setInterval(()=>{if(!sec.isConnected)return clearInterval(t);load(1)},board?5000:10000)}
 }
+/* 주문 창: 태블릿에 띄워 두는 화면. 주소 끝에 #orders를 붙이면 PIN 입력 뒤 바로 열림 */
+let WLK=null;
+const wakeOn=async()=>{try{if(SCR==='board'&&!document.hidden)WLK=await navigator.wakeLock.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',wakeOn);
+function boardOpen(){
+  stvOff();show('page');clearInterval(liveT);SCR='board';if(!edHist){try{history.pushState({ed:1},'');edHist=true}catch(e){}}
+  app.classList.add('wide');app.innerHTML=`<div class="obh"><button class="ghost" id="obk">◀ 스태프 메뉴</button><span id="obl" aria-live="off"></span></div><section class="card board" id="osec"></section>`;page.scrollTop=0;
+  $('obk').onclick=()=>{edLeave();staffOpen();page.scrollTop=0};sndInit();wakeOn();
+  const pn=SPIN;ordersUI($('osec'),p=>api({...p,pin:pn}),{board:1})}
 function certHTML(c){
   const d=new Date(c.at),key=c.sid+'|'+c.lvl,cl=REC.claims[key];
   return `<section class="cert"><div class="ci">
@@ -4422,7 +4454,7 @@ function start(data){
   st=Object.assign(blank(),(data&&data.st)||load()||{});if(st.pz0){st.start+=Date.now()-st.pz0;delete st.pz0}
   if(st.phase==='play'&&!canStand(FLOORS[st.f],st.x,st.y)){st.f=2;st.x=1005;st.y=250}
   if(!SND.on){const b=$('sndb');b.textContent='🔇';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','소리 켜기')}
-  render();requestAnimationFrame(loop);
+  render();requestAnimationFrame(loop);if(location.hash==='#orders'&&st.phase!=='play')staffMenu();
   syncAll();
   pullOV().then(ok=>{if(ok&&st.phase==='intro'&&!SCR&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))render()});
   document.fonts?.ready?.then(()=>{layerF=-1});
