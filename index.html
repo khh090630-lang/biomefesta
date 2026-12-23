@@ -483,7 +483,8 @@ table.rank td,table.rank th{padding:7px 6px}table.rank tr.meRow td{background:rg
 .oxs{display:grid;margin:10px 0}.oxs p{grid-area:1/1;margin:0;visibility:hidden;align-self:center;font-size:19px;font-weight:700;line-height:1.5;word-break:keep-all}.oxs p.on{visibility:visible}.oxb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.oxb button{margin:0;width:100%;min-height:58px;font-size:27px;font-weight:900;border-radius:14px;border:2px solid var(--line);background:var(--deep);color:var(--ink)}.oxb button.on{background:var(--gold);border-color:var(--gold);color:#06233d}#ck.wait{display:none}
 circle.ofx{r:7px;fill:#ff5a5f;stroke:#fff;stroke-width:2}tr.ofx td{background:rgba(255,90,95,.2)}tr.ofx td:first-child{box-shadow:inset 4px 0 #ff5a5f}
 .ozm{position:relative;overflow:hidden;aspect-ratio:1/.72;width:100%;max-width:min(440px,46vh);margin:8px auto;border-radius:10px;background:#e8dcc0}.ozm img{position:absolute!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;transition:width .35s,left .35s,top .35s}.ozm i{position:absolute;border:3px solid #ff5a5f;border-radius:8px;pointer-events:none;transition:all .35s}
-html:not(.land) #sbox.ox{display:flex;flex-direction:column;overflow:hidden}html:not(.land) #sbox.ox .qa{display:flex;flex-direction:column;min-height:0;flex:0 1 auto}html:not(.land) #sbox.ox .qL{flex:0 1 auto;min-height:26vh;overflow-y:auto;overscroll-behavior:contain}html:not(.land) #sbox.ox .qR{flex:0 0 auto;max-height:74vh;overflow-y:auto}html:not(.land) #sbox.ox{padding:14px max(16px,4vw) 14px}#sbox.ox .msg:empty{display:none}#sbox.ox .msg{margin:6px 0 0;min-height:0}#sbox.ox td,#sbox.ox th{padding:4px 8px}#sbox.ox table{margin:6px 0}#sbox.ox svg[role=img]{margin:6px auto!important}html:not(.land) #sbox.ox svg[role=img]{max-height:max(20vh,165px)}#sbox.ox .scn{margin:0 0 4px}
+html:not(.land) #sbox.ox .qa{display:block}html:not(.land) #sbox.ox .qL,html:not(.land) #sbox.ox .qR{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#sbox.ox #ck{position:sticky;bottom:0;z-index:2}
+html:not(.land) #sbox.ox{padding:14px max(16px,4vw) 14px}#sbox.ox .msg:empty{display:none}#sbox.ox .msg{margin:6px 0 0;min-height:0}#sbox.ox td,#sbox.ox th{padding:4px 8px}#sbox.ox table{margin:6px 0}#sbox.ox svg[role=img]{margin:6px auto!important}html:not(.land) #sbox.ox svg[role=img]{max-height:max(20vh,165px)}#sbox.ox .scn{margin:0 0 4px}
 @media(max-height:760px){html:not(.land) #sbox.ox .qL>div>.tag:first-child{display:none}html:not(.land) #sbox.ox .qt{font-size:18px!important;margin:0 0 2px!important}html:not(.land) #sbox.ox{font-size:15.5px;line-height:1.45;padding-top:10px;padding-bottom:10px}#sbox.ox .oxs{margin:7px 0}#sbox.ox .oxs p{font-size:17.5px;line-height:1.42}#sbox.ox .oxb button{min-height:48px;font-size:24px}#sbox.ox .oxt button{min-height:32px}#sbox.ox .qR .go,#sbox.ox .qrow button{min-height:42px;margin-top:8px}#sbox.ox .qrow{margin-top:7px}}
 #sbox.ox .qL.mo::after{content:'▼ 자료 더 보기';position:sticky;bottom:4px;display:block;width:max-content;margin:-30px auto 0;padding:4px 14px;border-radius:99px;background:#ffd166;color:#241a00;font-size:12.5px;font-weight:800;pointer-events:none;box-shadow:0 3px 12px rgba(0,0,0,.45)}
 .bogi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--deep);font-size:15px;line-height:1.65}
@@ -1949,7 +1950,7 @@ function fitSheet(){
   if(sheet.hidden)return;const land=layoutMode(),cs=getComputedStyle(sbox),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
   const minZ=sbox.classList.contains('qs')?(land?.66:.76):land?.55:$('esl')?.86:.6;   /* 문제와 해독 화면은 글씨가 너무 작아지지 않게, 넘치면 스크롤 */
   setTimeout(moreCue,0);
-  if(sbox.classList.contains('ox')&&!land){sbox.classList.remove('tight');sbox.querySelectorAll('.fit').forEach(f=>{f.style.transform=f.style.width=f.style.marginBottom='';if(f.classList.contains('qa'))f.classList.remove('fit')});oxCue()}
+  if(sbox.classList.contains('ox')&&!land){sbox.classList.remove('tight');sbox.querySelectorAll('.fit').forEach(f=>{f.style.transform=f.style.width=f.style.marginBottom='';if(f.classList.contains('qa'))f.classList.remove('fit')});oxFit()}
   else if(sbox.classList.contains('split')&&land){const qa=sbox.querySelector('.qa');qa.classList.remove('fit');qa.style.transform=qa.style.width=qa.style.marginBottom='';sbox.classList.remove('tight');sbox.querySelectorAll('.qL,.qR').forEach(c=>fitOne(c,c.clientHeight,minZ))}
   else if(sbox.classList.contains('split')){sbox.querySelectorAll('.qL,.qR').forEach(c=>{const f=c.querySelector(':scope > .fit');if(f){f.style.transform='';f.style.width='';f.style.marginBottom=''}});
     const qa=sbox.querySelector('.qa');qa.classList.add('fit');qa.style.transform='';sbox.classList.add('tight');
@@ -2287,16 +2288,22 @@ const oxHTML=L=>`<div class="ox"><div class="oxt">${L.map(([l],i)=>`<button data
   <div class="oxs" aria-live="polite">${L.map(([,t],i)=>`<p data-i="${i}">${t}</p>`).join('')}</div><div class="oxb"><button data-v="O">O</button><button data-v="X">X</button></div></div><button class="go" id="ck">제출</button>`;
 const pickHTML=q=>oxHTML(oxCut(q).L);
 function bindOX(L,A,note,show,send){
-  let c=L.findIndex(([l])=>!A[l]);if(c<0)c=0;let tm=0;const full=()=>L.every(([l])=>A[l]);
+  let c=L.findIndex(([l])=>!A[l]);if(c<0)c=0;let tm=0,was0=null;const full=()=>L.every(([l])=>A[l]);
   const draw=()=>{sbox.querySelectorAll('.oxs p').forEach((p,i)=>{p.classList.toggle('on',i===c);p.setAttribute('aria-hidden',i!==c)});
     sbox.querySelectorAll('.oxt button').forEach((b,i)=>{b.classList.toggle('on',i===c);b.querySelector('b').textContent=A[L[i][0]]||''});
     sbox.querySelectorAll('.oxb button').forEach(b=>{const on=A[L[c][0]]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-    $('ck').classList.toggle('wait',!full());$('ck').textContent=full()?'제출':`${L.filter(([l])=>A[l]).length} / ${L.length} 골랐어요`;show&&show(c)};
+    const f=full(),n=L.filter(([l])=>A[l]).length;$('ck').classList.toggle('wait',!f);sbox.querySelector('.oxt span').textContent=f?'제출을 눌러요 ▼':n?`${n} / ${L.length} 골랐어요`:'맞으면 O, 틀리면 X';
+    if(was0!==f){if(was0!==null)fitSheet();was0=f}show&&show(c)};
   sbox.querySelectorAll('.oxt button').forEach(b=>b.onclick=()=>{clearTimeout(tm);tm=0;c=+b.dataset.i;draw()});
   sbox.querySelectorAll('.oxb button').forEach(b=>b.onclick=()=>{if(tm)return;const was=!!A[L[c][0]];A[L[c][0]]=b.dataset.v;note('');draw();
     const n=L.findIndex(([l],i)=>i>c&&!A[l]),m=n<0?L.findIndex(([l])=>!A[l]):n;if(!was&&m>=0)tm=setTimeout(()=>{tm=0;if(sbox.querySelector('.ox')){c=m;draw()}},260)});
   $('ck').onclick=()=>{if(!full()){clearTimeout(tm);tm=0;c=L.findIndex(([l])=>!A[l]);draw();return note(`${L[c][0]}도 O나 X를 골라 주세요.`)}send()};draw()}
 /* 작은 화면에서 자료가 다 안 보이면 알려 줌 */
+/* 자료 칸과 답 칸의 높이를 직접 재서 나눔: 브라우저마다 계산이 달라 제출 버튼이 잘리는 일이 없게 */
+function oxFit(){const L=sbox.querySelector('.qL'),R=sbox.querySelector('.qR');if(!L||!R)return;L.style.maxHeight=R.style.maxHeight='';if(!sbox.classList.contains('ox')||document.documentElement.classList.contains('land'))return;
+  const c=getComputedStyle(sbox),H=Math.floor(Math.min(sheet.clientHeight,innerHeight-topBar())*.98-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-4),h=R.scrollHeight+2,l=Math.max(H-h,Math.min(110,H*.3));
+  L.style.maxHeight=l+'px';R.style.maxHeight=Math.max(H-l,120)+'px';sbox.scrollTop=0;oxCue()}
+addEventListener('resize',()=>setTimeout(oxFit,60));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(oxFit,60));
 function oxCue(){const q=sbox.querySelector('.qL');if(q)q.classList.toggle('mo',sbox.classList.contains('ox')&&!document.documentElement.classList.contains('land')&&q.scrollHeight-q.clientHeight-q.scrollTop>14)}
 function bindPick(q,ok,bad,note){
   const L=oxCut(q).L,k=[st.sid,st.start,st.lvl,q.t,q.hint].join('|'),ql=sbox.querySelector('.qL'),im=ql&&ql.querySelector('img[src^="data:image/jpeg"]');if(OXP.k!==k)OXP={k,a:{}};
