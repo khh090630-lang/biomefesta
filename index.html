@@ -161,7 +161,7 @@ th{color:var(--mute);font-weight:600}
 @keyframes spin{to{transform:rotate(360deg)}}.recbox p{margin:0;font-size:15px;line-height:1.55;color:#e8eef6;min-height:3em;font-style:italic}
 .evl{margin:8px 0}.evl>div{background:rgba(255,248,231,.07);border-left:3px solid var(--gold);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:14px}.evl small{color:var(--mute);display:block;font-size:12px}
 #camb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--mint);color:var(--mint);font-size:14px;padding:0 12px;margin-top:6px}#camb.need{border-color:var(--coral);color:#ffb3b5}#sndb[hidden]{display:none}
-.cmap{display:block;width:100%;height:auto;max-height:46vh;border-radius:12px;margin:8px 0}.camin{display:flex;gap:10px}.camin input{flex:1;min-width:0}.camin .go{flex:none;width:auto;margin:0;padding:0 24px}.camrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.camrow button{flex:1 1 30%;min-height:44px;padding:0 8px;font-size:14px;color:var(--ink)}
+.cmap{display:block;width:100%;height:auto;max-height:46vh;border-radius:12px;margin:8px 0}.camloc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.camloc span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.camloc b{width:20px;height:20px;border-radius:50%;background:#ffd166;color:#241a00;font-size:12px;display:inline-flex;align-items:center;justify-content:center}.camloc .on{opacity:.6}.camloc .on b{background:#2f9e6a;color:#fff}.camin{display:flex;gap:10px}.camin input{flex:1;min-width:0}.camin .go{flex:none;width:auto;margin:0;padding:0 24px}.camrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.camrow button{flex:1 1 30%;min-height:44px;padding:0 8px;font-size:14px;color:var(--ink)}
 .land .cmap{max-height:52vh}
 @media(max-width:350px){.hud #nbb,.hud #camb,.hud #setb,.hud #fsb{padding:0 6px!important}.hud #nbb{font-size:13px}.hud #setb,.hud #fsb{min-width:36px}}
 #nbb{white-space:nowrap;pointer-events:auto;min-height:40px;background:rgba(11,32,56,.9);border:1px solid var(--gold);color:var(--gold);font-size:14px;padding:0 12px;margin-top:6px}
@@ -558,7 +558,7 @@ const STEPS=SPOTS.filter(s=>s.n),FRAGS=STEPS.filter(s=>s.frag);
 const CAMS=[
  {id:'cam1',n:1,f:2,x:1395,y:250,room:'과학동아리실2 앞'},
  {id:'cam2',n:2,f:2,x:1330,y:488,room:'2-9·2-10 사이'},
- {id:'cam3',n:3,f:2,x:872,y:620,room:'2-5·2-6 사이'},
+ {id:'cam3',n:3,f:2,x:798,y:335,room:'홈베이스#3 사물함 21004 안'},
  {id:'cam4',n:4,f:2,x:415,y:488,room:'정독실2 앞'},
  {id:'cam5',n:5,f:2,x:195,y:620,room:'2-1·2-2 사이'}];
 /* 스토리별 영상 단서 (k: 관련 용의자 · look: 실루엣 · p: 손에 든 것 · t: 한두 문장) */
@@ -2127,14 +2127,16 @@ const camEv=()=>CAMS.filter(c=>st.site[c.id]).map(c=>({...clipOf(c),room:'CCTV '
 function camMap(){const F=FLOORS[2],bx=30,by=85,bw=1420,bh=700;
   return `<svg class="cmap" viewBox="${bx} ${by} ${bw} ${bh}" role="img" aria-label="3층 지도. CCTV 위치: ${CAMS.map(c=>c.n+'번 '+c.room).join(', ')}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#0b2038" rx="20"/>
   ${F.walk.concat(F.inner).map(([x,y,w,h])=>`<rect x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" fill="#e6eef6"/>`).join('')}
-  ${F.rooms.filter(r=>!/홈베이스|배움마당/.test(r[4])).map(([x,y,w,h,l])=>{const b=l==='화학·생명과학실1',t=l==='화학·생명과학실1'?'사건 현장':l.replace('과학동아리실','동아리실').replace('화학·생명과학실','화생실');
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${b?'#c8363b':'#2c4d70'}" stroke="#0b2038" stroke-width="3"/>${w>=88&&!/계단|화장실/.test(l)||b?`<text x="${x+w/2}" y="${y+h/2+9}" text-anchor="middle" font-size="${b?30:/^2-/.test(t)?32:26}" font-weight="800" fill="${b?'#fff':'#bcd3ea'}">${t}</text>`:/계단/.test(l)?`<text x="${x+w/2}" y="${y+h/2+8}" text-anchor="middle" font-size="22" font-weight="700" fill="#8fb0d0">계단</text>`:''}`}).join('')}
+  ${F.rooms.filter(r=>!/홈베이스|배움마당/.test(r[4])).map(([x,y,w,h,l])=>{const b=l==='화학·생명과학실1',t=l==='화학·생명과학실1'?'바이옴 부스':l.replace('과학동아리실','동아리실').replace('화학·생명과학실','화생실');
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${b?'#c8363b':'#2c4d70'}" stroke="#0b2038" stroke-width="3"/>${w>=88&&!/계단|화장실/.test(l)||b?`<text x="${x+w/2}" y="${y+h/2+9}" text-anchor="middle" font-size="${b?27:/^2-/.test(t)?32:26}" font-weight="800" fill="${b?'#fff':'#bcd3ea'}">${t}</text>`:/계단/.test(l)?`<text x="${x+w/2}" y="${y+h/2+8}" text-anchor="middle" font-size="22" font-weight="700" fill="#8fb0d0">계단</text>`:''}`}).join('')}
+  <rect x="732" y="275" width="132" height="187" fill="#d9b98a" stroke="#0b2038" stroke-width="3"/><text x="798" y="432" text-anchor="middle" font-size="23" font-weight="800" fill="#241a00">홈베이스#3</text>
   ${CAMS.map(c=>{const d=st.site[c.id];return `<g><circle cx="${c.x}" cy="${c.y}" r="36" fill="${d?'#2f9e6a':'#ffd166'}" stroke="#0b2038" stroke-width="7"/><text x="${c.x}" y="${c.y+14}" text-anchor="middle" font-size="42" font-weight="900" fill="${d?'#fff':'#241a00'}">${d?'✓':c.n}</text></g>`}).join('')}</svg>`}
-function playClip(c,done){const v=clipOf(c);playCut([{k:'cctv',cam:c.n,tm:v.tm,look:v.look,p:v.p,t:v.t}],done||(()=>{}),{pause:st.phase==='play',title:`CCTV ${c.n} · ${c.room}`})}
+function playClip(c,done){const v=clipOf(c);playCut([{k:'cctv',cam:c.n,tm:v.tm,look:v.look,p:v.p,t:v.t}],done||(()=>{}),{pause:st.phase==='play',title:`📹 CCTV ${c.n}`})}
 function camPanel(msg){
   const n=camsN(),left=camLeft();
   openSheet(`<p class="tag">📹 3층 CCTV</p><h2>${left?`CCTV를 ${left}곳 더 찾아요`:n<CAMS.length?'더 찾으면 기록이 줄어요':'CCTV를 모두 확인했어요'}</h2>
   ${camMap()}
+  <div class="camloc">${CAMS.map(c=>`<span class="${st.site[c.id]?'on':''}"><b>${st.site[c.id]?'✓':c.n}</b>${c.room}</span>`).join('')}</div>
   ${n<CAMS.length?`<p style="margin:8px 0 4px">실제 3층 복도에서 카드를 찾아 코드를 넣어요. 한 곳마다 <b>−${C.siteBonus}초</b></p>
   <div class="camin"><input id="sc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 코드" aria-label="CCTV 코드 4자리"><button class="go" id="sb">확인</button></div>`:''}<div class="msg ${msg?'ok':''}" id="sm" aria-live="polite">${msg||''}</div>
   ${n||PREV?`<div class="camrow">${CAMS.filter(c=>PREV||st.site[c.id]).map(c=>`<button class="ghost" data-c="${c.n}">▶ CCTV ${c.n}${PREV?` · ${C.site[c.id]}`:''}</button>`).join('')}</div>`:''}`);
