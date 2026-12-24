@@ -475,7 +475,7 @@ img.cw{display:block;max-width:220px;width:62%;margin:6px auto 10px;border-radiu
 table.rank td,table.rank th{padding:7px 6px}table.rank tr.meRow td{background:rgba(255,209,102,.18);font-weight:800}
 .seg .on{background:var(--mint);color:#06233d}
 .lts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}.lt{width:56px;height:56px;border-radius:14px;border:2px solid var(--line);background:var(--deep);font-size:23px;font-weight:900;color:var(--ink);padding:0}.lt.on{background:var(--gold);border-color:var(--gold);color:#06233d}
-html:not(.land) #sbox.split .msg:empty{display:none}html:not(.land) #sbox.split .qrow{margin-top:14px}html:not(.land) #sbox.split .qL svg[role=img]{max-height:25vh}.opt.ono{opacity:.38;text-decoration:line-through}.opt{text-align:left;background:var(--deep);border:2px solid var(--line);padding:10px 14px;line-height:1.4;font-weight:600}
+html:not(.land) #sbox.split .msg:empty{display:none}html:not(.land) #sbox.split .qrow{margin-top:14px}html:not(.land) #sbox.split .qL svg[role=img]{max-height:25vh}.etip{text-align:center;font-size:18px;font-weight:700;margin:2px 0 8px}.etip b{color:var(--gold);font-size:20px}.edt{margin:6px 0}#esl button.eok{border-color:#2e9566;background:#1f7a50;color:#fff}#esl button.eok small{color:#fff}.epush{border-color:var(--gold)!important;color:var(--gold)!important;background:rgba(255,209,102,.14)!important}.opt.ono{opacity:.38;text-decoration:line-through}.opt{text-align:left;background:var(--deep);border:2px solid var(--line);padding:10px 14px;line-height:1.4;font-weight:600}
 .qt{font-size:21px!important;margin:2px 0 6px!important}.scn{margin:0 0 10px}.scn summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--mute);padding:3px 0;width:max-content}.scn p{margin:4px 0 0!important;font-size:14.5px;line-height:1.6;color:var(--mute)}.scn[open]{border:1px dashed var(--line);border-radius:10px;padding:4px 11px 9px}
 .qq{margin:0 0 12px!important;padding:11px 14px;border-radius:12px;background:var(--deep);font-size:17.5px;line-height:1.55;word-break:keep-all}.qq small{display:block;font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:2px}.qm{margin:0 0 12px!important;font-size:21px;font-weight:700;line-height:1.5;word-break:keep-all}
 #sbox.qs{font-size:17.5px;line-height:1.55;word-break:keep-all}#sbox.qs .bogi{font-size:17px!important;line-height:1.55}html:not(.land) #sbox.qs svg[role=img]{max-height:23vh}.land #sbox.qs svg[role=img]{max-height:46vh}html:not(.land) #sbox.qs .qL img[src^="data:image/jpeg"]{max-height:38vh;width:auto!important;max-width:100%!important}#sbox.more::after{content:'▼ 아래로 내려서 답하기';position:sticky;bottom:-8px;display:block;width:max-content;margin:-34px auto 0;padding:6px 16px;border-radius:99px;background:#ffd166;color:#241a00;font-size:13px;font-weight:800;pointer-events:none;box-shadow:0 3px 12px rgba(0,0,0,.45);z-index:3}.qrow{gap:8px;margin-top:10px}.qrow button{margin:0!important;flex:1 1 0;width:auto!important}.qrow #hb{flex:1.7 1 0}
@@ -1330,29 +1330,75 @@ fx('adv','door',{0:[{r:[0,1]},{p:[0,30]},{}],1:[{p:[5,7,8],r:[0,1,2]},{p:[5,8],r
 fx('basic','dig',{0:[[668,92,68,225],AU,[76,45,124,540]],1:[BD,[492,320,122,410],HD],2:[[196,540,64,145],[136,440,64,140],AU]});
 fx('adv','dig',{6:[BD,[136,440,64,140],[374,42,62,90]],7:[0,HD,[316,410,62,175]],8:[[552,42,62,90],[76,42,62,190],[256,235,62,245]]})}
 /* ===== 쉬운 버전 (축제 당일) =====
-   6번 고문 · 7번 미술실 · 마지막 질문은 자료 하나에 질문 하나, 3개 중 고르기. 앞의 1~5번 단답형에는 초성을 보여 줌.
+   모든 문제를 3개 중 고르기로. 오답 보기는 정답과 같은 종류로만 넣음.
    예전 문제는 지우지 않고 보관(use:false): 스태프 문제 편집의 '참가자에게 출제하기'로 다시 켤 수 있음 */
-{const CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',cho=w=>[...w].map(c=>CH[Math.floor((c.charCodeAt(0)-44032)/588)]).join('');
-for(const l of ['basic','adv'])for(const id of ['phys','club1','meal','health','lib'])QS[l][id].forEach(q=>{if(q.type==='text'&&!q.q.includes('class="cho"')&&/^[가-힣]{2,}$/.test(q.ans[0]))q.q+=` <b class="cho">초성 ${cho(q.ans[0])}</b>`});
-for(const l of ['basic','adv'])for(const id of ['dig','arts','door'])QS[l][id].forEach(q=>{q.use=false});
+{for(const l of ['basic','adv'])for(const id in QS[l])QS[l][id].forEach(q=>{q.use=false});
 const qm=t=>`<p class="qm">${t}</p>`,add=(l,id,o)=>QS[l][id].push(o),IM=DIGQ.match(/<img[^>]*>/)[0];
+/* 1~5번: [질문, [정답, 오답, 오답], 힌트] */
+const TT={phys:'가열 장치 옆 메모',club1:'상자 속 카드',meal:'급식실 메모',health:'보건 일지',lib:'닥터 K의 연구 노트'},ask=(l,id,L)=>L.forEach(([q,opts,hint])=>add(l,id,{t:TT[id],type:'mc',tag:'고르기',q:qm(q),opts,ans:opts[0],hint}));
+ask('basic','phys',[
+ ['달걀 흰자를 가열하면 어떻게 될까?',['하얗게 굳는다','더 투명해진다','더 묽어진다'],'달걀 프라이를 떠올려 보자.'],
+ ['레몬즙이나 식초처럼 신맛이 나는 용액의 성질은?',['산성','중성','염기성'],'신맛이 나는 물질을 "산"이라고 부른다.'],
+ ['푸른 리트머스 종이를 산성 용액에 넣으면?',['붉은색으로 변한다','노란색으로 변한다','그대로 푸른색이다'],'산성은 리트머스 종이를 빨갛게 만든다.'],
+ ['순수한 물처럼 pH가 7인 용액의 성질은?',['중성','산성','염기성'],'산성도 염기성도 아니다.'],
+ ['달걀 흰자와 닭가슴살에 많이 든 영양소는?',['단백질','탄수화물','지방'],'근육을 만드는 데 꼭 필요한 영양소다.']]);
+ask('basic','club1',[
+ ['효소는 몸속 화학 반응을 어떻게 할까?',['빠르게 한다','느리게 한다','멈추게 한다'],'효소는 반응을 도와주는 촉매다.'],
+ ['사람 몸속 효소가 가장 잘 일하는 온도는?',['약 37℃','약 10℃','약 80℃'],'사람의 체온을 떠올려 보자.'],
+ ['효소는 주로 무엇으로 이루어져 있을까?',['단백질','탄수화물','지방'],'달걀 흰자에 많이 든 영양소와 같다.'],
+ ['밥을 오래 씹으면 단맛이 난다. 침 속 효소가 분해하는 것은?',['녹말','단백질','지방'],'밥에 가장 많이 들어 있는 것이다.']]);
+ask('basic','meal',[
+ ['단백질을 이루는 작은 단위는?',['아미노산','포도당','지방산'],'"○○○산 음료"로도 판다.'],
+ ['세포에서 단백질을 만드는 곳은?',['라이보솜','핵','세포막'],'핵에는 설계도(DNA)가 있고, 만드는 공장은 따로 있다.'],
+ ['밥과 빵에 가장 많이 든 영양소는?',['탄수화물','단백질','지방'],'우리 몸의 주된 에너지원이다.'],
+ ['하얗게 굳은 달걀 흰자를 다시 식히면?',['굳은 그대로다','다시 투명해진다','다시 액체가 된다'],'삶은 달걀을 냉장고에 넣어 두면 어떻게 될까?']]);
+ask('basic','health',[
+ ['병에 걸리지 않게 미리 맞는 주사는?',['백신','진통제','항생제'],'독감 철이 되기 전에 맞는 것이다.'],
+ ['식사 뒤 높아진 혈당을 낮추는 호르몬은?',['인슐린','글루카곤','아드레날린'],'당뇨병 환자가 맞는 주사를 떠올려 보자.'],
+ ['병균이 들어왔을 때 우리 몸이 만드는 방어 단백질은?',['항체','항원','호르몬'],'병균(항원)에 달라붙어 막는다.'],
+ ['피에서 산소를 운반하는 것은?',['적혈구','백혈구','혈소판'],'피가 붉게 보이는 까닭이다.']]);
+ask('basic','lib',[
+ ['부모에게 물려받는 유전 정보가 담긴 물질은?',['DNA','단백질','포도당'],'범인을 찾을 때 이것을 검사한다.'],
+ ['DNA는 어떤 모양일까?',['꼬인 사다리 모양','곧은 막대 모양','둥근 공 모양'],'이중 "나선"이라고 부른다.'],
+ ['사람의 세포에서 DNA가 주로 들어 있는 곳은?',['핵','세포막','라이보솜'],'세포 가운데에 있는 둥근 곳이다.'],
+ ['DNA에서 A는 T와 짝을 이룬다. 그럼 G의 짝은?',['C','A','T'],'A와 T는 이미 서로 짝이다.']]);
+ask('adv','phys',[
+ ['단백질이 열을 받아 입체 구조가 무너지는 현상은?',['변성','소화','발효'],'"성질이 변한다"는 뜻이다.'],
+ ['위 속에서 일하는 효소 펩신이 가장 좋아하는 환경은?',['강한 산성','중성','강한 염기성'],'위액에는 염산이 들어 있다.'],
+ ['산성 용액과 염기성 용액을 섞으면 일어나는 반응은?',['중화 반응','연소 반응','분해 반응'],'서로 만나 중성에 가까워진다.'],
+ ['같은 아미노산을 써도 서로 다른 단백질이 되는 까닭은?',['이어진 순서가 달라서','이어진 온도가 달라서','이어진 시간이 달라서'],'같은 구슬이라도 꿰는 차례가 다르면 다른 목걸이가 된다.']]);
+ask('adv','club1',[
+ ['효소는 반응에 필요한 활성화 에너지를 어떻게 할까?',['낮춘다','높인다','그대로 둔다'],'언덕이 낮을수록 넘기 쉬워 반응이 빨라진다.'],
+ ['아밀레이스는 녹말만 분해하고 단백질은 분해하지 못한다. 효소의 어떤 성질일까?',['기질 특이성','변성','재사용'],'정해진 기질하고만 "특별히" 반응한다.'],
+ ['효소의 작용을 방해하는 물질은?',['저해제','촉매','기질'],'"방해해서 해친다"는 뜻의 낱말이다.'],
+ ['반응이 끝난 뒤 효소는 어떻게 될까?',['다시 쓰인다','생성물로 바뀐다','분해되어 사라진다'],'효소는 촉매라서 반응 전과 후가 같다.']]);
+ask('adv','meal',[
+ ['아미노산과 아미노산을 잇는 결합은?',['펩타이드 결합','수소 결합','이온 결합'],'아미노산이 길게 이어진 사슬을 "폴리펩타이드"라고 한다.'],
+ ['라이보솜에서 mRNA를 읽어 단백질을 만드는 과정은?',['번역','전사','복제'],'염기의 말을 아미노산의 말로 바꾸는 과정이다.'],
+ ['위에서 단백질을 분해하는 소화 효소는?',['펩신','아밀레이스','라이페이스'],'아밀레이스는 녹말, 라이페이스는 지방을 분해한다.'],
+ ['아미노산 3개를 한 줄로 이으면 연결 부위는 몇 곳일까?',['2곳','3곳','4곳'],'손을 잡고 한 줄로 선 세 사람을 떠올려 보자.']]);
+ask('adv','health',[
+ ['세포의 발전소라고 불리는 곳은?',['미토콘드리아','핵','라이보솜'],'세포호흡으로 에너지를 만드는 곳이다.'],
+ ['전력 질주한 뒤 산소가 모자란 근육에 쌓이는 물질은?',['젖산','포도당','아미노산'],'요구르트의 유산균도 이것을 만든다.'],
+ ['세포가 바로 꺼내 쓰는 에너지 물질은?',['ATP','DNA','녹말'],'"에너지 화폐"라고 부른다.'],
+ ['효모가 산소 없이 포도당을 분해해 빵을 부풀리는 과정은?',['발효','광합성','소화'],'김치와 요구르트도 이 과정으로 만든다.']]);
+ask('adv','lib',[
+ ['DNA의 정보를 mRNA로 옮겨 적는 과정은?',['전사','번역','복제'],'"옮겨 베낀다"는 뜻이다.'],
+ ['아미노산 하나를 정하는 염기 3개의 묶음은?',['코돈','유전자','염색체'],'mRNA에서 세 글자씩 끊어 읽는 단위다.'],
+ ['RNA에서 T 대신 들어가는 염기는?',['U','A','G'],'A와 G는 DNA에도 RNA에도 들어 있다.'],
+ ['DNA와 RNA를 이루는 기본 단위는?',['뉴클레오타이드','아미노산','포도당'],'아미노산은 단백질의 단위다.']]);
 /* 6번: 옛글의 한 구절 (box: 그림에서 크게 보여 줄 칸) */
 const dig=(l,box,q,opts,hint)=>add(l,'dig',{t:'닥터 K의 옛 편지',type:'mc',tag:'국어 융합',fx:[box],q:'상자 속 옛글의 한 구절이다. 파란 칸은 바로 오른쪽 낱말의 뜻이다.'+IM+qm(q),opts,ans:opts[0],hint}),BD=[552,45,62,255],AU=[338,45,98,450];
 dig('basic',BD,'"블에 달히면"은 무슨 뜻일까?',['불에 끓이면','물에 담그면','달이 밝으면'],'빨간 네모 속 파란 칸을 보자. "달이다·끓이다"라고 적혀 있다.');
 dig('basic',[668,92,68,225],'"ᄆᆞᄌᆞ막 글월"은 무슨 뜻일까?',['마지막 편지','첫 번째 책','마지막 시험'],'빨간 네모 속 파란 칸을 보자. "마지막", "글·편지"라고 적혀 있다.');
 dig('basic',[136,440,64,140],'"일훔"은 무슨 뜻일까?',['이름','얼굴','나이'],'빨간 네모 속 파란 칸을 보자.');
-dig('adv',[552,320,62,410],'"얼구리 허러뎌"는 "모습이 무너져"라는 뜻이다. 독을 끓였을 때 단백질에 일어난 이 현상은?',['변성','전사','발효'],'단백질이 열을 받아 입체 구조가 무너지는 현상이다. 달걀 프라이의 흰자를 떠올려 보자.');
-dig('adv',AU,'"A는 U로, T는 A로" 바꾸어 쓰는 것은 DNA의 어떤 과정과 같을까?',['전사','번역','발효'],'DNA의 정보를 mRNA로 옮겨 적는 과정이다. mRNA에는 T 대신 U가 들어간다.');
-dig('adv',[256,235,62,245],'"세 字ㅅ 무리"는 "세 글자의 묶음"이다. 아미노산 하나를 정하는 염기 3개의 묶음은?',['코돈','인지질','펩타이드 결합'],'ㅋㄷ. 유전 암호의 한 낱말이다.');
-/* 7번: 악보 (음표 3개 → 아미노산 1개) */
-const N={C:'C5',G:'G4',A:'A4'},SH=['circ','tri','sq','star'],mus=(l,n,cod,i,oth,q,hint)=>{const t=[...oth];t.splice(i,0,cod);add(l,'arts',{t:'닥터 K의 악보',type:'shape',tag:'예체능 융합',shapes:SH,ans:[SH[i]],q:ART_INTRO+melody({title:l==='adv'?'DNA 주형 가닥 ─▶':'mRNA ─▶',ms:[{n:[...n].map(x=>N[x]),close:'end'}]})+shapeTable(SH.map((k,j)=>[k,t[j]]))+qm(q),hint})},
- QB='음표를 왼쪽부터 글자로 읽자. (도=C, 솔=G, 라=A) 표에서 같은 글자의 모양을 골라라.',QA='음표를 글자로 읽고 (도=C, 솔=G, 라=A) mRNA로 바꾸자. (A→U, C→G, G→C) 표에서 같은 글자의 모양을 골라라.';
-mus('basic','CAG','CAG',2,['GCA','ACC','AGC'],QB,'첫 음은 도(C), 다음은 라(A), 마지막은 솔(G)이다.');
-mus('basic','ACG','ACG',0,['GAC','CGA','CAG'],QB,'첫 음은 라(A), 다음은 도(C), 마지막은 솔(G)이다.');
-mus('basic','GCA','GCA',3,['CAG','ACG','GAC'],QB,'첫 음은 솔(G), 다음은 도(C), 마지막은 라(A)이다.');
-mus('adv','GAC','CUG',1,['GAC','GUC','CGU'],QA,'글자로 읽으면 G-A-C. 하나씩 바꾸면 G→C, A→U, C→G.');
-mus('adv','CAG','GUC',3,['CAG','CUG','UGC'],QA,'글자로 읽으면 C-A-G. 하나씩 바꾸면 C→G, A→U, G→C.');
-mus('adv','ACG','UGC',2,['ACG','GCU','CGU'],QA,'글자로 읽으면 A-C-G. 하나씩 바꾸면 A→U, C→G, G→C.');
+dig('adv',[552,320,62,410],'"얼구리 허러뎌"는 무슨 뜻일까?',['모습이 무너져','얼굴이 붉어져','크기가 커져'],'파란 칸을 보자. "얼굴"은 옛날에 "모습·형체"라는 뜻이었다.');
+dig('adv',[374,42,62,90],'"몬져"는 무슨 뜻일까?',['먼저','나중에','다 함께'],'빨간 네모 속 파란 칸을 보자.');
+dig('adv',[196,540,64,145],'"니ᅀᅳ면"은 무슨 뜻일까?',['이으면','자르면','지우면'],'파란 칸에 "잇다"라고 적혀 있다.');
+/* 7번: 악보 (음표를 글자로 읽기) */
+const N={C:'C5',G:'G4',A:'A4'},mus=(l,n,o1,o2)=>{const f=x=>[...x].join(' - ');add(l,'arts',{t:'닥터 K의 악보',type:'mc',tag:'예체능 융합',q:ART_INTRO+melody({title:'왼쪽부터 읽기 ─▶',ms:[{n:[...n].map(x=>N[x]),close:'end'}]})+'<p style="text-align:center;margin:4px 0 8px">제일 높은 음이 <b>도(C)</b>, 가운데가 <b>라(A)</b>, 제일 낮은 음이 <b>솔(G)</b>이다.</p>'+qm('악보를 왼쪽부터 글자로 읽으면?'),opts:[n,o1,o2].map(f),ans:f(n),hint:'첫 음은 '+{C:'도(C)',A:'라(A)',G:'솔(G)'}[n[0]]+', 마지막 음은 '+{C:'도(C)',A:'라(A)',G:'솔(G)'}[n[n.length-1]]+'이다.'})};
+mus('basic','CAG','GAC','CGA');mus('basic','ACG','GCA','AGC');mus('basic','GCA','ACG','GAC');
+mus('adv','GACG','GCAG','CAGC');mus('adv','CAGA','CGAG','ACGA');mus('adv','ACGC','AGCG','CAGC');
 /* 7번: 명화 */
 const pic=(l,k,q,opts,hint)=>add(l,'arts',{t:'닥터 K의 명화 엽서',type:'mc',tag:'예체능 융합 · 색채',scene:PD_SCENE,next:PD_NEXT,q:PD_INTRO+pimg(k,'명화 엽서')+wheelImg()+qm(q),opts,ans:opts[0],hint});
 pic('basic','starry','보색대비표에서 노랑과 마주 보는 색은?',['남색','초록','빨강'],'둥근 표에서 노랑의 정반대쪽을 보자.');
@@ -1370,8 +1416,7 @@ last('basic','산과 염기의 시험','R-7을 여러 용액에 담근 뒤 남�
 last('basic','두 효소의 pH','두 효소가 pH마다 얼마나 활발한지 잰 그래프다.'+chart({title:'pH에 따른 두 효소의 활성',xs:['1','2','3','4','5','6','7','8','9','10'],xlab:'pH',ylab:'활성 (%)',ymax:100,series:[{name:'효소 P',color:Y,vals:[70,100,80,45,20,5,0,0,0,0]},{name:'효소 Q',color:M,vals:[0,0,0,5,30,60,90,100,70,30]}]}),'pH 8에서 더 활발한 효소는?',['효소 Q','효소 P','둘이 똑같다'],'가로축의 8 위를 보자. 어느 색 선이 더 높을까?');
 last('adv','효소와 pH','효소 Z는 단백질이다. pH마다 얼마나 활발한지 쟀다.'+one('pH에 따른 효소 Z의 활성',['4','5','6','7','8','9','10'],'pH',[10,40,75,100,80,45,10]),'효소 Z가 pH 4에서 잘 일하지 못하는 까닭은?',['입체 구조가 바뀌어서','아미노산이 늘어나서','온도가 낮아서'],'산성이 강해지면 단백질의 모양이 바뀐다. 모양이 바뀐 효소는 기질과 잘 맞지 않는다.');
 last('adv','효소와 온도','효소 X는 단백질이다. 온도마다 얼마나 활발한지 쟀다.'+one('온도에 따른 효소 X의 활성',['20','30','37','45','60','90'],'온도 (℃)',[35,70,100,75,15,0]),'90℃에서 활성이 0인 까닭은?',['열 때문에 변성되어서','기질이 너무 많아서','효소가 늘어나서'],'달걀을 익히면 흰자가 굳는 것과 같은 현상이다.');
-last('adv','R-7을 가열하면','R-7을 가열하기 전과 후를 비교했다.'+tb(['','독성','아미노산 수'],['가열 전','100%','267개'],['가열 후','0%','267개']),'가열했을 때 R-7에서 바뀐 것은?',['입체 구조','아미노산 개수','아미노산 순서'],'아미노산 수는 그대로다. 변성은 사슬이 끊어지는 것이 아니라 접힌 모양이 풀리는 것이다.');
-last('adv','효소를 방해하는 물질','기질과 모양이 비슷한 저해제 X를 넣고 반응 속도를 쟀다.'+chart({title:'기질 농도에 따른 반응 속도',xs:['0','1','2','4','8','16'],xlab:'기질 농도',ylab:'반응 속도 (%)',ymax:100,series:[{name:'저해제 없음',color:Y,vals:[0,50,72,86,95,99]},{name:'저해제 X',color:M,vals:[0,18,35,60,84,97]}]}),'기질을 많이 넣으니 저해 효과가 거의 사라졌다. 저해제 X의 종류는?',['경쟁적 저해제','비경쟁적 저해제','소화 효소'],'활성 부위를 두고 기질과 자리를 다투는(경쟁하는) 저해제다.')}
+last('adv','R-7을 가열하면','R-7을 가열하기 전과 후를 비교했다.'+tb(['','독성','아미노산 수'],['가열 전','100%','267개'],['가열 후','0%','267개']),'가열했을 때 R-7에서 바뀐 것은?',['입체 구조','아미노산 개수','아미노산 순서'],'아미노산 수는 그대로다. 변성은 사슬이 끊어지는 것이 아니라 접힌 모양이 풀리는 것이다.');}
 const DEFQ=JSON.parse(JSON.stringify(QS));
 /* 덮어쓰기 형식: OV.q[과정][장소][문제번호] = 바뀐 칸 (예전 형식은 1번 문제로 취급) */
 function ovSlot(o){if(!o)return {};return Object.keys(o).some(k=>!/^\d+$/.test(k))?{0:o}:o}
@@ -2371,7 +2416,7 @@ function artChoose(s){
   const M=on('music'),A=on('art');if(!M.length||!A.length)return false;
   openSheet(`<p class="tag">단서 ${s.n}</p><h2>${s.room}</h2><p class="mute">불 꺼진 미술실. 이젤 위 캔버스에 천이 덮여 있고, 옆 피아노 보면대에는 닥터 K의 악보가 펼쳐져 있다. 둘 중 하나에 다음 단서가 숨어 있다.</p>
   <p class="tag" style="margin-top:12px">무엇을 조사할까?</p>
-  <div class="row" style="gap:10px;flex-wrap:wrap"><button class="go" id="apm" style="flex:1 1 40%;min-height:76px">🎼 악보 해독<br><small style="font-weight:600">음악 · 음표 3개 읽기</small></button><button class="go" id="apa" style="flex:1 1 40%;min-height:76px;background:#e0b23c;border-color:#e0b23c">🖼 명화 감식<br><small style="font-weight:600">미술 · 색 고르기</small></button></div>
+  <div class="row" style="gap:10px;flex-wrap:wrap"><button class="go" id="apm" style="flex:1 1 40%;min-height:76px">🎼 악보 해독<br><small style="font-weight:600">음악 · 음표 읽기</small></button><button class="go" id="apa" style="flex:1 1 40%;min-height:76px;background:#e0b23c;border-color:#e0b23c">🖼 명화 감식<br><small style="font-weight:600">미술 · 색 고르기</small></button></div>
   <p class="mute" style="font-size:13px">한 번 고르면 바꿀 수 없어요.</p>`);
   const pick=(t,L)=>{st.artPick=t;st.qv=st.qv||{};st.qv[st.lvl+'.arts']=L[Math.floor(Math.random()*L.length)];save();openSpot(s)};
   $('apm').onclick=()=>pick('music',M);$('apa').onclick=()=>pick('art',A);return true}
@@ -2499,21 +2544,14 @@ function finalDoor(s){
     else bindOpt(q,ok,bad);
     return;
   }
-  const comp={A:'U',T:'A',G:'C',C:'G'};
-  const mrna=got.map(f=>[...f].map(c=>comp[c]).join(''));
-  const helperFree=st.lvl==='basic';
+  /* 해독은 자동으로 해 두고, 참가자는 화살표만큼 원판만 돌림. 맞은 칸은 초록불이 켜지고 다음 칸으로 넘어감 */
+  const cv5=[...cipherOf()].map(c=>c.charCodeAt(0)-65),to5=[...C.code].map(c=>c.charCodeAt(0)-65);if(!st.en2||!st.en||st.en.length!==5){st.en=cv5.slice();st.en2=1;save()}
+  const abc=v=>String.fromCharCode(65+((v%26)+26)%26);
   openSheet(`<p class="tag">최종 단계 · 해독</p><h2>닥터 K의 마지막 메시지</h2>
-  <p class="mute">화면에 한 줄이 떴다. "채움마당에 숨겨 둔 내 글월을 따르라."</p>
-  <details style="margin-top:6px"><summary class="tag" style="cursor:pointer">숨겨진 글월 다시 보기</summary>${docImg('doc')}</details>
-  <p class="tag" style="margin-top:10px">모은 조각 (주형 가닥)과 뒷면 화살표</p>
-  <div class="rtab"><span class="h">칸</span>${FRAGS.map((f,i)=>`<span class="h">${i+1}</span>`).join('')}<span class="h">조각</span>${FRAGS.map(f=>`<span class="code">${st.solved[f.id]||PREV?f.frag:'···'}</span>`).join('')}<span class="h">화살표</span>${FRAGS.map(f=>`<span>${st.solved[f.id]?(f.rot>0?'▶ '+f.rot:'◀ '+(-f.rot)):'?'}</span>`).join('')}</div>
-  <div id="mr">${st.mr?`<p class="tag">mRNA</p><div class="seq" style="letter-spacing:.04em;font-size:clamp(14px,4.4vw,20px);white-space:nowrap;overflow-x:auto">${mrna.join(' ')}</div>`:`<button class="ghost" id="mb" style="width:100%">전사 도우미 ${helperFree?'(BASIC 무료)':'(+'+C.hintPen+'초)'}</button>`}</div>
-  <p class="tag" style="margin-top:14px">코돈표</p>
-  <div class="ctab">${CODONS.map(([c,a,l])=>`<div><span class="code">${c}</span><b>${l}</b><small>${a}</small></div>`).join('')}</div>
-  <!--R--><p class="tag" style="margin-top:0">에니그마 원판</p>
-  <p class="mute" style="font-size:14px">코돈표로 얻은 다섯 글자는 아직 암호다. ① 칸을 고르고 ② <b>먼저 원판을 그 칸의 암호 글자에 맞춘 뒤</b> ③ 거기서부터 조각 뒷면 화살표만큼 더 돌려라. (앞으로 A→B, 뒤로 B→A)</p>
-
-  <div class="eng"><div class="eslots" id="esl">${[0,1,2,3,4].map(i=>`<button data-i="${i}" aria-pressed="${i===0}"><span>A</span><small>${i+1}번 ${FRAGS[i].rot>0?'▶'+FRAGS[i].rot:'◀'+(-FRAGS[i].rot)}</small></button>`).join('')}</div>
+  <p>모은 조각을 해독하니 다섯 글자가 나왔다. 조각 뒷면의 <b>화살표만큼 원판을 돌리면</b> 범인의 이름이 드러난다!</p>
+  <details class="edt"><summary class="tag" style="cursor:pointer">다섯 글자는 어떻게 나왔을까?</summary><div class="rtab"><span class="h">칸</span>${FRAGS.map((f,i)=>`<span class="h">${i+1}</span>`).join('')}<span class="h">조각</span>${FRAGS.map(f=>`<span class="code">${f.frag}</span>`).join('')}<span class="h">mRNA</span>${storyMRNA().map(x=>`<span class="code">${x}</span>`).join('')}<span class="h">글자</span>${cv5.map(v=>`<span class="code"><b>${abc(v)}</b></span>`).join('')}</div><p class="mute" style="font-size:13px;margin:6px 0 0">조각(DNA)을 mRNA로 옮겨 적고(전사), 코돈표에서 아미노산의 글자를 찾은 것이다.</p></details>
+  <!--R--><p class="etip" id="etip" aria-live="polite"></p>
+  <div class="eng"><div class="eslots" id="esl">${[0,1,2,3,4].map(i=>`<button data-i="${i}" aria-pressed="false"><span>A</span><small>${FRAGS[i].rot>0?'▶ '+FRAGS[i].rot:'◀ '+(-FRAGS[i].rot)}</small></button>`).join('')}</div>
   <div class="erow"><button class="ghost" id="eb" aria-label="뒤로 1칸">◀<small>뒤로</small></button>
   <svg viewBox="-110 -110 220 220" aria-label="에니그마 원판"><circle r="104" fill="#0b2038" stroke="#2d5b8a" stroke-width="3"/><circle r="70" fill="#163a60" stroke="#2d5b8a" stroke-width="2"/>
   <g class="rg" id="erg">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((L,i)=>{const a=i*Math.PI*2/26;return `<text x="${(Math.sin(a)*87).toFixed(1)}" y="${(-Math.cos(a)*87+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="800" fill="#f3f8ff" font-family="ui-monospace,monospace" transform="rotate(${(i*360/26).toFixed(2)} ${(Math.sin(a)*87).toFixed(1)} ${(-Math.cos(a)*87).toFixed(1)})">${L}</text>`}).join('')}</g>
@@ -2523,24 +2561,26 @@ function finalDoor(s){
   <input id="dc" type="hidden">
   <p class="tag" style="margin-top:10px">범인 지목 · 원판 다섯 칸이 가리키는 사람</p>
   <div class="opts sus">${SUSPECTS.map(p=>`<button class="opt" data-k="${p.k}"><b>${p.ko}</b> · ${p.role}</button>`).join('')}</div>
-  <div class="msg" id="m">${st.av&&st.av.dc?'원판을 정답에 맞춰 뒀어요. 다섯 칸이 가리키는 사람을 골라 주세요.':''}</div>${PREV?`<div class="pvans"><b>🔑 정답</b><p>mRNA ${storyMRNA().join(' ')} → 암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → <b>${C.code}</b> · 범인 <b>${esc((SUSPECTS.find(p=>p.k===C.code)||{}).ko||'')}</b></p><button class="ghost" id="pvdq" style="width:100%">◀ 마지막 질문 다시 보기</button></div>`:''}`);
+  <div class="msg" id="m"></div>${PREV?`<div class="pvans"><b>🔑 정답</b><p>암호 ${cipherOf()} → 원판 ${FRAGS.map(f=>(f.rot>0?'+':'')+f.rot).join(' ')} → <b>${C.code}</b> · 범인 <b>${esc((SUSPECTS.find(p=>p.k===C.code)||{}).ko||'')}</b></p><button class="ghost" id="pvdq" style="width:100%">◀ 마지막 질문 다시 보기</button></div>`:''}`);
   if($('pvdq'))$('pvdq').onclick=()=>{st.lastOk=0;save();finalDoor(s)};
-  if($('mb'))$('mb').onclick=()=>{if(!helperFree){st.hints++;addPen(C.hintPen)}st.mr=1;save();finalDoor(s)};
-  /* 에니그마 원판: 칸마다 글자 위치(0~25)를 기억, 원판 회전은 누적 각도로 */
-  const EN=st.en&&st.en.length===5?st.en:[0,0,0,0,0];let ei=0;const turn=EN.map(v=>v);
-  const drawE=()=>{$('erg').style.transform=`rotate(${-turn[ei]*360/26}deg)`;$('ecur').textContent=String.fromCharCode(65+((EN[ei]%26)+26)%26);
-    sbox.querySelectorAll('#esl button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===ei);b.firstChild.textContent=String.fromCharCode(65+((EN[i]%26)+26)%26)});
-    $('dc').value=EN.map(v=>String.fromCharCode(65+((v%26)+26)%26)).join('');st.en=EN.map(v=>((v%26)+26)%26);save()};
-  sbox.querySelectorAll('#esl button').forEach(b=>b.onclick=()=>{ei=+b.dataset.i;$('erg').style.transition='none';drawE();void $('erg').getBoundingClientRect();$('erg').style.transition=''});
-  const unmk=()=>sbox.querySelectorAll('#esl button')[ei].classList.remove('bdc');
-  $('ef').onclick=()=>{unmk();EN[ei]++;turn[ei]++;drawE();if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.25,.05,'highpass',2500)};
-  $('eb').onclick=()=>{unmk();EN[ei]--;turn[ei]--;drawE();if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.25,.05,'highpass',2000)};
-  drawE();
-  const dcAns=()=>{st.en=[...C.code].map(c=>c.charCodeAt(0)-65);st.mr=1;save();finalDoor(s)};if(!(st.av&&st.av.dc))ansBox('dc',dcAns,1);
-  const m=$('m');
+  const EN=st.en,turn=EN.slice(),done=i=>((EN[i]-to5[i])%26+26)%26===0,nxt=()=>[0,1,2,3,4].find(i=>!done(i));let ei=nxt()??0,wt=0;
+  /* 남은 횟수: 화살표 방향으로 몇 번 더 눌러야 하는지 */
+  const left=i=>{const f=FRAGS[i].rot>0,d=(((f?to5[i]-EN[i]:EN[i]-to5[i])%26)+26)%26;return f||d<14?[f,d]:[!f,26-d]};
+  const drawE=()=>{$('erg').style.transform=`rotate(${-turn[ei]*360/26}deg)`;$('ecur').textContent=abc(EN[ei]);const all=nxt()==null,[f,d]=left(ei);
+    sbox.querySelectorAll('#esl button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===ei&&!all);b.classList.toggle('eok',done(i));b.firstChild.textContent=abc(EN[i]);b.lastChild.textContent=done(i)?'✓':FRAGS[i].rot>0?'▶ '+FRAGS[i].rot:'◀ '+(-FRAGS[i].rot)});
+    $('ecur').setAttribute('fill',done(ei)?'#7be0b0':'#ffd166');$('ef').classList.toggle('epush',!all&&d>0&&f);$('eb').classList.toggle('epush',!all&&d>0&&!f);
+    $('etip').innerHTML=all?`이름이 나왔다! <b>${EN.map(abc).join('')}</b> · 아래에서 범인을 지목하자`:d?`${ei+1}번 칸 · <b>${f?'▶ 앞으로':'◀ 뒤로'} ${d}번</b> 더 누르기`:`${ei+1}번 칸 완성!`;
+    $('dc').value=EN.map(abc).join('');st.en=EN.map(v=>((v%26)+26)%26);save()};
+  const goto=i=>{ei=i;$('erg').style.transition='none';drawE();void $('erg').getBoundingClientRect();$('erg').style.transition=''};
+  sbox.querySelectorAll('#esl button').forEach(b=>b.onclick=()=>{if(!wt)goto(+b.dataset.i)});
+  const push=d=>{if(wt||done(ei))return;EN[ei]+=d;turn[ei]+=d;drawE();if(SND.ac&&SND.on&&SND.ac.state==='running')noiseHit(SND.ac.currentTime,.25,.05,'highpass',2500);
+    if(done(ei)){tutDing();const n=nxt();wt=1;setTimeout(()=>{wt=0;if(!$('esl'))return;if(n!=null)goto(n);else{drawE();const ab=$('ab');if(ab)ab.innerHTML='';$('m').textContent='';fitSheet();sbox.querySelector('.opts.sus').scrollIntoView({block:'nearest',behavior:'smooth'})}},650)}};
+  $('ef').onclick=()=>push(1);$('eb').onclick=()=>push(-1);
+  goto(ei);
+  const dcAns=()=>{st.en=to5.slice();save();finalDoor(s)};if(nxt()!=null)ansBox('dc',dcAns,1);
+  const m=$('m');if(st.av&&st.av.dc&&nxt()==null){m.textContent='원판을 정답에 맞춰 뒀어요. 이름이 가리키는 사람을 골라 주세요.';fitSheet()}
   sbox.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
-    if(norm($('dc').value)!==C.code){addWrong('dc');const mk=(st.aw.dc||0)>=C.ansTry;m.textContent=mk?'원판으로 푼 이름이 틀렸다. 빨간 칸을 다시 돌려 보자. (+'+C.wrongPen+'초)':'원판으로 푼 이름이 틀렸다. 근거 없이 지목할 수는 없다. (+'+C.wrongPen+'초)';m.className='msg bad';
-      if(mk)sbox.querySelectorAll('#esl button').forEach((x,i)=>x.classList.toggle('bdc',x.firstChild.textContent!==C.code[i]));if(!(st.av&&st.av.dc))ansBox('dc',dcAns);return shakeBox()}
+    if(norm($('dc').value)!==C.code){m.textContent='원판 다섯 칸을 먼저 맞춰 주세요. 화살표만큼 누르면 돼요.';m.className='msg';return}
     if(b.dataset.k===C.code){st.end=Date.now();checkBadges(true);save();closeSheet();
       return playCut(cutScript(),()=>{sndClear();if(PREV)return pvDone();shopStart()})}
     addWrong('sus');save();badEnding(()=>{m.textContent='엉뚱한 사람에게 누명을 씌웠다! 진범은 아직 이 학교에 있다. (+'+C.wrongPen+'초)';m.className='msg bad';shakeBox()})});
@@ -3974,7 +4014,7 @@ const TUTS=[null,
   ['say','틀리면 기록에 <b>+10초</b>, 힌트를 보면 <b>+30초</b>예요.'],
   ['show','#bag','얻은 조각은 여기 <b>단서 칸</b>에 쌓여요. 조각 뒷면의 <b>화살표</b>는 마지막 해독에 쓰이니 꼭 기억하세요.'],
   ['walk','이번엔 옆의 <b>연습 단말기 2</b>로 가 보세요.']],
- [['say','채움마당이나 사건 현장 같은 <b>고난도 장소</b>에선 자료를 보고 <b>답 하나</b>를 고르는 문제가 나와요.'],
+ [['say','채움마당이나 사건 현장 같은 <b>고난도 장소</b>에선 그림이나 그래프를 보고 <b>답 하나</b>를 골라요.'],
   ['say','누르면 바로 제출돼요. 위쪽 자료를 보고 골라요!'],
   ['walk','다음은 아래쪽 <b>홀로그램 사상가</b>에게 가 보세요.']],
  [['say','학교 복도엔 이런 <b>사상가</b>들이 돌아다녀요. 알맞게 답하면 <b>힌트권</b>을 줘요.'],
@@ -3988,8 +4028,8 @@ const TUTS=[null,
   ['show','#nbb','<b>📓 증거 수첩</b>엔 모은 단서·사건 일지·용의자 카드가 쌓여요. 용의자를 눌러 의심 표시도 하고, <b>배지</b>도 확인해요.'],
   ['walk','훈련 끝! 오른쪽 <b>이송 장치</b>로 가 보세요. 출발하면 그때부터 <b>시간이 흘러요</b>.']]];
 const TSHEET={
- text:[['input','#a','여기에 <b>아무 글자나</b> 입력해 보세요.'],['click','#ck','이제 <b>제출</b>을 눌러요!']],
- pick:[['click','.opts','자료를 보고 답을 하나 눌러요. <b>아무거나 골라 보세요.</b>']],
+ text:[['click','.opts','답을 누르면 바로 제출돼요. <b>아무거나 골라 보세요.</b>']],
+ pick:[['click','#ck','막히면 힌트를 봐요. 실전에서는 <b>30초</b>가 더해져요. <b>한 번 눌러 보세요.</b>']],
  npc:[['click','.opts','사상가가 보여 주는 선택지예요. <b>아무거나</b> 골라 보세요.']],
  code:[['input','#a','카드의 숫자 <b>1225</b>를 입력해요.','1225'],['click','#ck','<b>입력</b>을 눌러요!']],
  exit:[['click','#nx','준비됐나요? <b>학교로 출발</b>!']]};
@@ -4076,13 +4116,13 @@ function tutSpot(sp){
   const done=()=>{const m=$('m');m.textContent='좋아요! 실전에서도 이렇게 답을 내요.';m.className='msg';sbox.querySelectorAll('button').forEach(b=>b.disabled=true);TG={mode:'sheet',act:'wait',sel:'#m',text:'잘했어요!'};tgSet(TG);setTimeout(()=>tutNext(idx+1),800)};
   const head=t=>`<p class="tag">훈련 · ${sp.room}</p><h2>${t}</h2>`;
   if(sp.kind==='text'){
-    openSheet(`${head('단답형 답안 연습')}<p class="mute">실전에서는 여기에 문제가 나와요.</p><div class="bogi" style="opacity:.6">(실전 문제가 나오는 자리)</div><!--R-->
-    <input id="a" autocomplete="off" placeholder="아무 글자나 입력" aria-label="연습 입력"><button class="go" id="ck">제출</button><div class="msg" id="m"></div>`);
-    $('ck').onclick=()=>{if(!$('a').value.trim()){$('m').textContent='한 글자라도 입력해 보세요.';$('m').className='msg';return}done()}}
-  else if(sp.kind==='pick'){
-    openSheet(`${head('고르기 연습')}<p class="mute">고난도 문제는 자료를 보고 3개 중 하나를 골라요.</p><!--R-->
+    openSheet(`${head('문제 풀기 연습')}<p class="mute">실전에서는 여기에 문제가 나와요. 3개 중 하나를 골라요.</p><!--R-->
     <div class="opts"><button class="opt">(보기 1)</button><button class="opt">(보기 2)</button><button class="opt">(보기 3)</button></div><div class="msg" id="m"></div>`);
     sbox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{b.style.borderColor='var(--gold)';done()})}
+  else if(sp.kind==='pick'){
+    openSheet(`${head('힌트 연습')}<p class="mute">문제가 어려우면 아래 힌트를 눌러요.</p><!--R-->
+    <button class="ghost" id="ck" style="width:100%">힌트 보기 (+30초)</button><div class="msg" id="m"></div>`);
+    $('ck').onclick=done}
   else if(sp.kind==='npc'){
     openSheet(`<p class="tag">훈련 · 홀로그램 사상가</p><h2>"수사관, 반갑네."</h2><p class="mute">학교의 사상가도 말을 걸면 선택지를 보여 줘요. 실전에서는 한 번만 답할 수 있어요.</p><!--R-->
     <div class="opts"><button class="opt">(사상가가 할 법한 말 1)</button><button class="opt">(사상가가 할 법한 말 2)</button><button class="opt">(사상가가 할 법한 말 3)</button></div><div class="msg" id="m"></div>`);
@@ -4121,7 +4161,7 @@ function drawTut(now){
     if(cur){ctx.fillStyle=`rgba(255,209,102,${.18+pulse*.25})`;ctx.beginPath();ctx.arc(x,y,22+pulse*8,0,7);ctx.fill()}
     if(sp.kind==='move'){ctx.strokeStyle='#ffd166';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.stroke();ctx.fillStyle='rgba(255,209,102,.35)';ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill()}
     else if(sp.kind==='text'||sp.kind==='pick'){ctx.fillStyle='#24384f';rr(ctx,x-15,y-12,30,22,4);ctx.fill();ctx.fillStyle=cur?'#8fd6ff':'#4f6f8f';rr(ctx,x-12,y-9,24,15,2);ctx.fill();
-      ctx.fillStyle='#0b2038';ctx.font='900 9px "Gothic A1",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sp.kind==='pick'?'1·2·3':'Q',x,y-1);ctx.fillStyle='#24384f';ctx.fillRect(x-3,y+10,6,4)}
+      ctx.fillStyle='#0b2038';ctx.font='900 9px "Gothic A1",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sp.kind==='pick'?'힌트':'Q',x,y-1);ctx.fillStyle='#24384f';ctx.fillRect(x-3,y+10,6,4)}
     else if(sp.kind==='npc'){const fl=.55+.35*Math.sin(now/120)*Math.sin(now/37);ctx.globalAlpha*=fl;ctx.fillStyle='#8fd6ff';
       ctx.beginPath();ctx.ellipse(x,y+12,12,4,0,0,7);ctx.fill();ctx.globalAlpha*=.8;ctx.beginPath();ctx.moveTo(x-9,y+10);ctx.lineTo(x-7,y-4);ctx.quadraticCurveTo(x,y-8,x+7,y-4);ctx.lineTo(x+9,y+10);ctx.closePath();ctx.fill();
       ctx.beginPath();ctx.arc(x,y-12,6.5,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';for(let k=-14;k<14;k+=4)ctx.fillRect(x-10,y+k,20,1)}
