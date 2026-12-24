@@ -517,7 +517,7 @@ const C={
   hintPen:30,            // 힌트 감점(초)
   wrongPen:10,           // 오답 감점(초)
   ansTry:2,              // 힌트를 본 뒤 이만큼 더 틀리면 '정답 보기' 버튼이 나옴
-  ansPen:60,             // 정답 보기 감점(초). 정답을 한 번이라도 보면 최종 등급도 한 단계 내려감 (여러 번 봐도 한 단계)
+  ansPen:60,             // 정답 보기 감점(초). 등급은 따로 내리지 않고 더해진 시간으로만 정해짐
   siteBonus:20,          // CCTV 1대 확인할 때마다 단축(초)
   camNeed:2,             // 사건 현장에 들어가려면 꼭 확인해야 하는 CCTV 수
   onsite:true,           // false면 CCTV를 찾지 않아도 사건 현장에 들어갈 수 있음(테스트용)
@@ -1717,7 +1717,7 @@ function stvAnn(){stvCase('🙋','안내 담당',['<b>첫 번째 방문</b>: 게
   {k:'say',x:'“<b>6분 이내 골드, 8분 이내 실버</b>, 그 뒤는 브론즈예요. 끝나면 게임 속 <b>자판기</b>에서 상품을 고르고 <b>학생증</b>을 들고 다시 오세요!”'},
   {w:'접수를 마친 손님',q:'“여기 서서 하면 되죠?”',o:['네, 편하게 하세요','3층 복도로 나가서 해 주세요'],a:1,n:'부스 안은 좁아요. 안에서 하면 <b>다음 손님이 못 들어와요.</b>',y:'좋아요! 설명이 끝나면 <b>바로 3층 복도로</b> 내보내요.'},
   {w:'게임 중인 손님',q:'“CCTV 3번을 못 찾겠어요. 코드 좀 알려 주세요!”',o:['코드 4자리를 알려 준다','홈베이스#3 거울이라고 알려 준다'],a:1,n:'코드를 말하면 찾을 필요가 없어져요. <b>위치만</b> 알려 줘요.',y:'잘했어요! <b>위치는 되고, 코드는 안 돼요.</b>'},
-  {w:'게임 중인 손님',q:'“문제가 너무 어려워요….”',o:['힌트 버튼을 알려 준다','정답을 살짝 알려 준다'],a:0,n:'정답은 말하지 않아요. 게임 안에 도와주는 버튼이 있어요.',y:'맞아요! 힌트는 기록에 <b>30초</b>가 더해져요. 힌트를 보고도 두 번 더 틀리면 <b>정답 보기</b> 버튼이 나와요. 대신 <b>60초</b>가 더해지고 <b>등급이 한 단계</b> 내려가요.'},
+  {w:'게임 중인 손님',q:'“문제가 너무 어려워요….”',o:['힌트 버튼을 알려 준다','정답을 살짝 알려 준다'],a:0,n:'정답은 말하지 않아요. 게임 안에 도와주는 버튼이 있어요.',y:'맞아요! 힌트는 기록에 <b>30초</b>가 더해져요. 힌트를 보고도 두 번 더 틀리면 <b>정답 보기</b> 버튼이 나와요. 대신 기록에 <b>60초</b>가 더해져요.'},
   {w:'다시 온 손님',q:'“게임 끝냈어요! 상품 받으러 왔어요.”',x:'두 번째 방문이에요! 어떻게 안내할까요?',o:['처음부터 다시 접수한다','경품 책상을 알려 주고 현미경 게임도 소개한다','현미경 게임부터 꼭 해야 한다고 한다'],a:1,n:'상품은 <b>경품 책상</b>에서 받고, 현미경은 <b>하고 싶은 사람만</b> 해요.',y:'정답! “15초 안에 초점을 맞추면 <b>간식을 1개 더</b> 드려요. 하고 싶은 분만 하시면 돼요.”'},
   {w:'다시 온 손님',q:'“현미경은 안 할래요.”',o:['한 번 더 권한다','경품 책상으로 보낸다'],a:1,n:'억지로 권하지 않아요. <b>자율 참여</b>예요.',y:'좋아요! 하겠다는 사람은 <b>‘현미경 보는 법’</b> 종이를 보여 주고 현미경 도우미에게 보내요. 포장이 덜 끝났을 때 권하면 딱 좋아요.'}],
   ()=>stvParts([['맵 미리보기','아래로 내려 <b>맵 미리보기</b>를 찾아보세요.','참가자와 똑같은 맵이에요. 길을 물어볼 때를 대비해 한 번 돌아보면 좋아요.'],PT_CAM,['BASIC 정답','더 내려 <b>BASIC 정답</b>을 찾아보세요.','막힌 참가자를 도울 때만 봐요. <b>정답은 말하지 말고</b> 힌트 버튼과 정답 보기 버튼을 알려 주세요. ADVANCED 정답은 이 아래에 있어요.']],'이제 안내할 때 쓰는 <b>스태프 메뉴</b>를 볼게요. 화면은 <b>직접 내리면서</b> 따라와 주세요.'))}
@@ -2331,9 +2331,9 @@ function artChoose(s){
 /* 정답 보기: 힌트를 보고도 C.ansTry번 더 틀리면 나옴. 한 번 더 물어본 뒤 go() */
 const ansShow=q=>q.type==='shape'?q.ans.map(x=>shp(x,22)).join(' → '):esc(isPick(q)?oxAns(q):q.type==='mc'?q.ans:q.ans[0]);
 function ansBox(id,go){const b=$('ab');if(!b||PREV||st.tut||((st.aw||{})[id]||0)<C.ansTry||b.firstChild)return;
-  const ask=()=>{b.innerHTML=`<div class="site anq"><b>정답을 볼까요?</b><p>기록에 <b>${C.ansPen}초</b>가 더해지고, ${st.ans?'최종 등급은 이미 한 단계 내려가서 더 내려가지 않아요.':'최종 등급이 <b>한 단계</b> 내려가요. (골드 → 실버, 실버 → 브론즈)'}</p><div class="row"><button class="ghost" id="abn">더 풀어 볼래요</button><button class="go" id="aby">정답 보기</button></div></div>`;
+  const ask=()=>{b.innerHTML=`<div class="site anq"><b>정답을 볼까요?</b><p>기록에 <b>${C.ansPen}초</b>가 더해져요.</p><div class="row"><button class="ghost" id="abn">더 풀어 볼래요</button><button class="go" id="aby">정답 보기</button></div></div>`;
     $('abn').onclick=btn;$('aby').onclick=()=>{st.ans=(st.ans||0)+1;st.av=st.av||{};st.av[id]=1;addPen(C.ansPen);go()};fitSheet()};
-  const btn=()=>{b.innerHTML=`<button class="ghost" id="abb" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">정답 보기 (+${C.ansPen}초${st.ans?'':' · 등급 한 단계 ↓'})</button>`;$('abb').onclick=ask;fitSheet()};btn()}
+  const btn=()=>{b.innerHTML=`<button class="ghost" id="abb" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">정답 보기 (+${C.ansPen}초)</button>`;$('abb').onclick=ask;fitSheet()};btn()}
 /* 문제창 꾸미기: 배경 이야기는 접어 두고(수첩 '사건 일지'에도 있음) 문제를 크게 */
 const QBG=/<p class="mute"[^>]*>엽서 뒷면[\s\S]*?<\/p>/;
 function qBody(q){let h=qText(q),bg='';
@@ -2539,7 +2539,7 @@ let liveT=0;
 function issueCert(){
   if(st.certNo)return REC.certs.find(c=>c.no===st.certNo);
   const n=secs(),at=Date.now();let h=7;for(const ch of `${st.sid}|${st.lvl}|${n}|${at}|${st.name}`)h=Math.imul(31,h)+ch.charCodeAt(0)|0;
-  const L=[...C.tiers[st.lvl].map(t=>t[1]).filter(t=>t!==C.last),C.last],t0=tier(n),tr=st.ans?L[Math.min(L.indexOf(t0)+1,L.length-1)]:t0;   /* 정답을 봤으면 한 단계 아래 등급 */
+  const tr=tier(n);
   const c={no:`BIO-${st.lvl==='adv'?'A':'B'}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`,sid:st.sid,name:st.name,lvl:st.lvl,secs:n,tier:tr,hints:st.hints,ans:st.ans||0,site:camsN(),eth:thinkersMet(),bd:myBadges().map(b=>b.id),lim:(C.tiers[st.lvl].find(t=>t[1]===tr&&tr!==C.last)||[])[0]||0,at};
   REC.certs.push(c);saveRec();st.certNo=c.no;save();syncCert(c);return c;
 }
