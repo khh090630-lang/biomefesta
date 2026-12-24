@@ -4840,6 +4840,13 @@ function start(data){
   document.fonts?.ready?.then(()=>{layerF=-1});
   setInterval(()=>{if(st.phase==='play')tick()},1000);
 }
+/* 새 버전 자동 적용: ver.txt가 이 VER와 다르면, 문제·컷씬·자판기·스태프 화면이 아닐 때 한 번 새로고침 (진행은 저장되어 있음).
+   사이트를 고쳐 올릴 때는 VER와 ver.txt를 같이 바꿀 것 */
+const VER='1224-1010';
+{let nv='';const free=()=>!SCR&&!PREV&&!CUT&&!st.tut&&sheet.hidden&&$('vm').hidden&&!document.hidden&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
+const go=()=>{if(!nv||!free())return;try{if(sessionStorage.getItem('biome-ver')===nv)return;sessionStorage.setItem('biome-ver',nv)}catch(e){return}save();location.replace(location.pathname+'?v='+encodeURIComponent(nv)+location.hash)};
+const chk=async()=>{if(document.hidden)return;try{const r=await fetch('ver.txt?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.text()).trim().slice(0,30);nv=/^[\w-]+$/.test(v)&&v!==VER?v:''}}catch(e){}go()};
+if(location.protocol==='https:'){setTimeout(chk,3000);setInterval(chk,60000);setInterval(go,2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}}
 window.claude?.hot?.snapshot?.(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
