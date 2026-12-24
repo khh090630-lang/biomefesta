@@ -1444,8 +1444,10 @@ function curQ(id){
   return a[st.qv[k]];
 }
 /* 구글 스프레드시트 연동 (C.sheet 주소가 있을 때만) */
-async function api(payload){
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+/* 서버가 붐비면('접속이 몰렸어요') 아직 아무것도 처리되지 않은 것이므로, 조금씩 어긋나게 기다렸다가 저절로 다시 보냄 */
+async function api(payload){for(let k=0;;k++){const r=await api1(payload);if(k<4&&r&&!r.ok&&/몰렸/.test(r.error||'')){await new Promise(f=>setTimeout(f,1200+k*900+Math.random()*2000));continue}return r}}
+async function api1(payload){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),40000);
   try{const r=await fetch(C.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ctl.signal});return await r.json()}
   finally{clearTimeout(t)}
 }
@@ -2758,7 +2760,8 @@ function orderCard(c,again){
       REC.orders=REC.orders||{};if(r.order)REC.orders[key]=r.order;else delete REC.orders[key];
       const was=!!REC.claims[key];if(r.paid)REC.claims[key]={at:Date.parse(r.paid)||Date.now(),no:c.no};else delete REC.claims[key];saveRec();
       if(was!==!!r.paid)return again();draw(r.order)}catch(e){}};
-  syncCertP(c).then(pull);OCT=setInterval(pull,20000)}
+  /* 서버 부담을 줄이려고 1분마다만 보고, 상품을 받았거나 30분이 지나면 멈춤 */
+  const t0=Date.now();if(!REC.claims[key])OCT=setInterval(()=>{if(REC.claims[key]||Date.now()-t0>18e5)return clearInterval(OCT);pull()},60000);syncCertP(c).then(pull)}
 /* 스태프 '상품 주문' 칸. call(payload)은 서버 요청 (튜토리얼에서는 가짜 서버) */
 const PKK=C.key+'-pk',oId=o=>o.sid+'|'+o.lvl+'|'+o.at;
 const ago=t=>{const m=Math.floor((Date.now()-new Date(t))/6e4);return m<1?'방금':m<60?m+'분 전':when(t)};
@@ -2780,7 +2783,7 @@ function ordersUI(sec,call,{mock,board}={}){   /* board: 주문 창(포장·지�
     q$('#ol').querySelectorAll('[data-a]').forEach(b=>{const el=b.closest('.od'),o=L.find(x=>x.sid===el.dataset.o&&x.lvl===el.dataset.l),a=b.dataset.a,n=`${o.sid} ${o.name}`;
       if(a==='pack'||a==='unpack')b.onclick=()=>pack(b,o,a==='pack');
       else twoTap(b,()=>act(b,{type:a,sid:o.sid,lvl:o.lvl,no:o.no,name:o.name,tier:o.tier},{claim:`${n} 지급 완료!`,unclaim:`${n} 지급을 취소했어요.`,cancelOrder:`${n} 주문을 취소했어요. 참가자가 다시 고를 수 있어요.`}[a]))})};
-  const pack=async(b,o,on)=>{b.disabled=true;say('처리하는 중…');
+  const pack=async(b,o,on)=>{b.disabled=true;say(`${o.sid} ${o.name} 저장하는 중… 다음 주문을 포장해도 돼요.`);
     try{let r=await call({type:'pack',sid:o.sid,lvl:o.lvl,at:o.at,on});if(!sec.isConnected)return;
       if(oldGS(r)){PK=PK.filter(k=>k!==oId(o));if(on)PK.push(oId(o));PK=PK.slice(-300);try{localStorage.setItem(PKK,JSON.stringify(PK))}catch(e){}r={ok:true}}
       await load();if(r.ok)list();say(r.ok?`${o.sid} ${o.name} ${on?'포장 완료! 봉투에 학번을 적어 두세요.':'포장을 취소했어요.'}`:r.changed?`${o.sid} 참가자가 방금 상품을 바꿨어요. 새 주문을 확인해 주세요.`:err(r),r.ok?'ok':'bad')}
@@ -2817,7 +2820,7 @@ function ordersUI(sec,call,{mock,board}={}){   /* board: 주문 창(포장·지�
     catch(e){say('인터넷 연결을 확인해 주세요. 처리되지 않았어요.','bad')}
     if(b.isConnected)b.disabled=false};
   if(board)q$('#oq').oninput=list;load();
-  if(!mock){const t=setInterval(()=>{if(!sec.isConnected)return clearInterval(t);load(1)},board?5000:10000)}
+  if(!mock){const nx=()=>setTimeout(async()=>{if(!sec.isConnected)return;await load(1);nx()},board?7000:30000);nx()}   /* 앞 요청이 끝난 뒤에 다음 요청 */
 }
 /* 주문 창: 태블릿에 띄워 두는 화면. 주소 끝에 #orders를 붙이면 PIN 입력 뒤 바로 열림 */
 let WLK=null;
@@ -2885,7 +2888,7 @@ function snackOpen(mock){   /* mock: 튜토리얼의 가짜 서버 */
     busy=0;if(sec.isConnected){nq.disabled=false;draw()}};
   nq.oninput=()=>{nq.value=nq.value.replace(/\D/g,'').slice(0,5);done=bad='';draw();if(nq.value.length===5)nq.blur()};
   snkTimer($('nt'),()=>{done=bad='';nq.value='';draw();nq.focus({preventScroll:true});page.scrollTop+=sec.getBoundingClientRect().top-topBar()-(mock?70:10)});
-  draw();load();const t=setInterval(()=>{if(!sec.isConnected)return clearInterval(t);load()},8000)}
+  draw();load();const t=setInterval(()=>{if(!sec.isConnected)return clearInterval(t);load()},20000)}
 function certHTML(c){
   const d=new Date(c.at),key=c.sid+'|'+c.lvl,cl=REC.claims[key];
   return `<section class="cert"><div class="ci">
@@ -4842,7 +4845,7 @@ function start(data){
 }
 /* 새 버전 자동 적용: ver.txt가 이 VER와 다르면, 문제·컷씬·자판기·스태프 화면이 아닐 때 한 번 새로고침 (진행은 저장되어 있음).
    사이트를 고쳐 올릴 때는 VER와 ver.txt를 같이 바꿀 것 */
-const VER='1224-1010';
+const VER='1224-1052';
 {let nv='';const free=()=>!SCR&&!PREV&&!CUT&&!st.tut&&sheet.hidden&&$('vm').hidden&&!document.hidden&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
 const go=()=>{if(!nv||!free())return;try{if(sessionStorage.getItem('biome-ver')===nv)return;sessionStorage.setItem('biome-ver',nv)}catch(e){return}save();location.replace(location.pathname+'?v='+encodeURIComponent(nv)+location.hash)};
 const chk=async()=>{if(document.hidden)return;try{const r=await fetch('ver.txt?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.text()).trim().slice(0,30);nv=/^[\w-]+$/.test(v)&&v!==VER?v:''}}catch(e){}go()};
