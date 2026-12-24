@@ -1331,8 +1331,8 @@ fx('basic','dig',{0:[[668,92,68,225],AU,[76,45,124,540]],1:[BD,[492,320,122,410]
 fx('adv','dig',{6:[BD,[136,440,64,140],[374,42,62,90]],7:[0,HD,[316,410,62,175]],8:[[552,42,62,90],[76,42,62,190],[256,235,62,245]]})}
 /* ===== 쉬운 버전 (축제 당일) =====
    모든 문제를 3개 중 고르기로. 오답 보기는 정답과 같은 종류로만 넣음.
-   예전 문제는 지우지 않고 보관(use:false): 스태프 문제 편집의 '참가자에게 출제하기'로 다시 켤 수 있음 */
-{for(const l of ['basic','adv'])for(const id in QS[l])QS[l][id].forEach(q=>{q.use=false});
+   예전 문제는 지우지 않고 보관(old). 다시 쓰려면 그 문제의 old를 지우고 use를 켬 */
+{for(const l of ['basic','adv'])for(const id in QS[l])QS[l][id].forEach(q=>{q.use=false;q.old=1});
 const qm=t=>`<p class="qm">${t}</p>`,add=(l,id,o)=>QS[l][id].push(o),IM=DIGQ.match(/<img[^>]*>/)[0];
 /* 1~5번: [질문, [정답, 오답, 오답], 힌트] */
 const TT={phys:'가열 장치 옆 메모',club1:'상자 속 카드',meal:'급식실 메모',health:'보건 일지',lib:'닥터 K의 연구 노트'},ask=(l,id,L)=>L.forEach(([q,opts,hint])=>add(l,id,{t:TT[id],type:'mc',tag:'고르기',q:qm(q),opts,ans:opts[0],hint}));
@@ -1424,7 +1424,7 @@ const DEFC=JSON.parse(JSON.stringify({site:C.site,tiers:C.tiers,hintPen:C.hintPe
 let OV={};
 function applyOV(o){
   OV=(o&&typeof o==='object')?o:{};
-  for(const lv in DEFQ)for(const id in DEFQ[lv]){const o=ovSlot(OV.q&&OV.q[lv]&&OV.q[lv][id]);QS[lv][id]=DEFQ[lv][id].map((d,i)=>Object.assign({},d,o[i]||{}))}
+  for(const lv in DEFQ)for(const id in DEFQ[lv]){const o=ovSlot(OV.q&&OV.q[lv]&&OV.q[lv][id]);QS[lv][id]=DEFQ[lv][id].map((d,i)=>Object.assign({},d,o[i]||{},d.old?{use:false}:{}))}   /* 보관한 옛 문제(old)는 예전에 저장한 편집 설정이 있어도 나오지 않음 */
   C.site=Object.assign({},DEFC.site,OV.site||{});for(const k in C.site)if(!DEFC.site[k])delete C.site[k];
   /* 마지막 등급(브론즈)은 시간 제한이 없으므로 예전 설정에 남은 칸은 뺌 */
   const tv=l=>{const t=((OV.tiers&&OV.tiers[l])||DEFC.tiers[l]).filter(x=>x[1]!==C.last);return t.length?t:DEFC.tiers[l]};C.tiers={basic:tv('basic'),adv:tv('adv')};
